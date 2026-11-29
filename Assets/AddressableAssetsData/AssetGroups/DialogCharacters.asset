@@ -136,6 +136,18 @@ MonoBehaviour:
     m_SerializedLabels:
     - npc_prefab
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4f7a3ce0cde2f7d4689501b8be004497
+    m_Address: Assets/Prefabs/npc/telephone
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - npc_prefab
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 484f49dacca6e804c9d193f52e785ce4
+    m_Address: Assets/Prefabs/npc/zombie
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - npc_prefab
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: dd90b6ecff8020e40aa537a3ddf43594, type: 2}
   m_SchemaSet:

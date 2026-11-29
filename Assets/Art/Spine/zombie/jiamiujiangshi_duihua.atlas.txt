@@ -1,0 +1,97 @@
+
+jiamiujiangshi_duihua.png
+size: 565,962
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+lshou
+  rotate: false
+  xy: 417, 458
+  size: 146, 163
+  orig: 146, 163
+  offset: 0, 0
+  index: -1
+maozi
+  rotate: false
+  xy: 2, 61
+  size: 349, 201
+  orig: 349, 201
+  offset: 0, 0
+  index: -1
+rshou
+  rotate: false
+  xy: 417, 117
+  size: 71, 181
+  orig: 71, 181
+  offset: 0, 0
+  index: -1
+st
+  rotate: true
+  xy: 2, 264
+  size: 357, 413
+  orig: 357, 413
+  offset: 0, 0
+  index: -1
+tou
+  rotate: true
+  xy: 2, 623
+  size: 337, 554
+  orig: 337, 554
+  offset: 0, 0
+  index: -1
+tui
+  rotate: true
+  xy: 417, 300
+  size: 156, 134
+  orig: 156, 134
+  offset: 0, 0
+  index: -1
+yan
+  rotate: false
+  xy: 490, 84
+  size: 54, 45
+  orig: 54, 45
+  offset: 0, 0
+  index: -1
+yanwu1
+  rotate: true
+  xy: 353, 35
+  size: 80, 85
+  orig: 82, 87
+  offset: 1, 1
+  index: -1
+yanwu2
+  rotate: true
+  xy: 440, 83
+  size: 32, 37
+  orig: 34, 39
+  offset: 1, 1
+  index: -1
+yanwu3
+  rotate: false
+  xy: 490, 131
+  size: 72, 69
+  orig: 74, 71
+  offset: 1, 1
+  index: -1
+ying
+  rotate: false
+  xy: 2, 2
+  size: 552, 31
+  orig: 552, 31
+  offset: 0, 0
+  index: -1
+zhangzui
+  rotate: false
+  xy: 353, 243
+  size: 56, 19
+  orig: 56, 19
+  offset: 0, 0
+  index: -1
+zui
+  rotate: true
+  xy: 490, 202
+  size: 96, 63
+  orig: 96, 63
+  offset: 0, 0
+  index: -1

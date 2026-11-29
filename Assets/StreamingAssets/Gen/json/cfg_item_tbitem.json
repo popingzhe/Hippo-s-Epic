@@ -277,14 +277,14 @@
     "icon": 1002,
     "price": 0,
     "stackable": false,
-    "tip": "教练的档案",
+    "tip": "一个上古扫把头拳王的病例，你好像对报道上的这家伙有一点印象。",
     "func": [],
     "param1": [],
     "param2": [],
     "param3": [],
     "battletip": "",
-    "gethint": "",
-    "getexclaim": ""
+    "gethint": "一份历史久远的档案，主要是关于一个扫把头拳王在他的10连胜纪念中被人打的满地找牙齿。",
+    "getexclaim": "至少他辉煌过。"
   },
   {
     "id": 1003,
@@ -300,8 +300,8 @@
     "param2": [],
     "param3": [],
     "battletip": "",
-    "gethint": "",
-    "getexclaim": ""
+    "gethint": "传说中打下去就会拥有九条龙的力量，不过人人都知道这实际上是兽用药。",
+    "getexclaim": "我就要给人用。"
   },
   {
     "id": 1004,
@@ -317,8 +317,8 @@
     "param2": [],
     "param3": [],
     "battletip": "",
-    "gethint": "",
-    "getexclaim": ""
+    "gethint": "普通的牙，很垃圾。",
+    "getexclaim": "凑合用吧。"
   },
   {
     "id": 1005,
@@ -430,13 +430,13 @@
     "icon": 1011,
     "price": 0,
     "stackable": false,
-    "tip": "医生大脑",
+    "tip": "一颗来自于朋克城爆炸诊所医生的大脑，现在可能还有点用，有些家伙爱吃这个，即便不太新鲜。",
     "func": [],
     "param1": [],
     "param2": [],
     "param3": [],
     "battletip": "",
-    "gethint": "朋克城的医生都是大专学历。",
+    "gethint": "或许病人在痛苦死去的时候才会发现，朋克城的医生都是大专学历。",
     "getexclaim": "怪不得事故高发。"
   },
   {

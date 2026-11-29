@@ -23,4 +23,6 @@
     Talk2,
     Attack3,
     Hurt1,
+    Smoking,
+    Smoking1,
 }

@@ -1,0 +1,55 @@
+
+dianhua.png
+size: 555,297
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+danganguic
+  rotate: false
+  xy: 2, 2
+  size: 325, 293
+  orig: 327, 295
+  offset: 1, 1
+  index: -1
+kakou
+  rotate: true
+  xy: 435, 12
+  size: 53, 16
+  orig: 55, 19
+  offset: 1, 1
+  index: -1
+tong
+  rotate: true
+  xy: 329, 67
+  size: 228, 139
+  orig: 228, 139
+  offset: 0, 0
+  index: -1
+tx1
+  rotate: true
+  xy: 329, 2
+  size: 63, 104
+  orig: 66, 106
+  offset: 2, 1
+  index: -1
+tx2
+  rotate: false
+  xy: 470, 91
+  size: 76, 86
+  orig: 78, 89
+  offset: 1, 2
+  index: -1
+tx3
+  rotate: false
+  xy: 470, 42
+  size: 67, 47
+  orig: 69, 51
+  offset: 1, 2
+  index: -1
+zuo
+  rotate: true
+  xy: 470, 179
+  size: 116, 83
+  orig: 118, 85
+  offset: 1, 1
+  index: -1

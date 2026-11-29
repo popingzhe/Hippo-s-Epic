@@ -236,6 +236,23 @@
     "getexclaim": ""
   },
   {
+    "id": 101,
+    "type": 2,
+    "childtype": 0,
+    "name": "测试物品（SceneTip）",
+    "icon": 2,
+    "price": 0,
+    "stackable": false,
+    "tip": "一块来路不明的砖头，摸上去还挺温的。（本行来自物品表 tip → 左侧详情区）",
+    "func": [],
+    "param1": [],
+    "param2": [],
+    "param3": [],
+    "battletip": "战斗详情：待配置",
+    "gethint": "在楼下的垃圾桶旁边捡到的。（本行来自 gethint → 右上获取方式）",
+    "getexclaim": "嘿嘿，捡到宝了！"
+  },
+  {
     "id": 1001,
     "type": 2,
     "childtype": 0,
@@ -419,24 +436,41 @@
     "param2": [],
     "param3": [],
     "battletip": "",
-    "gethint": "",
-    "getexclaim": ""
+    "gethint": "朋克城的医生都是大专学历。",
+    "getexclaim": "怪不得事故高发。"
   },
   {
-    "id": 101,
-    "type": 2,
-    "childtype": 0,
-    "name": "测试物品（SceneTip）",
-    "icon": 2,
+    "id": 1012,
+    "type": 4,
+    "childtype": 3,
+    "name": "麻醉木棒",
+    "icon": 1005,
     "price": 0,
     "stackable": false,
-    "tip": "一块来路不明的砖头，摸上去还挺温的。（本行来自物品表 tip → 左侧详情区）",
+    "tip": "麻醉木棒",
     "func": [],
     "param1": [],
     "param2": [],
     "param3": [],
-    "battletip": "战斗详情：待配置",
-    "gethint": "在楼下的垃圾桶旁边捡到的。（本行来自 gethint → 右上获取方式）",
-    "getexclaim": "嘿嘿，捡到宝了！"
+    "battletip": "",
+    "gethint": "医院麻醉别人用的棍子，上面标识着：医疗用具。",
+    "getexclaim": "看起来很高效。"
+  },
+  {
+    "id": 1013,
+    "type": 2,
+    "childtype": 0,
+    "name": "医疗用具",
+    "icon": 1003,
+    "price": 0,
+    "stackable": false,
+    "tip": "医疗用具",
+    "func": [],
+    "param1": [],
+    "param2": [],
+    "param3": [],
+    "battletip": "",
+    "gethint": "",
+    "getexclaim": ""
   }
 ]

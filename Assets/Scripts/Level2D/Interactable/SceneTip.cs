@@ -34,6 +34,8 @@ public class SceneTip : MonoBehaviour
     [Header("悬浮才显示的详情")]
     [SerializeField] private RectTransform hoverArea;   // icon 节点
     [SerializeField] private GameObject detailBox;      // left_detail 节点
+    [Tooltip("靠近屏幕边缘时改用另一侧的详情节点（right_detail），内容与 left_detail 一致。")]
+    [SerializeField] private GameObject detailBoxRight;
 
     [Header("内容变体（长期 Buff 提示）")]
     [Tooltip("默认内容节点（物品提示用）。")]
@@ -47,6 +49,7 @@ public class SceneTip : MonoBehaviour
     private VerticalLayoutGroup _buffLayout;
     private TextMeshProUGUI _buffHint;
     private TextMeshProUGUI _buffTip;
+    private TextMeshProUGUI _buffTipRight;
     private TextMeshProUGUI _buffExclaim;
     private Image _buffIcon;
     private Button _buffConfirm;
@@ -58,6 +61,8 @@ public class SceneTip : MonoBehaviour
     private InputAction _confirmAction;
     private PointerEventData _pointerData;
     private int _pendingRebuildFrames;
+    private TextMeshProUGUI _detailTextRight;
+    private bool _detailSidesResolved;
 
     private void Awake()
     {
@@ -70,7 +75,39 @@ public class SceneTip : MonoBehaviour
         Transform t = boxRoot != null ? boxRoot.transform : transform;
         _boxFitter = t.GetComponent<ContentSizeFitter>();
         _boxLayout = t.GetComponent<VerticalLayoutGroup>();
+        ResolveDetailSides();
         _cached = true;
+    }
+
+    // 左右两个详情节点按名字兜底解析：预制体没连字段时也能工作。
+    private void ResolveDetailSides()
+    {
+        if (_detailSidesResolved) return;
+        _detailSidesResolved = true;
+
+        if (detailBox == null)
+        {
+            Transform t = transform.Find("Content/Border/left_detail");
+            if (t != null) detailBox = t.gameObject;
+        }
+
+        if (detailBoxRight == null)
+        {
+            Transform t = transform.Find("Content/Border/right_detail");
+            if (t != null) detailBoxRight = t.gameObject;
+        }
+
+        if (detailBoxRight != null)
+            _detailTextRight = FindText(detailBoxRight.transform, "tip_content");
+    }
+
+    // 两个详情节点显示同一份内容，切换时不会出现文字不一致。
+    private void SetDetailText(string content)
+    {
+        ResolveDetailSides();
+        string value = content ?? string.Empty;
+        if (tipText != null) tipText.text = value;
+        if (_detailTextRight != null) _detailTextRight.text = value;
     }
 
     /// <summary>按物品 ID 显示提示。onConfirm 为确认按钮回调，可为 null。</summary>
@@ -97,7 +134,7 @@ public class SceneTip : MonoBehaviour
         EnsureConfirmAction();
 
         if (hintText != null) hintText.text = itemCfg.Gethint ?? string.Empty;
-        if (tipText != null) tipText.text = itemCfg.Tip ?? string.Empty;
+        SetDetailText(itemCfg.Tip ?? string.Empty);
         if (exclaimText != null) exclaimText.text = itemCfg.Getexclaim ?? string.Empty;
 
         if (itemIcon != null)
@@ -168,13 +205,29 @@ public class SceneTip : MonoBehaviour
 
     private void SetDetailVisible(bool visible)
     {
-        if (detailBox == null) return;
-        if (detailBox.activeSelf == visible) return;
+        ResolveDetailSides();
+        if (detailBox == null && detailBoxRight == null) return;
 
-        detailBox.SetActive(visible);
+        GameObject target = null;
+        if (visible)
+            target = PickDetailSide();
+
+        GameObject other = target == detailBoxRight ? detailBox : detailBoxRight;
+        if (other != null && other.activeSelf)
+            other.SetActive(false);
+
+        if (target == null)
+        {
+            if (detailBox != null && detailBox.activeSelf) detailBox.SetActive(false);
+            if (detailBoxRight != null && detailBoxRight.activeSelf) detailBoxRight.SetActive(false);
+            return;
+        }
+
+        if (target.activeSelf) return;
+        target.SetActive(true);
 
         // 强制刷新它自己 + 它后面（下面）节点的布局，别等下一帧
-        var dRect = detailBox.transform as RectTransform;
+        var dRect = target.transform as RectTransform;
         if (dRect != null)
         {
             LayoutRebuilder.MarkLayoutForRebuild(dRect);
@@ -183,6 +236,101 @@ public class SceneTip : MonoBehaviour
 
         ForceRebuildLayout();
         _pendingRebuildFrames = 1;   // 下一帧（激活后）再重建一次
+    }
+
+    /// <summary>
+    /// 详情节点的包围盒伸到框体外面，所以不能拿父节点的位置来判断：
+    /// 把 left_detail / right_detail 都临时打开，各自量出在画布里的实际包围盒，
+    /// 左边越界就用 right_detail，否则用 left_detail；两边都越界则取越界更少的那侧。
+    /// </summary>
+    private GameObject PickDetailSide()
+    {
+        if (detailBox != null && detailBoxRight == null) return detailBox;
+        if (detailBox == null) return detailBoxRight;
+
+        // 提示框可能正处于隐藏状态（Awake 里就 Hide 了），必须连未激活的父级一起找，
+        // 否则拿不到自己的 Canvas，会误用 Camera.main 换算到别的相机上。
+        var canvas = GetComponent<Canvas>();
+        if (canvas == null) canvas = GetComponentInParent<Canvas>(true);
+        Camera cam = canvas != null && canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
+        // 没有相机就没法换算屏幕坐标，别做误判，保持默认左侧。
+        if (cam == null) return detailBox;
+
+        detailBox.SetActive(true);
+        detailBoxRight.SetActive(true);
+        ForceRebuildLayout();
+        Canvas.ForceUpdateCanvases();
+        var boxRect = (boxRoot != null ? boxRoot : gameObject).GetComponent<RectTransform>();
+        if (boxRect != null)
+        {
+            LayoutRebuilder.MarkLayoutForRebuild(boxRect);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(boxRect);
+        }
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)detailBox.transform);
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)detailBoxRight.transform);
+
+        Rect screenBounds = new Rect(0f, 0f, Screen.width, Screen.height);
+        Rect leftBounds = MeasureScreenBounds(detailBox.transform, cam);
+        Rect rightBounds = MeasureScreenBounds(detailBoxRight.transform, cam);
+
+        const float margin = 4f;
+        float leftOverflow = Overflow(leftBounds, screenBounds, margin);
+        float rightOverflow = Overflow(rightBounds, screenBounds, margin);
+
+        GameObject chosen;
+        if (leftOverflow <= 0f) chosen = detailBox;
+        else if (rightOverflow <= 0f) chosen = detailBoxRight;
+        else chosen = rightOverflow < leftOverflow ? detailBoxRight : detailBox;
+
+        // 没被选中的那侧恢复成隐藏，避免两个同时显示。
+        GameObject other = chosen == detailBoxRight ? detailBox : detailBoxRight;
+        other.SetActive(false);
+
+        return chosen;
+    }
+
+    // 取整棵子树的屏幕坐标包围盒（详情贴图伸到框体外面，必须按子级量）。
+    // 这个提示框是 WorldSpace 画布（缩放 0.006），只有换算到屏幕像素才能和屏幕边缘比。
+    private static Rect MeasureScreenBounds(Transform root, Camera cam)
+    {
+        bool has = false;
+        float xMin = 0f, yMin = 0f, xMax = 0f, yMax = 0f;
+        var corners = new Vector3[4];
+        var all = root.GetComponentsInChildren<RectTransform>(true);
+        for (int i = 0; i < all.Length; i++)
+        {
+            all[i].GetWorldCorners(corners);
+            for (int c = 0; c < 4; c++)
+            {
+                Vector2 local = RectTransformUtility.WorldToScreenPoint(cam, corners[c]);
+                if (!has)
+                {
+                    xMin = xMax = local.x;
+                    yMin = yMax = local.y;
+                    has = true;
+                }
+                else
+                {
+                    if (local.x < xMin) xMin = local.x;
+                    if (local.x > xMax) xMax = local.x;
+                    if (local.y < yMin) yMin = local.y;
+                    if (local.y > yMax) yMax = local.y;
+                }
+            }
+        }
+        return has ? Rect.MinMaxRect(xMin, yMin, xMax, yMax) : new Rect();
+    }
+
+    // 返回越界像素数（<=0 表示完全在画布内）。
+    private static float Overflow(Rect bounds, Rect area, float margin)
+    {
+        float overflow = 0f;
+        if (bounds.xMin < area.xMin + margin) overflow = Mathf.Max(overflow, area.xMin + margin - bounds.xMin);
+        if (bounds.xMax > area.xMax - margin) overflow = Mathf.Max(overflow, bounds.xMax - (area.xMax - margin));
+        if (bounds.yMin < area.yMin + margin) overflow = Mathf.Max(overflow, area.yMin + margin - bounds.yMin);
+        if (bounds.yMax > area.yMax - margin) overflow = Mathf.Max(overflow, bounds.yMax - (area.yMax - margin));
+        return overflow;
     }
 
     private bool IsPointerOverIcon()
@@ -226,11 +374,13 @@ public class SceneTip : MonoBehaviour
     {
         RefreshTextMetrics(hintText);
         RefreshTextMetrics(tipText);
+        RefreshTextMetrics(_detailTextRight);
         RefreshTextMetrics(exclaimText);
         Canvas.ForceUpdateCanvases();
 
         RebuildFitter(hintText);
         RebuildFitter(tipText);
+        RebuildFitter(_detailTextRight);
         RebuildFitter(exclaimText);
 
         if (_boxLayout != null)
@@ -309,6 +459,7 @@ public class SceneTip : MonoBehaviour
             string desc = buffCfg.Descrption ?? string.Empty;
             string tip = buffCfg.Tip ?? string.Empty;
             _buffTip.text = string.IsNullOrEmpty(tip) ? desc : desc + "\n" + tip;
+            if (_buffTipRight != null) _buffTipRight.text = _buffTip.text;
         }
 
         if (_buffExclaim != null) _buffExclaim.text = string.IsNullOrEmpty(buffCfg.Gainbtn) ? "确定" : buffCfg.Gainbtn;
@@ -374,6 +525,8 @@ public class SceneTip : MonoBehaviour
 
         _buffHint = FindText(root, "HintText");
         _buffTip = FindText(root, "tip_content");
+        Transform rightDetail = root.Find("Border/right_detail");
+        _buffTipRight = rightDetail != null ? FindText(rightDetail, "tip_content") : null;
         _buffExclaim = FindText(root, "ButtonText");
         _buffIcon = FindImage(root, "icon");
 
@@ -401,11 +554,13 @@ public class SceneTip : MonoBehaviour
     {
         RefreshTextMetrics(_buffHint);
         RefreshTextMetrics(_buffTip);
+        RefreshTextMetrics(_buffTipRight);
         RefreshTextMetrics(_buffExclaim);
         Canvas.ForceUpdateCanvases();
 
         RebuildFitter(_buffHint);
         RebuildFitter(_buffTip);
+        RebuildFitter(_buffTipRight);
         RebuildFitter(_buffExclaim);
 
         if (_buffLayout != null)

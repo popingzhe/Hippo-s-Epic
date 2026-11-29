@@ -32,4 +32,21 @@ public class InteractHintButton : MonoBehaviour
         if (buttonText != null)
             buttonText.color = interactable ? normalColor : disabledColor;
     }
+
+    // 文字换长换短后按钮自身的尺寸要重算：按钮宽度由 TMP 的
+    // ContentSizeFitter(PreferredSize) 决定，父级布局组重建时子级不会自动跟着变。
+    public void RefreshLayout()
+    {
+        if (buttonText == null) return;
+
+        var fitter = buttonText.GetComponent<ContentSizeFitter>();
+        if (fitter != null)
+        {
+            fitter.SetLayoutHorizontal();
+            fitter.SetLayoutVertical();
+        }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(buttonText.rectTransform);
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
+    }
 }

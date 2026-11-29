@@ -90,6 +90,28 @@ public class InteractHint : MonoBehaviour
                 textFitter.SetLayoutHorizontal();
                 textFitter.SetLayoutVertical();
             }
+            LayoutRebuilder.ForceRebuildLayoutImmediate(textLabel.rectTransform);
+        }
+
+        // 按钮宽度跟着按钮文字走，必须先让每个按钮自己收敛，再往上重建布局组。
+        if (buttons != null)
+        {
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                if (buttons[i] == null || !buttons[i].gameObject.activeSelf) continue;
+                buttons[i].RefreshLayout();
+            }
+        }
+
+        // 再让 Border 的直接子级（select 这类带 Fitter 的组）自己收敛一次。
+        var borderRect = root != null ? root.GetComponent<RectTransform>() : GetComponent<RectTransform>();
+        if (borderRect != null)
+        {
+            for (int i = 0; i < borderRect.childCount; i++)
+            {
+                if (borderRect.GetChild(i) is RectTransform child)
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(child);
+            }
         }
 
         if (_borderLayout != null)
@@ -108,8 +130,13 @@ public class InteractHint : MonoBehaviour
 
         var rect = root != null ? root.GetComponent<RectTransform>() : GetComponent<RectTransform>();
         if (rect != null)
+        {
             LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+            // VLG + ContentSizeFitter 垂直方向要两轮才收敛：第一轮读到的还是上一轮的文字高度。
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+        }
     }
+
 
     public void OnButtonClicked(int index)
     {

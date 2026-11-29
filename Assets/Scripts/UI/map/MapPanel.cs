@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -18,6 +20,12 @@ public class MapPanel : UIWindow
     [SerializeField] private Animator headAnimator;
     [SerializeField] private Button btnClose;
 
+    [Header("任务列表")]
+    [SerializeField] private ScrollRect taskScroll;
+    [SerializeField] private GameObject taskItemCell;
+    [SerializeField] private GameObject taskCellContent;
+
+    private readonly List<GameObject> _taskItems = new List<GameObject>();
     private MapRoot _currentMapRoot;
     private GameObject _currentMapRootInstance;
     private AsyncOperationHandle<GameObject> _loadHandle;
@@ -73,11 +81,60 @@ public class MapPanel : UIWindow
             id = rootId;
 
         LoadMapRoot(id);
+        RebuildTaskItems();
+        QuestManager.Instance.OnQuestNodeChanged += OnQuestChanged;
+        QuestManager.Instance.OnQuestCompleted += OnQuestChanged;
+        QuestManager.Instance.OnQuestFailed += OnQuestChanged;
     }
 
     public override void OnClose()
     {
+        QuestManager.Instance.OnQuestNodeChanged -= OnQuestChanged;
+        QuestManager.Instance.OnQuestCompleted -= OnQuestChanged;
+        QuestManager.Instance.OnQuestFailed -= OnQuestChanged;
+        ClearTaskItems();
         ClearMapRoot();
+    }
+
+    private void OnQuestChanged(QuestInstance _)
+    {
+        RebuildTaskItems();
+    }
+
+    // 与 TaskPanel 相同的取数与排序：进行中优先，未接取其次，完成/失败沉底。
+    private void RebuildTaskItems()
+    {
+        ClearTaskItems();
+        if (taskScroll == null || taskItemCell == null) return;
+
+        var quests = QuestManager.Instance.AllQuests.Values
+            .OrderBy(q => q.State == QuestState.Completed || q.State == QuestState.Failed)
+            .ThenByDescending(q => q.State == QuestState.InProgress)
+            .ThenByDescending(q => q.State == QuestState.NotAccepted)
+            .ToList();
+
+        int index = 1;
+        foreach (var quest in quests)
+        {
+            var go = Instantiate(taskItemCell, taskScroll.content, false);
+            go.SetActive(true);
+            var item = go.GetComponent<TaskItem>();
+            if (item != null)
+                item.Setup(quest, index++, taskCellContent);
+            _taskItems.Add(go);
+        }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(taskScroll.content);
+        taskScroll.verticalNormalizedPosition = 1f;
+    }
+
+    private void ClearTaskItems()
+    {
+        foreach (var go in _taskItems)
+        {
+            if (go != null) Destroy(go);
+        }
+        _taskItems.Clear();
     }
 
     private void OnCloseClicked()

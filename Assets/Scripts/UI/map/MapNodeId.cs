@@ -15,4 +15,5 @@ public enum MapNodeId
     BehindMoon = 10,
     OutSideGym = 11,
     PunkCityMovie = 12,
+    PunkCityInmovie = 13,
 }

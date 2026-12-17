@@ -1,0 +1,55 @@
+
+yinxiang_xiangsu.png
+size: 126,139
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+yx1
+  rotate: true
+  xy: 50, 2
+  size: 61, 50
+  orig: 63, 52
+  offset: 1, 1
+  index: -1
+yx2
+  rotate: false
+  xy: 102, 33
+  size: 19, 30
+  orig: 19, 30
+  offset: 0, 0
+  index: -1
+yx3
+  rotate: true
+  xy: 108, 66
+  size: 40, 13
+  orig: 40, 13
+  offset: 0, 0
+  index: -1
+yx4
+  rotate: false
+  xy: 50, 65
+  size: 56, 72
+  orig: 58, 74
+  offset: 1, 1
+  index: -1
+yx5
+  rotate: false
+  xy: 2, 6
+  size: 46, 131
+  orig: 46, 131
+  offset: 0, 0
+  index: -1
+yx6
+  rotate: false
+  xy: 108, 108
+  size: 16, 29
+  orig: 16, 29
+  offset: 0, 0
+  index: -1
+yx8
+  rotate: false
+  xy: 102, 2
+  size: 19, 29
+  orig: 19, 29
+  offset: 0, 0
+  index: -1

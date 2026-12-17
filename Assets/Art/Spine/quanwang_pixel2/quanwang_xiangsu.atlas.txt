@@ -1,0 +1,55 @@
+
+quanwang_xiangsu.png
+size: 586,99
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+qw1
+  rotate: true
+  xy: 536, 26
+  size: 71, 48
+  orig: 71, 48
+  offset: 0, 0
+  index: -1
+qw2
+  rotate: false
+  xy: 454, 37
+  size: 80, 60
+  orig: 80, 60
+  offset: 0, 0
+  index: -1
+qw3
+  rotate: true
+  xy: 2, 2
+  size: 95, 166
+  orig: 95, 166
+  offset: 0, 0
+  index: -1
+qw4
+  rotate: true
+  xy: 454, 9
+  size: 26, 33
+  orig: 26, 33
+  offset: 0, 0
+  index: -1
+qw5
+  rotate: true
+  xy: 489, 9
+  size: 26, 33
+  orig: 26, 33
+  offset: 0, 0
+  index: -1
+qw6
+  rotate: true
+  xy: 170, 10
+  size: 87, 140
+  orig: 87, 140
+  offset: 0, 0
+  index: -1
+qw7
+  rotate: true
+  xy: 312, 10
+  size: 87, 140
+  orig: 87, 140
+  offset: 0, 0
+  index: -1

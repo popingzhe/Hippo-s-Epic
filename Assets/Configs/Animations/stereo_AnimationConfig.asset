@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 667ecdb9b442b9f49a7a2aaee87ac430, type: 3}
+  m_Name: stereo_AnimationConfig
+  m_EditorClassIdentifier: 
+  skeletonData: {fileID: 11400000, guid: 1af278ee56ca28147ad1cfb5328ae439, type: 2}
+  clips:
+  - name: idle
+    animation: {fileID: 11400000, guid: 31938173e6f66b447ac187e508f5ef00, type: 2}
+    animationName: idle
+    speed: 1
+    loop: 1
+    type: 0
+  - name: talk
+    animation: {fileID: 11400000, guid: 048ca69b87e705145a0b1aa21f95e1f6, type: 2}
+    animationName: talk
+    speed: 1
+    loop: 1
+    type: 0
+  layers:
+  - name: Base
+    trackIndex: 0
+    defaultWeight: 1
+    additive: 0
+    slotNames: []
+    availableClipNames:
+    - idle
+    - talk
+  - name: UpperBody
+    trackIndex: 1
+    defaultWeight: 1
+    additive: 0
+    slotNames: []
+    availableClipNames: []
+  - name: LowerBody
+    trackIndex: 2
+    defaultWeight: 1
+    additive: 0
+    slotNames: []
+    availableClipNames: []
+  compositions:
+  - name: 0
+    description: "\u63CF\u8FF0"
+    layers:
+    - layerName: Base
+      clipName: idle
+      weight: 1
+      transitionTime: 0.1
+      delay: 0
+  - name: 10
+    description: "\u63CF\u8FF0"
+    layers:
+    - layerName: Base
+      clipName: talk
+      weight: 1
+      transitionTime: 0.1
+      delay: 0
+  defaultComposition: 0
+  defaultTransitionTime: 0.1

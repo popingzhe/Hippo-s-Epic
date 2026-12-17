@@ -166,6 +166,30 @@ MonoBehaviour:
     m_SerializedLabels:
     - npc_prefab
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4b3fc034d3ec162408f9e5ed3ffa32ce
+    m_Address: Assets/Prefabs/npc/dicat
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - npc_prefab
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 45f1af51f201b6743b9c6244827cebdd
+    m_Address: Assets/Prefabs/npc/punk
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - npc_prefab
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1d6977e588125804bbb21d6b1d4e972e
+    m_Address: Assets/Prefabs/npc/quanwang_pixel2
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - npc_prefab
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dfeffcd13623d044a909acfe1f6f0ac0
+    m_Address: Assets/Prefabs/npc/stereo
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - npc_prefab
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: dd90b6ecff8020e40aa537a3ddf43594, type: 2}
   m_SchemaSet:

@@ -3,6 +3,9 @@ using System.Collections.Generic;
 
 public enum SceneMapId
 {
+    // --- Scene_Punks_Shelter ---
+    PunksShelter, // Punks_Shelter
+
     // --- Scene_Doomed_Hospital ---
     BodyHouse, // Body_house
     InnerHospital, // Inner_hospital
@@ -33,6 +36,7 @@ public static class SceneMapIdExtensions
 {
     private static readonly Dictionary<SceneMapId, string> MapNames = new Dictionary<SceneMapId, string>
     {
+        { SceneMapId.PunksShelter, "Punks_Shelter" },
         { SceneMapId.BodyHouse, "Body_house" },
         { SceneMapId.InnerHospital, "Inner_hospital" },
         { SceneMapId.OutHospital, "Out_hospital" },
@@ -50,6 +54,7 @@ public static class SceneMapIdExtensions
 
     private static readonly Dictionary<SceneMapId, string> SceneNames = new Dictionary<SceneMapId, string>
     {
+        { SceneMapId.PunksShelter, "Scene_Punks_Shelter" },
         { SceneMapId.BodyHouse, "Scene_Doomed_Hospital" },
         { SceneMapId.InnerHospital, "Scene_Doomed_Hospital" },
         { SceneMapId.OutHospital, "Scene_Doomed_Hospital" },
@@ -67,6 +72,7 @@ public static class SceneMapIdExtensions
 
     private static readonly Dictionary<string, SceneMapId> MapNameToId = new Dictionary<string, SceneMapId>
     {
+        { "Punks_Shelter", SceneMapId.PunksShelter },
         { "Body_house", SceneMapId.BodyHouse },
         { "Inner_hospital", SceneMapId.InnerHospital },
         { "Out_hospital", SceneMapId.OutHospital },

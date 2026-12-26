@@ -1,6 +1,6 @@
 ﻿// ============================================================
 // 自动生成文件 - 勿手动修改
-// 生成时间: 2026-11-29 13:54:02
+// 生成时间: 2026-12-26 21:31:37
 // 通过 Tools/Map/收集所有场景数据 重新生成
 // ============================================================
 
@@ -21,12 +21,6 @@ public static class TeleportTargetDef
 
     public static readonly SceneEntry[] Scenes = new SceneEntry[]
     {
-        new SceneEntry
-        {
-            sceneName = "Scene_Punk_City",
-            mapNames = new string[] { "Punk_City_Ground", "Punk_City_inmovie", "Punk_City_movie" },
-            interactables = System.Array.Empty<InteractableEntry>()
-        }
     };
 
     public static string[] AllSceneNames

@@ -364,8 +364,9 @@ public partial class GameApp : MonoBehaviour
             return;
         }
 
+        IGameState fallback = StateMachine.Current;
         StateMachine.ChangeState(
-            new LoadingState(this, mainMenuSceneName, () => new MainMenuState(this))
+            new LoadingState(this, mainMenuSceneName, () => new MainMenuState(this), null, fallback)
         );
     }
 
@@ -384,8 +385,9 @@ public partial class GameApp : MonoBehaviour
         }
 
         _pendingMapName = targetMap;
+        IGameState fallback = StateMachine.Current;
         StateMachine.ChangeState(
-            new LoadingState(this, targetScene, () => new GameplayState(this))
+            new LoadingState(this, targetScene, () => new GameplayState(this), null, fallback)
         );
     }
 
@@ -394,10 +396,11 @@ public partial class GameApp : MonoBehaviour
         GoToMap(mapId);
     }
 
-    public void StartGame(string sceneName)
+    public void StartGame(string sceneName, Action onReady = null)
     {
+        IGameState fallback = StateMachine.Current;
         StateMachine.ChangeState(
-            new LoadingState(this, sceneName, () => new GameplayState(this))
+            new LoadingState(this, sceneName, () => new GameplayState(this), onReady, fallback)
         );
     }
 
@@ -422,6 +425,7 @@ public partial class GameApp : MonoBehaviour
     private IGameState _stateBeforeDialog;
     private IGameState _stateBeforeBattle;
     private string _returnSceneName; // 战斗结束后返回的场景名
+    private string _returnMapName;   // 战斗结束后要回到的实际地图名（不只看场景）
 
     public void EnterDialog()
     {
@@ -439,31 +443,64 @@ public partial class GameApp : MonoBehaviour
             StateMachine.ChangeState(new GameplayState(this));
     }
 
-    public void EnterBattle(int battleId)
+    /// <summary>进入战斗。返回战斗初始化是否真的成功（配置存在）；onReady 在战斗真正开始（OnBattleStart）时回调一次，失败不回调。</summary>
+    public bool EnterBattle(int battleId, Action onReady = null)
     {
-        // 记录当前场景，战斗结束后返回
-        _returnSceneName = SceneManager.GetActiveScene().name;
-        _stateBeforeBattle = StateMachine.Current;
-
-        // 初始化战斗数据（不依赖场景）
+        // 初始化战斗数据（不依赖场景）：配置不存在 → 立即返回，不切场景、不记 BGM 战斗记忆
         BattleManager = new BattleManager();
         ManagerRegistry.Register(BattleManager);
         BattleManager.UnlockAllSkillsForTest = IsBattleTestEnabled;
         BattleManager.ForceNormalAttackOnly = IsBattleTestEnabled;
         BattleManager.OnBattleEnd += result => OnBattleFinished(battleId, result);
-        BattleManager.InitBattle(battleId);
+        if (!BattleManager.InitBattle(battleId)) return false;
+
+        // 记录当前场景，战斗结束后返回
+        _returnSceneName = SceneManager.GetActiveScene().name;
+        _stateBeforeBattle = StateMachine.Current;
+
+        // 记录实际地图（不只是场景名）与当前 BGM 进度：战斗结束回原地图并恢复
+        _returnMapName = LevelController.Instance != null && LevelController.Instance.MapManager != null
+                         && LevelController.Instance.MapManager.CurrentMap != null
+            ? LevelController.Instance.MapManager.CurrentMap.name
+            : null;
+        SceneBGMController.OnBattleStarted(_returnMapName);
+
+        // 战斗真正开始（StartBattle → OnBattleStart）时回调一次并立即解除订阅
+        if (onReady != null)
+        {
+            Action once = null;
+            once = () =>
+            {
+                if (BattleManager != null) BattleManager.OnBattleStart -= once;
+                onReady();
+            };
+            BattleManager.OnBattleStart += once;
+        }
 
         // 切换到战斗场景
         var sceneCtrl = ManagerRegistry.Get<SceneController>();
         if (sceneCtrl != null)
         {
-            sceneCtrl.LoadScene("Scene_Battle", onLoaded: () => OnBattleSceneLoaded());
+            sceneCtrl.LoadScene("Scene_Battle", onLoaded: ok =>
+            {
+                if (ok) OnBattleSceneLoaded();
+                else
+                {
+                    // 加载失败：不播成功音、撤销 BGM 战斗记忆与返回记录，允许重试
+                    Debug.LogError("[GameApp] 战斗场景加载失败: Scene_Battle");
+                    SceneBGMController.OnBattleAborted();
+                    _returnSceneName = null;
+                    _stateBeforeBattle = null;
+                }
+            });
         }
         else
         {
             // 无SceneController时直接在当前场景战斗
             OnBattleSceneLoaded();
         }
+
+        return true;
     }
 
     /// <summary>
@@ -471,6 +508,9 @@ public partial class GameApp : MonoBehaviour
     /// </summary>
     private void OnBattleSceneLoaded()
     {
+        // 战斗场景就绪：播放战斗场景默认音乐（场景表 Scene_Battle 的 bgmId）
+        SceneBGMController.OnBattleSceneEntered(SceneManager.GetActiveScene().name);
+
         // 切换游戏状态
         StateMachine.ChangeState(new BattleGameState(this));
 
@@ -555,13 +595,22 @@ public partial class GameApp : MonoBehaviour
         if (ui != null)
             ui.Close<BattleWindow>();
 
+        // 战斗结束：恢复原地图（不只是场景名），回程地图加载后按该地图恢复 BGM 与进度
+        SceneBGMController.OnBattleEnded();
+        if (!string.IsNullOrEmpty(_returnMapName))
+            SetPendingMap(_returnMapName);
+
         // 返回原场景
         if (!string.IsNullOrEmpty(_returnSceneName) && _returnSceneName != "Scene_Battle")
         {
             var sceneCtrl = ManagerRegistry.Get<SceneController>();
             if (sceneCtrl != null)
             {
-                sceneCtrl.LoadScene(_returnSceneName, onLoaded: () => ExitBattle());
+                sceneCtrl.LoadScene(_returnSceneName, onLoaded: ok =>
+                {
+                    if (ok) ExitBattle();
+                    else Debug.LogError("[GameApp] 返回场景加载失败: " + _returnSceneName);
+                });
                 return;
             }
         }
@@ -573,6 +622,7 @@ public partial class GameApp : MonoBehaviour
     {
         BattleManager = null;
         _returnSceneName = null;
+        _returnMapName = null;
 
         if (_stateBeforeBattle is GameplayState)
             StateMachine.ChangeState(new GameplayState(this));

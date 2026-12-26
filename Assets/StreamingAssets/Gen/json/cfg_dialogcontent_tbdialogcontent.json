@@ -17,7 +17,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 2,
@@ -37,7 +39,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 3,
@@ -57,7 +61,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 4,
@@ -77,7 +83,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 5,
@@ -97,7 +105,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 6,
@@ -117,7 +127,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 7,
@@ -137,7 +149,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 8,
@@ -157,7 +171,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9,
@@ -177,7 +193,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 10,
@@ -197,7 +215,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 11,
@@ -217,7 +237,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "获得了两颗打豁进去的牙",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 12,
@@ -237,7 +259,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 13,
@@ -257,7 +281,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 14,
@@ -277,7 +303,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 15,
@@ -297,7 +325,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 16,
@@ -317,7 +347,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 17,
@@ -337,7 +369,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 18,
@@ -357,7 +391,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 19,
@@ -377,7 +413,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 20,
@@ -397,7 +435,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 21,
@@ -417,7 +457,9 @@
     "right_slot3_image": "",
     "background": "catchdog",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 22,
@@ -437,7 +479,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 23,
@@ -457,7 +501,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 24,
@@ -477,7 +523,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 25,
@@ -497,7 +545,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 26,
@@ -517,7 +567,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 27,
@@ -537,7 +589,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 28,
@@ -557,7 +611,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 29,
@@ -577,7 +633,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 30,
@@ -597,7 +655,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 31,
@@ -617,7 +677,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 32,
@@ -637,7 +699,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 33,
@@ -657,7 +721,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 34,
@@ -677,7 +743,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 35,
@@ -697,7 +765,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 36,
@@ -717,7 +787,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 37,
@@ -737,7 +809,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 38,
@@ -757,7 +831,9 @@
     "right_slot3_image": "",
     "background": "catchdog",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 39,
@@ -777,7 +853,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 40,
@@ -797,7 +875,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 41,
@@ -817,7 +897,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 42,
@@ -837,7 +919,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 43,
@@ -857,7 +941,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 44,
@@ -877,7 +963,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 45,
@@ -897,7 +985,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 46,
@@ -917,7 +1007,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 47,
@@ -937,7 +1029,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 48,
@@ -957,7 +1051,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 49,
@@ -977,7 +1073,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 50,
@@ -997,7 +1095,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 51,
@@ -1017,7 +1117,9 @@
     "right_slot3_image": "",
     "background": "catchdog",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 52,
@@ -1037,7 +1139,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 54,
@@ -1057,7 +1161,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 55,
@@ -1077,7 +1183,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 56,
@@ -1097,7 +1205,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 57,
@@ -1117,7 +1227,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 58,
@@ -1137,7 +1249,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 59,
@@ -1157,7 +1271,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 60,
@@ -1177,7 +1293,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 61,
@@ -1197,7 +1315,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 62,
@@ -1217,7 +1337,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 63,
@@ -1237,7 +1359,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 64,
@@ -1257,7 +1381,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 65,
@@ -1277,7 +1403,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 66,
@@ -1297,7 +1425,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 67,
@@ -1317,7 +1447,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 68,
@@ -1337,7 +1469,9 @@
     "right_slot3_image": "",
     "background": "catchdog",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 69,
@@ -1357,7 +1491,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 70,
@@ -1377,7 +1513,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 71,
@@ -1397,7 +1535,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 72,
@@ -1417,7 +1557,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 73,
@@ -1437,7 +1579,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 74,
@@ -1457,7 +1601,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 75,
@@ -1477,7 +1623,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 76,
@@ -1497,7 +1645,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 77,
@@ -1517,7 +1667,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 78,
@@ -1537,7 +1689,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 79,
@@ -1557,7 +1711,9 @@
     "right_slot3_image": "",
     "background": "catchdog",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 80,
@@ -1577,7 +1733,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 81,
@@ -1597,7 +1755,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 82,
@@ -1617,7 +1777,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 83,
@@ -1637,7 +1799,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 84,
@@ -1657,7 +1821,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 85,
@@ -1677,7 +1843,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 86,
@@ -1697,7 +1865,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 87,
@@ -1717,7 +1887,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 88,
@@ -1737,7 +1909,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 89,
@@ -1757,7 +1931,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 90,
@@ -1777,7 +1953,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 91,
@@ -1797,7 +1975,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 92,
@@ -1817,7 +1997,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 93,
@@ -1837,7 +2019,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 94,
@@ -1857,7 +2041,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 95,
@@ -1877,7 +2063,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 96,
@@ -1897,7 +2085,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 97,
@@ -1917,7 +2107,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 98,
@@ -1937,7 +2129,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 99,
@@ -1957,7 +2151,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 100,
@@ -1977,7 +2173,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 101,
@@ -1997,7 +2195,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 102,
@@ -2017,7 +2217,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 1
+    "buffid": 1,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 103,
@@ -2037,7 +2239,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 104,
@@ -2057,7 +2261,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902001,
@@ -2077,7 +2283,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902002,
@@ -2097,7 +2305,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902003,
@@ -2117,7 +2327,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902004,
@@ -2137,7 +2349,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902005,
@@ -2157,7 +2371,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902006,
@@ -2177,7 +2393,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902007,
@@ -2197,7 +2415,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902008,
@@ -2217,7 +2437,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902009,
@@ -2237,7 +2459,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902010,
@@ -2257,7 +2481,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902011,
@@ -2277,7 +2503,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902012,
@@ -2297,7 +2525,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902013,
@@ -2317,7 +2547,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902014,
@@ -2337,7 +2569,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902015,
@@ -2357,7 +2591,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902016,
@@ -2377,7 +2613,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902017,
@@ -2397,7 +2635,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902018,
@@ -2417,7 +2657,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902019,
@@ -2437,7 +2679,9 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   },
   {
     "id": 9902020,
@@ -2457,6 +2701,8 @@
     "right_slot3_image": "",
     "background": "",
     "gain_item_text": "",
-    "buffid": 0
+    "buffid": 0,
+    "emotionOverride": "",
+    "dialogSfxOverride": 0
   }
 ]

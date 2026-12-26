@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
+using System.IO;
 using cfg.cfg.entity;
 using cfg.cfg.scene;
 using NUnit.Framework;
@@ -10,10 +11,16 @@ using UnityEngine;
 public class SceneEntityTablesTests
 {
     private DataTableManager _dtm;
+    private string _testSavePath;
 
     [SetUp]
     public void SetUp()
     {
+        // 隔离存档：本测试只读写临时文件，不删/不改玩家的正式 save.json（ClearSave 会删文件）
+        _testSavePath = Path.Combine(Application.temporaryCachePath, "SceneEntityTablesTests.save.json");
+        SaveManager.SavePathOverride = _testSavePath;
+        if (File.Exists(_testSavePath)) File.Delete(_testSavePath);
+
         CleanupExisting();
 
         var go = new GameObject("[Test] DataTableManager");
@@ -28,6 +35,9 @@ public class SceneEntityTablesTests
     {
         SaveManager.Instance.ClearSave();
 
+        try { if (File.Exists(_testSavePath)) File.Delete(_testSavePath); } catch { }
+        SaveManager.SavePathOverride = null;
+
         if (_dtm != null)
         {
             ManagerRegistry.Unregister<DataTableManager>();
@@ -40,10 +50,52 @@ public class SceneEntityTablesTests
     #region TbScene 测试
 
     [Test]
-    public void TbScene_HasExpectedRecordCount()
+    public void TbScene_NecessarySceneMappings_ExistAndAreUnique()
     {
-        Assert.AreEqual(3, _dtm.Tables.TbScene.DataList.Count,
-            "场景表应有 3 条记录");
+        var scenes = _dtm.Tables.TbScene.DataList;
+
+        // 名称唯一、id 唯一且为正
+        var names = new HashSet<string>();
+        var ids = new HashSet<int>();
+        foreach (var s in scenes)
+        {
+            Assert.IsTrue(names.Add(s.Name), $"场景名重复: {s.Name}");
+            Assert.IsTrue(ids.Add(s.Id), $"场景 id 重复: {s.Id}");
+            Assert.IsTrue(s.Id > 0, $"场景 id 应为正: {s.Id}");
+        }
+
+        // 必要场景映射：1–3 保留（2 仍被实体引用，不能删），4–10 按实施文档补齐
+        (int id, string name)[] required =
+        {
+            (1, "Scene_Staff_Lounge"),
+            (2, "Scene_Underground_Boxing_Gym"),
+            (3, "Scene_Dialogue"),
+            (4, "Scene_Battle"),
+            (5, "Scene_Doomed_Hospital"),
+            (6, "Scene_Init"),
+            (7, "Scene_Outer_City"),
+            (8, "Scene_Punk_City"),
+            (9, "Scene_Sewer"),
+            (10, "Temple"),
+        };
+        foreach (var item in required)
+        {
+            var s = _dtm.Tables.TbScene.GetOrDefault(item.id);
+            Assert.IsNotNull(s, $"场景表缺少 id={item.id}（{item.name}）");
+            Assert.AreEqual(item.name, s.Name, $"id={item.id} 的场景名");
+        }
+    }
+
+    [Test]
+    public void TbEntity_SceneIdsAllReferenceExistingScenes()
+    {
+        foreach (var e in _dtm.Tables.TbEntity.DataList)
+        {
+            var scene = _dtm.Tables.TbScene.GetOrDefault(e.SceneId);
+            Assert.IsNotNull(scene, $"Entity {e.Id} 引用了不存在的 SceneId={e.SceneId}");
+            Assert.IsNotNull(e.SceneId_Ref, $"Entity {e.Id} 的 SceneId_Ref 未解析");
+            Assert.AreEqual(e.SceneId, e.SceneId_Ref.Id);
+        }
     }
 
     [Test]

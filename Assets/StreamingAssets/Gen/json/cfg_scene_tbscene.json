@@ -19,5 +19,54 @@
     "displayName": "对话场景",
     "bgmId": 0,
     "initialMap": ""
+  },
+  {
+    "id": 4,
+    "name": "Scene_Battle",
+    "displayName": "战斗场景",
+    "bgmId": 0,
+    "initialMap": ""
+  },
+  {
+    "id": 5,
+    "name": "Scene_Doomed_Hospital",
+    "displayName": "厄运医院",
+    "bgmId": 0,
+    "initialMap": ""
+  },
+  {
+    "id": 6,
+    "name": "Scene_Init",
+    "displayName": "主菜单",
+    "bgmId": 0,
+    "initialMap": ""
+  },
+  {
+    "id": 7,
+    "name": "Scene_Outer_City",
+    "displayName": "外城",
+    "bgmId": 0,
+    "initialMap": ""
+  },
+  {
+    "id": 8,
+    "name": "Scene_Punk_City",
+    "displayName": "朋克城",
+    "bgmId": 0,
+    "initialMap": ""
+  },
+  {
+    "id": 9,
+    "name": "Scene_Sewer",
+    "displayName": "下水道",
+    "bgmId": 0,
+    "initialMap": ""
+  },
+  {
+    "id": 10,
+    "name": "Temple",
+    "displayName": "神庙",
+    "bgmId": 0,
+    "initialMap": ""
   }
 ]

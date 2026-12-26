@@ -134,6 +134,8 @@ public class BattleManager
     {
         if (_pendingHits.Count == 0) return;
 
+        bool anyDamage = false;
+
         foreach (var hit in _pendingHits)
         {
             if (hit.Target == null || !hit.Target.IsAlive) continue;
@@ -144,6 +146,7 @@ public class BattleManager
             }
             else
             {
+                anyDamage = true;   // 实际命中（纯治疗不置位）
                 ApplyDamage(hit.Actor, hit.Target, hit.Amount);
                 TriggerBuffs(hit.Target, BuffTrigger.OnHit);
             }
@@ -156,13 +159,17 @@ public class BattleManager
         }
 
         _pendingHits.Clear();
+
+        // P5.3 实际命中：一次结算批次只响一次（范围攻击按批次去重）；纯治疗 / 无有效目标不播
+        if (anyDamage)
+            CommonAudio.Play(CommonAudioEvent.BattleHit);
     }
 
     #endregion
 
     #region 初始化
 
-    public void InitBattle(int battleId)
+    public bool InitBattle(int battleId)
     {
         Phase = BattlePhase.Init;
         BattleId = battleId;
@@ -184,20 +191,21 @@ public class BattleManager
         if (tables == null)
         {
             Debug.LogError("[BattleManager] Tables 未加载");
-            return;
+            return false;
         }
 
         _battleConfig = tables.TbBattle.GetOrDefault(battleId);
         if (_battleConfig == null)
         {
             Debug.LogError($"[BattleManager] 战斗配置不存在: {battleId}");
-            return;
+            return false;
         }
 
         CreateUnits(_battleConfig, tables);
         BattleLogger.Log($" 战斗初始化完成: {_battleConfig.Name}, 友方{PlayerUnits.Count}人, 敌方{EnemyUnits.Count}人");
 
         OnUnitListsChanged?.Invoke(PlayerUnits, EnemyUnits);
+        return true;
     }
 
     /// <summary>
@@ -624,7 +632,9 @@ public class BattleManager
             return;
         }
 
-        // 无演出（Presenter 不可用）时的兜底：立即结算待结算命中
+        // 无演出（Presenter 不可用）时的兜底：没有动画可等，起手音在这里响
+        if (action.Type == ActionType.Skill)
+            CommonAudio.Play(CommonAudioEvent.BattleAttack);
         ResolvePendingHits();
 
         CheckDeaths();
@@ -1317,6 +1327,11 @@ public class BattleManager
         if (result == BattleResult.Win)
         {
             ApplyBattleRewards();
+            CommonAudio.Play(CommonAudioEvent.BattleWin);
+        }
+        else if (result == BattleResult.Lose)
+        {
+            CommonAudio.Play(CommonAudioEvent.BattleLose);
         }
 
         OnBattleEnd?.Invoke(result);

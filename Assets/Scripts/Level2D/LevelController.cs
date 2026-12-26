@@ -80,6 +80,14 @@ public class LevelController : MonoBehaviour
         var move = _gameInput.Player.Move.ReadValue<Vector2>();
         playerCharacter.SetMoveInput(move);
 
+        // 当前有获得 Buff 提示：交互键优先消费为「确认」，当帧不再把交互发给场景
+        if (GainBuffTipAutoHide.HasActiveTip)
+        {
+            if (_gameInput.Player.Interact.WasPressedThisFrame() || _gameInput.Player.Button1.WasPressedThisFrame())
+                GainBuffTipAutoHide.TryConfirmActiveTip();
+            return;
+        }
+
         if (_gameInput.Player.Interact.WasPressedThisFrame())
             playerCharacter.PlayerExecute(0);
         else if (_gameInput.Player.Button2.WasPressedThisFrame())

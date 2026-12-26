@@ -70,6 +70,8 @@ public class DialogManagerUI : MonoBehaviour
 
     private void OnDisable()
     {
+        DialogVoiceService.EndLine();
+
         if (_dialogManager == null) return;
 
         _dialogManager.OnContent -= OnContent;
@@ -101,7 +103,7 @@ public class DialogManagerUI : MonoBehaviour
 
         if (enableTypewriter && _currentTypewriter != null && _currentTypewriter.IsTyping)
         {
-            _currentTypewriter.Skip();
+            _currentTypewriter.Skip();   // 跳过语音由 TypewriterEffect 统一通知 OnSkipped
             return;
         }
 
@@ -142,6 +144,7 @@ public class DialogManagerUI : MonoBehaviour
         if (_currentTypewriter != null && _currentTypewriter.IsTyping)
             _currentTypewriter.Skip();
         _currentTypewriter = null;
+        DialogVoiceService.EndLine();
 
         if (_pendingCollapse)
         {
@@ -176,6 +179,7 @@ public class DialogManagerUI : MonoBehaviour
         var opBubble = Instantiate(optionBubblePrefab, chatContent);
         _currentOptionBubble = opBubble;
         _currentInteractables = interactables;
+        UIAudioTrigger.Attach(opBubble.gameObject);
 
         opBubble.Bind(texts, extends, interactables, index =>
         {
@@ -234,12 +238,24 @@ public class DialogManagerUI : MonoBehaviour
                 break;
         }
 
+        bool typewriterActive = false;
         if (enableTypewriter && mainText != null)
         {
             var tw = bubbleRoot.AddComponent<TypewriterEffect>();
+            tw.OnFirstVisibleChar += DialogVoiceService.NotifyFirstVisibleChar;
             tw.Play(mainText, typewriterSpeed);
             _currentTypewriter = tw;
+            typewriterActive = true;
         }
+        else
+        {
+            _currentTypewriter = null;
+        }
+
+        // 本句信息已在 DialogManager 出队时解析好（CurrentVoiceInfo），不依赖后发的 OnEmotion。
+        // 先结束上一句（停止旧节奏与未播完实例），再按本句信息开始。
+        DialogVoiceService.EndLine();
+        DialogVoiceService.BeginLine(_dialogManager.CurrentVoiceInfo, typewriterActive);
 
         MarkAsLatest(bubbleRoot);
         LayoutRebuilder.ForceRebuildLayoutImmediate(bubbleRoot.GetComponent<RectTransform>());
@@ -249,6 +265,7 @@ public class DialogManagerUI : MonoBehaviour
 
     private void OnDialogEnded()
     {
+        DialogVoiceService.EndLine();
         ClearAllBubbles();
         _currentOptionBubble = null;
         _currentOptions = null;

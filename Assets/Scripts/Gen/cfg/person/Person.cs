@@ -38,6 +38,7 @@ public sealed partial class Person : Luban.BeanBase
         Avatar = _buf.ReadString();
         Speed = _buf.ReadInt();
         {int n0 = _buf.ReadSize(); Skills = new System.Collections.Generic.List<int>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { int _e0;  _e0 = _buf.ReadInt(); Skills.Add(_e0);}}
+        DialogSoundProfileId = _buf.ReadInt();
     }
 
     public static Person DeserializePerson(ByteBuf _buf)
@@ -132,6 +133,10 @@ public sealed partial class Person : Luban.BeanBase
     /// </summary>
     public readonly System.Collections.Generic.List<int> Skills;
     public System.Collections.Generic.List<cfg.skill.Skill> Skills_Ref;
+    /// <summary>
+    /// 对话音色配置id（0=默认，无覆盖）
+    /// </summary>
+    public readonly int DialogSoundProfileId;
    
     public const int __ID__ = 944002084;
     public override int GetTypeId() => __ID__;
@@ -171,6 +176,7 @@ public sealed partial class Person : Luban.BeanBase
         + "avatar:" + Avatar + ","
         + "speed:" + Speed + ","
         + "skills:" + Luban.StringUtil.CollectionToString(Skills) + ","
+        + "dialogSoundProfileId:" + DialogSoundProfileId + ","
         + "}";
     }
 }

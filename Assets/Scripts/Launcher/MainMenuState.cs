@@ -1,3 +1,6 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
 public class MainMenuState : IGameState
 {
     private readonly GameApp app;
@@ -16,7 +19,7 @@ public class MainMenuState : IGameState
         _ui.Close<LoadingPanel>();
 
         _ui.Open<MainMenuPanel>();
-        _audio.PlayBGM("MainMenu");
+        SceneBGMController.OnSceneEntered(SceneManager.GetActiveScene().name);   // 主菜单音乐（场景表 bgmId）
     }
 
     public void Exit()

@@ -90,6 +90,9 @@ public class MainPanelController : UIWindow
 
     private void OnClickSetting()
     {
+        // P7：打开音量设置面板（音乐/音效独立调节，写入 AudioManager 并持久化）
+        if (ManagerRegistry.TryGet<UIManager>(out var ui) && ui != null)
+            ui.Open<AudioSettingsPanel>();
     }
 
     private void OnClickIn()

@@ -7,7 +7,9 @@
         "Luban.Runtime",
         "Core",
         "LubanData.Gen",
-        "Manager"
+        "Manager",
+        "Unity.Addressables",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [
         "Editor"

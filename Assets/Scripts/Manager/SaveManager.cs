@@ -9,10 +9,18 @@ public class SaveManager
 
     private const string SaveFileName = "save.json";
 
+    /// <summary>
+    /// 测试隔离用：非空时 Save/Load/ClearSave 只读写该路径，不碰玩家正式存档。
+    /// </summary>
+    public static string SavePathOverride;
+
+    private static string SavePath => !string.IsNullOrEmpty(SavePathOverride)
+        ? SavePathOverride
+        : Path.Combine(Application.persistentDataPath, SaveFileName);
+
     private Dictionary<string, int> _entityStates = new Dictionary<string, int>();
     private int _currentMapId = -1;
     private readonly List<int> _completedBattles = new List<int>();
-    private string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
 
     public IReadOnlyDictionary<string, int> EntityStates => _entityStates;
 

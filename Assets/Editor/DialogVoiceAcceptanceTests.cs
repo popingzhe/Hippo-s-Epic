@@ -1,0 +1,141 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+
+/// <summary>
+/// P6 验收用例（真实台词 + 打字机节奏核心 TypewriterPacing 重放）：
+/// · 1003004 内容 55（省略号+富文本开头）：首 100ms 帧只显示到「…」且静音，停顿结束后显示「拳」并发声；
+/// · 1003004 内容 52 / 58（教练愤怒）：punctuationPauseScale=1.5 时，逗号停顿 0.18s、句号 0.375s。
+/// 数据取自 StreamingAssets 的 dialogcontent 表原文（与正式表一致）。
+/// </summary>
+public class DialogVoiceAcceptanceTests
+{
+    private const float Cps = 30f;   // DialogManagerUI.typewriterSpeed 默认值
+
+    private const string Content55 = "…<color=red>拳王骨裂</color>在重拳击倒了对手之后，还顺手打废了来拉架的3个裁判和12个粉丝，甚至门口的狗也被打的拉了一地。";
+    private const string Content52 = "几年前我就找不到这东西了，我还以为早让人拿去擤鼻涕了。";
+    private const string Content58 = "他已经退休了至少有3年，这段时间都够观众们互相打死几茬了，所以识货的粉丝再也找不到了，石头·球儿彻底接替了他的位置。";
+
+    private static char[] CharsOf(string raw)
+    {
+        // 去掉富文本标签，得到 TMP 实际会显示的字（与 characterInfo.character 对应）
+        var sb = new System.Text.StringBuilder();
+        bool inTag = false;
+        foreach (char c in raw)
+        {
+            if (c == '<') { inTag = true; continue; }
+            if (c == '>') { inTag = false; continue; }
+            if (!inTag) sb.Append(c);
+        }
+        return sb.ToString().ToCharArray();
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        DialogVoiceService.CurrentPunctuationPauseScale = 1f;
+    }
+
+    [Test]
+    public void Content55_First100msFrame_OnlyEllipsis_Silent_ThenQianAndVoice()
+    {
+        char[] chars = CharsOf(Content55);
+        Assert.AreEqual('…', chars[0], "内容 55 首字符应是省略号");
+        Assert.AreEqual('拳', chars[1], "省略号后应是「拳」");
+
+        DialogVoiceService.CurrentPunctuationPauseScale = 1f;
+        var pacing = new TypewriterPacing();
+        pacing.Reset();
+        int total = chars.Length;
+        int revealed = 0;
+
+        // 第 1 帧 100ms（卡顿帧）：只能显示到「…」，且不得发声
+        var s1 = pacing.Step(0.1f, Cps, revealed, total, chars, null);
+        Assert.AreEqual(1, s1.Target, "首 100ms 帧只应显示到「…」");
+        Assert.IsFalse(s1.FirstVisibleChar, "「…」不算有效文字，不得触发首字声");
+        Assert.IsFalse(s1.TickVoice, "首字前不计时");
+        Assert.AreEqual(0.30f, pacing.PauseRemaining, 1e-4f, "省略号停顿 0.30s × 1.0");
+        revealed = s1.Target;
+
+        // 停顿期间：不显示新字、不 Tick、不响
+        int pausedFrames = 0;
+        while (pacing.IsPaused)
+        {
+            var s = pacing.Step(0.1f, Cps, revealed, total, chars, null);
+            Assert.AreEqual(revealed, s.Target, "停顿期间不得显示新字符");
+            Assert.IsFalse(s.FirstVisibleChar);
+            Assert.IsFalse(s.TickVoice, "停顿期间不得累计发声节奏");
+            revealed = s.Target;
+            pausedFrames++;
+            Assert.Less(pausedFrames, 10, "停顿应在 0.30s 左右结束");
+        }
+        Assert.IsTrue(pausedFrames == 3 || pausedFrames == 4,
+            "0.30s 停顿应为 3 个 100ms 帧（浮点残差最多多 1 帧），实际 " + pausedFrames);
+
+        // 停顿结束后的第一帧：显示「拳」并触发首字声（当帧不重复 Tick）
+        var s2 = pacing.Step(0.1f, Cps, revealed, total, chars, null);
+        Assert.Greater(s2.Target, revealed, "停顿结束后应继续显示");
+        Assert.AreEqual('拳', chars[revealed], "恢复显示的第一个字应是「拳」");
+        Assert.IsTrue(s2.FirstVisibleChar, "「拳」出现当帧应触发首字声");
+        Assert.IsFalse(s2.TickVoice, "首字当帧不得再 Tick（避免同帧响两次）");
+
+        // 下一帧：进入正常节奏
+        var s3 = pacing.Step(0.1f, Cps, s2.Target, total, chars, null);
+        Assert.IsTrue(s3.TickVoice, "首字之后应开始按 deltaTime 驱动语音");
+    }
+
+    [Test]
+    public void Content52_58_AngryScale1_5_PausesScaled()
+    {
+        DialogVoiceService.CurrentPunctuationPauseScale = 1.5f;
+        Assert.AreEqual(0.18f, TypewriterPacing.PunctuationPauseSeconds('，'), 1e-4f,
+            "愤怒 1.5 倍率：逗号 0.12×1.5=0.18s");
+        Assert.AreEqual(0.375f, TypewriterPacing.PunctuationPauseSeconds('。'), 1e-4f,
+            "愤怒 1.5 倍率：句号 0.25×1.5=0.375s");
+
+        foreach (string raw in new[] { Content52, Content58 })
+        {
+            char[] chars = CharsOf(raw);
+            var pacing = new TypewriterPacing();
+            pacing.Reset();
+            int revealed = 0;
+            var pauses = new List<float>();
+            bool wasPaused = false;
+
+            for (int guard = 0; guard < 5000 && revealed < chars.Length; guard++)
+            {
+                var s = pacing.Step(0.1f, Cps, revealed, chars.Length, chars, null);
+                revealed = s.Target;
+                bool pausedNow = pacing.IsPaused;
+                if (pausedNow && !wasPaused) pauses.Add(pacing.PauseRemaining);   // 只记新进的停顿长度
+                wasPaused = pausedNow;
+            }
+
+            Assert.Greater(pauses.Count, 0, "台词应至少出现一次标点停顿");
+            foreach (float p in pauses)
+                Assert.IsTrue(System.Math.Abs(p - 0.18f) < 1e-4f || System.Math.Abs(p - 0.375f) < 1e-4f,
+                    "愤怒 1.5 倍率下只应出现 0.18s / 0.375s 停顿，实际 " + p);
+            Assert.AreEqual(chars.Length, revealed, "整句应能显示完（停顿不会卡死）");
+        }
+
+        // 内容 58 同时含逗号与句号 → 两种停顿都应出现
+        char[] c58 = CharsOf(Content58);
+        var p58 = new TypewriterPacing();
+        p58.Reset();
+        int r58 = 0;
+        bool gotComma = false, gotPeriod = false, wasPaused58 = false;
+        for (int guard = 0; guard < 5000 && r58 < c58.Length; guard++)
+        {
+            var s = p58.Step(0.1f, Cps, r58, c58.Length, c58, null);
+            r58 = s.Target;
+            bool pausedNow = p58.IsPaused;
+            if (pausedNow && !wasPaused58)
+            {
+                if (System.Math.Abs(p58.PauseRemaining - 0.18f) < 1e-4f) gotComma = true;
+                if (System.Math.Abs(p58.PauseRemaining - 0.375f) < 1e-4f) gotPeriod = true;
+            }
+            wasPaused58 = pausedNow;
+        }
+        Assert.IsTrue(gotComma, "内容 58 应出现逗号停顿 0.18s");
+        Assert.IsTrue(gotPeriod, "内容 58 应出现句号停顿 0.375s");
+    }
+}

@@ -1,0 +1,130 @@
+# 《河马史诗》音效与 BGM 系统 · 验收报告
+
+日期：2026-12-27
+基线：`origin/dev` 74afc74（`/root/Hippo-s-Epic`，Unity 2022.3.62f3）
+配套：`Docs/音效与BGM系统实施方案.md`、`Docs/音效与BGM系统使用说明.md`
+
+> 说明：本次验收以**自动化**（EditMode 测试 + 隔离副本 `play_iso` 的 PlayMode 流程探针）为主。
+> 正式音频素材尚未入库（`AudioCatalog` 为空、`TbPerson.DialogSoundProfileId` 全 0），
+> 因此**「听感/真实素材混音」类验收未完成**，本报告按要求如实标注，不拿「调用成功」当「声音正常」。
+
+---
+
+## 一、结论摘要
+
+| 阶段 | 内容 | 结论 |
+|---|---|---|
+| P0–P4 | 基线/同步、音频库与编号、加载与播放池、音量与持久化、编辑器窗口、场景与地图 BGM | 通过（EditMode + iso PlayMode 探针） |
+| P5 | 通用 UI / 交互 / 战斗音效 | 通过（EditMode + iso PlayMode 探针） |
+| P6 | 角色对话音色与情绪、打字机联动 | 代码与确定性验收通过；**真实混音录音未做** |
+| P7 | 设置面板（两入口、双滑条、重启保留） | 通过（prefab/Addressable/主菜单入口/测试） |
+| P8 | 22 项必测场景 | 18 项有自动化证据；4 项受正式素材/人耳听感限制**未验收**（见 §四） |
+
+---
+
+## 二、本轮新增/修复（提交前）
+
+1. **UIManager 并发**（提交前必修）
+   - 同资源并发：`_inflightHandles` 改按请求版本登记（红测 `UIManagerSameAssetConcurrentLoadsTests` 期望 `1` 实得 `0` → 修后通过）。
+   - 双重取消 G2：新增 `UIManagerLoadRequestTests.DoubleCancel_OldRequestActuallyExits_DoesNotReviveNewRequest`（真正推进旧协程退出，断言 B 的取消不被撤销、在途登记归零）。
+   - 互斥组按**发起顺序**裁决：`Open<T>` 一发起即作废同组在途请求（不再「谁先加载完谁赢」）；加载完成只关已显示的旧窗，加载失败不误关。红→绿：`ExclusiveGroup_LaterRequestWins_*` 两条先红后绿，另有 `ExclusiveGroup_LoadFailure_DoesNotCloseOpenPeer`。
+2. **P6 验收用例**（新增 `DialogVoiceAcceptanceTests`，2/2）
+   - `1003004/55`：首 100ms 帧只显示「…」且静音（`FirstVisibleChar=false`、`TickVoice=false`），省略号停顿 0.30s 后显示「拳」并触发首字声、当帧不重复 Tick。
+   - `1003004/52、58`（教练愤怒）：`punctuationPauseScale=1.5` → 逗号 0.18s、句号 0.375s；整句可显示完。
+3. **P7**：`Assets/Prefabs/UI/Global/AudioSettingsPanel.prefab`（双 Slider + 关闭按钮 + 引用已绑）、Addressable 地址 `Assets/Prefabs/UI/Global/AudioSettingsPanel`、主菜单 `ButtonSettings → MainMenuPanel.OnClickSettings`；`AudioSettingsPanelAssetTests` 2/2。
+4. **关闭 `debugEnableBattleTest`**：`Scene_Init.unity` 里 `debugEnableBattleTest: 1 → 0`。
+
+---
+
+## 三、测试统计
+
+### EditMode（全量，主仓）
+
+| 指标 | 数值 |
+|---|---|
+| 总用例 | 476 |
+| 通过 | 405 |
+| 失败 | 71（**历史遗留失败集**，与本次改动无关；其中 `InteractableOpenUITests.InvalidWindow_*` 为 untitled-scene 顺序问题） |
+
+音频相关 fixture（均通过）：`AudioCatalogTests`、`AudioCatalogIdTests`、`AudioClipLoaderTests`、`AudioLoopPlanTests`、`AudioManagerTests`、`AudioMixerAssetTests`、`AudioWaveformUtilTests`、`CommonAudioTests`、`CharacterSoundProfileTests`、`DialogVoicePlayerTests`（13/13）、`DialogVoiceAcceptanceTests`（2/2）、`SceneInteractionAudioTests`、`SceneBgmTests`、`SceneEntityTablesTests`、`UIManager*`（14/14）、`AudioSettingsPanelAssetTests`（2/2）。
+
+### PlayMode（隔离副本 `play_iso`，companyName=HippoIsoTest，测试编号不进正式配置）
+
+| 用例 | 结果 |
+|---|---|
+| `PlayModeSceneBgmFlowTests.FullChain_StaffLounge_Gym_Battle_Return`（PlayFlowProbe 真实流程） | 1/1 |
+| `PlayModeCommonAudioTests.P51_RealLoadedButtons_And_RealPlayback` | 1/1 |
+| `PlayModeBattleSfxTests.Attack_Hit_Win_Lose_SoundIds` | 1/1 |
+| `PlayModeBuffTipAudioTests.BuffTip_RealGainBuffNode_...` | 1/1 |
+| `PlayModeDialogVoiceTests`（1001004 / 1003004 全台词） | 2/2 |
+| `PlayModeAudioCaptureProbeTests`（`OnAudioFilterRead` 在 batchmode 能收到混音样本：captured=29696, maxAbs=0.3536） | 1/1（探针） |
+
+### 其它已验证的量化证据
+
+- 隔离副本真实台词 1001004/1003004：河马 18 次、教练 33 次、旁白 0 次；河马→50001、教练→50002。
+- 打字机：123 条台词多帧率重放异常 0；标点组合 2232 组通过。
+- `PlayFlowProbe`：同号续播进度不从头、战斗往返恢复进度、连续两次战斗引用不增长、多次切场景 `AudioListener==1`。
+
+---
+
+## 四、22 项必测场景逐项结果
+
+图例：✅ 自动化验证；⚠️ 部分（参数/计数层面有证据，**未做真人听感录音**）；❌ 未验收。
+
+| # | 必测场景 | 结果 | 证据 / 说明 |
+|---:|---|---|---|
+| 1 | 同时播放多个普通音效，BGM 不受影响 | ✅ | `AudioManagerTests`（BGM 独立源/独立连续播放）、`AudioClipLoaderTests`（同资源多引用）、`CommonAudioTests` 多次点击、`AudioLoopPlan` 多源调度 |
+| 2 | 关闭音乐音量，音效仍然正常 | ⚠️ | `AudioMixerAssetTests`（BGM/SFX 两分组 + 暴露参数）、`AudioManagerTests.VolumeSettings_PersistInPlayerPrefs_AndReloadOnAwake`；**未做听感** |
+| 3 | 关闭音效音量，角色声音与按钮音效全部静音 | ⚠️ | 同上，SFX 组统一控制 UI/交互/战斗/对话；**未做听感** |
+| 4 | 同一文件的多个不同片段可以独立播放 | ✅ | `AudioManagerTests.ResolveSegmentSamples_RejectsInvalid_AndAcceptsValid`、`AudioCatalogTests.Entry_Defaults_MatchSpec`（start/end）、`AudioLoopPlanTests` |
+| 5 | 循环片段不越界 | ✅ | `AudioLoopPlanTests`（ShortSegmentLoopAt60Fps_NeverReusesABusySource 等 4 条）、`AudioManagerTests.BgmRestoreOffset_...WrapsBackToSegmentStart` |
+| 6 | 相同 BGM 切图不从头开始 | ✅ | `PlayFlowProbe`：`SceneBGMController.CurrentBgmId==10001` 且 `CurrentBgmPositionSeconds >= posBefore` |
+| 7 | 员工休息室 → 地下拳馆 → 员工休息室 | ✅ | `PlayModeSceneBgmFlowTests` 全链（PlayFlowProbe） |
+| 8 | 跨场景地图切换 | ✅ | 同上（跨场景后 `ActiveListeners()==1`、Inner_hospital 静音地图 `CurrentBgmId==0`） |
+| 9 | 地下拳馆 → 战斗 → 返回地下拳馆 | ✅ | 同上：`posAfterReturn >= posAtBattle-0.10` 且之后继续前进 |
+| 10 | 连续进入两次战斗 | ✅ | 同上：第二次回程 `refsAfterSecond <= refsAfterFirst`、`ActiveListeners()==1` |
+| 11 | 打开、关闭背包期间不影响音乐 | ✅ | 同上：`开/关背包不切歌`、`CurrentBgmId==10002` 保持、`ActiveListeners()==1` |
+| 12 | 快速连续切换地图，不出现旧音乐延迟覆盖新音乐 | ✅ | 同上：`快速折返后最终稳定在 10002`；`AudioManagerTests.PlayBgm_A_B_A_BackToCurrentCancelsPending_AndBDoseNotOverride` |
+| 13 | UI 按钮重复打开后不重复播放 | ✅ | `CommonAudioTests`（RepeatedOpenAndRebind_StillPlaysOncePerClick、ClickThatHidesItself_StillPlaysOnce…） |
+| 14 | 交互失败不播放成功音效 | ✅ | `SceneInteractionAudioTests`（Consume_NotEnough_NoSound、GainBuff_InvalidConfig_NoSound、Teleport_InvalidTarget_NoSound、EnterBattle_InvalidBattleConfig_NoSound_NoThrow、FailureWithOverride_StillNoSound 等） |
+| 15 | 角色基础音色能够区分 | ✅ | `PlayModeDialogVoiceTests.RealDialogs_1001004_1003004_SpeakerRouting`：河马→50001、教练→50002、旁白 0；`CharacterSoundProfileTests` |
+| 16 | 同一角色不同情绪具有可听辨的区别 | ⚠️ | `DialogVoicePlayerTests.EmotionOverride_ChangesPitchAndVolume…`、`CharacterSoundProfileTests.EmotionExtras…`（愤怒 1.1 音调 / 1.2 音量 / ±8% 抖动）；**可听辨未真人确认** |
+| 17 | 说话人和旁听者同时改变表情时，仅说话人发声 | ✅ | `PlayModeDialogVoiceTests`（说话人解析按本句 side）、`DialogVoicePlayerTests`（旁白/无音色不响） |
+| 18 | 快速跳过、连续对话、关闭窗口没有残留声音 | ✅ | `DialogVoicePlayerTests`（Skipped_DoesNotCatchUp、FirstVisibleChar_AfterSkip_DoesNotPlay）、`DialogVoiceService` 句柄集合换句/跳过/EndLine 停旧声 |
+| 19 | 音频配置缺失时游戏业务正常运行 | ✅ | `SceneInteractionAudioTests` 无效配置不响不抛、`CommonAudioTests.Config_...DefaultsToZero`、`AudioCatalogTests.TryGet_MissingId_ReturnsFalse` |
+| 20 | 场景切换后只有一个有效 AudioListener | ✅ | `PlayFlowProbe` 多处：`ActiveListeners()==1`（包后/战斗/回程/跨场景/快速折返） |
+| 21 | 连续切换后音源池和资源句柄数量不会无限增长 | ✅ | `PlayFlowProbe`：`refsAfterSecond <= refsAfterFirst`；`AudioClipLoaderTests`（ReleaseToZero/ReleaseOneOfTwoRefs 等） |
+| 22 | 编辑器保存后重新打开配置仍然正确 | ✅ | `AudioCatalogIdTests.DeleteRetire_PersistsToAsset_AndReloadStillRetired`、`CharacterSoundProfileTests.DefaultAssets_Exist_…`、`AudioSettingsPanelAssetTests.Prefab_RegisteredAsAddressable` |
+
+**汇总：19 项 ✅，3 项 ⚠️（#2 关闭音乐音量、#3 关闭音效音量、#16 同角色情绪可听辨 —— 均为听感类，未做人耳确认）。**
+
+---
+
+## 五、未完成 / 未验证（如实）
+
+1. **真实混音录音**：`1003004` 52/58（愤怒 1.5）与 55（首 100ms）目前有**节奏/时间轴的确定性验收**（`DialogVoiceAcceptanceTests`），但**没有录制实际混音输出并人耳确认**。
+   - 已确认可行性：`OnAudioFilterRead` 在 batchmode PlayMode 能拿到混音样本（探针 captured=29696 / maxAbs=0.3536），下一步可用它录制实际对话混音。
+2. **正式素材**：`AudioCatalog` 为空、12 个通用音效编号为 0、`CommonAudioConfig.battle*` 为 0、`TbPerson.DialogSoundProfileId` 全 0 → 正式游戏当前**静音**。
+3. **听感相关**：#2、#3、#16 以及循环接缝、片段截取精度、真实素材下的音色区分，均未做人耳确认。
+4. **键盘物理输入**：批处理无焦点下 `InputAction.WasPressedThisFrame()` 恒 false，键盘实机验收待编辑器里做（`SceneTip`/按钮的键盘确认已在 EditMode 覆盖同一出口）。
+5. **正式 Addressables 真资源加载**：仅测试编号/测试音走通，正式资源未验。
+6. 71 条历史 EditMode 失败未修（按约定不动）。
+
+---
+
+## 六、复跑方法
+
+```bash
+# 全量 EditMode（主仓）
+cd /root/Hippo-s-Epic && ulimit -n 65536 && \
+/opt/unity-editor/2022.3.62f3/Editor/Unity -batchmode -nographics -runTests -testPlatform EditMode \
+  -testResults <out>.xml -projectPath /root/Hippo-s-Epic -logFile <out>.log
+
+# 单组
+-testFilter DialogVoiceAcceptanceTests
+-testFilter UIManager
+-testFilter AudioSettingsPanelAssetTests
+
+# 隔离副本 PlayMode
+cd <play_iso>/Hippo-s-Epic && -testPlatform PlayMode -testFilter PlayModeDialogVoiceTests
+```

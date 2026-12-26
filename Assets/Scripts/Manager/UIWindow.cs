@@ -19,6 +19,9 @@ public abstract class UIWindow : MonoBehaviour
     /// </summary>
     public virtual string ExclusiveGroup => null;
 
+    /// <summary>面板开关是否播通用面板音效；悬浮提示框等默认关。</summary>
+    public virtual bool PlaysPanelSound => true;
+
     public virtual void OnCreate(object args) { }
     public virtual void OnOpen(object args) { }
     public virtual void OnClose() { }

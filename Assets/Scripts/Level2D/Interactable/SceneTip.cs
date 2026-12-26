@@ -59,6 +59,7 @@ public class SceneTip : MonoBehaviour
     private VerticalLayoutGroup _boxLayout;
     private bool _cached;
     private InputAction _confirmAction;
+    private Button _confirmButtonInUse;   // 本次提示正在用的确认按钮（物品 confirmButton / Buff _buffConfirm）
     private PointerEventData _pointerData;
     private int _pendingRebuildFrames;
     private TextMeshProUGUI _detailTextRight;
@@ -146,8 +147,9 @@ public class SceneTip : MonoBehaviour
 
         if (confirmButton != null)
         {
-            confirmButton.onClick.RemoveAllListeners();
+            UIAudioTrigger.ClearListeners(confirmButton);
             confirmButton.onClick.AddListener(OnConfirmClicked);
+            _confirmButtonInUse = confirmButton;
         }
 
         SetDetailVisible(false);
@@ -162,6 +164,7 @@ public class SceneTip : MonoBehaviour
     {
         if (confirmButton != null) confirmButton.onClick.RemoveAllListeners();
         if (_buffConfirm != null) _buffConfirm.onClick.RemoveAllListeners();
+        _confirmButtonInUse = null;
         _onConfirm = null;
         if (boxRoot != null) boxRoot.SetActive(false);
         ApplyContentVariant(false);   // 恢复到默认内容，下次直接复用
@@ -187,14 +190,30 @@ public class SceneTip : MonoBehaviour
         if (_confirmAction != null)
         {
             if (_confirmAction.WasPressedThisFrame())
-                OnConfirmClicked();
+                PressConfirm();
             return;
         }
 
         // 兜底：取不到游戏交互动作时直接看键盘（E / 回车 / 空格）
         Keyboard kb = Keyboard.current;
         if (kb != null && (kb.eKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame))
-            OnConfirmClicked();
+            PressConfirm();
+    }
+
+    /// <summary>
+    /// 统一确认出口：鼠标点击走 Button.onClick，键盘确认（E/回车/空格）也调用同一个 onClick，
+    /// 这样点击音只响一次，也不会绕开 Button 的可用性判断。
+    /// </summary>
+    private void PressConfirm()
+    {
+        if (_confirmButtonInUse != null)
+        {
+            // 和 Button.Press 一样的可用性判断：置灰/禁用时按 E 不能确认、也不能响
+            if (!_confirmButtonInUse.IsActive() || !_confirmButtonInUse.IsInteractable()) return;
+            _confirmButtonInUse.onClick.Invoke();
+            return;
+        }
+        OnConfirmClicked();
     }
 
     private void UpdateDetailHover()
@@ -473,8 +492,9 @@ public class SceneTip : MonoBehaviour
 
         if (_buffConfirm != null)
         {
-            _buffConfirm.onClick.RemoveAllListeners();
+            UIAudioTrigger.ClearListeners(_buffConfirm);
             _buffConfirm.onClick.AddListener(OnConfirmClicked);
+            _confirmButtonInUse = _buffConfirm;
         }
 
         if (_buffBox != null) _buffBox.SetActive(true);
@@ -599,7 +619,7 @@ public class SceneTip : MonoBehaviour
         Transform gainBuff = pc != null ? pc.transform.Find("Gain_buff") : null;
         if (gainBuff != null)
         {
-            ShowOnGainBuffNode(gainBuff.gameObject, buffId);
+            ShowOnGainBuffNode(gainBuff.gameObject, buffId, onConfirm);
             return;
         }
 
@@ -630,7 +650,7 @@ public class SceneTip : MonoBehaviour
     /// 激活节点 → 按顺序填第一/第二个 TMP（名称、描述）→ 2 秒后自动收起。
     /// 节点上没有 GainBuffTipAutoHide 组件时自动补一个。
     /// </summary>
-    private static void ShowOnGainBuffNode(GameObject node, int buffId)
+    private static void ShowOnGainBuffNode(GameObject node, int buffId, Action onConfirm = null)
     {
         if (node == null) return;
 
@@ -662,6 +682,24 @@ public class SceneTip : MonoBehaviour
 
         var autoHide = node.GetComponent<GainBuffTipAutoHide>();
         if (autoHide == null) autoHide = node.AddComponent<GainBuffTipAutoHide>();
+
+        // 实际确认入口：Hippo 玩家节点下 Gain_buff/Border/btn_1 的 Button。
+        // 点击 = 手动确认（结算 onConfirm 一次 + 收起）；2 秒超时收起也结算一次，二者互斥不重复。
+        Transform btnT = node.transform.Find("Border/btn_1");
+        Button confirmBtn = btnT != null ? btnT.GetComponent<Button>() : null;
+        if (confirmBtn == null) confirmBtn = node.GetComponentInChildren<Button>(true);
+
+        autoHide.Arm(onConfirm, confirmBtn);
+        if (confirmBtn != null)
+        {
+            UIAudioTrigger.ClearListeners(confirmBtn);
+            confirmBtn.onClick.AddListener(autoHide.Confirm);
+        }
+        else
+        {
+            Debug.LogWarning("[SceneTip] Gain_buff 节点缺少确认按钮（Border/btn_1）");
+        }
+
         node.SetActive(true);
         autoHide.Restart();
         Debug.Log("[SceneTip] 用 Gain_buff 显示获得 Buff 提示: " + buffId);
@@ -691,6 +729,7 @@ public class SceneTip : MonoBehaviour
         GameObject instance = parent != null ? Instantiate(_sharedPrefab, parent) : Instantiate(_sharedPrefab);
         if (parent != null) instance.transform.localPosition = _tipLocalPos;
         instance.name = "SceneTip";
+        UIAudioTrigger.Attach(instance);
         var tip = instance.GetComponent<SceneTip>();
         if (tip == null)
         {
@@ -709,19 +748,81 @@ public class SceneTip : MonoBehaviour
     }
 }
 
-/// <summary>Gain_buff 提示：激活后 N 秒自动收起。</summary>
+/// <summary>Gain_buff 提示：激活后 N 秒自动收起；也支持手动确认（按钮/交互键）。两种收起方式只结算一次。</summary>
 public class GainBuffTipAutoHide : MonoBehaviour
 {
     public float seconds = 2f;
 
+    private Action _onSettled;
+    private bool _settled;
+    private Button _confirmButton;
+    private static GainBuffTipAutoHide _active;
+
+    /// <summary>当前是否有正在显示的 Buff 提示（场景交互该让路）。</summary>
+    public static bool HasActiveTip =>
+        _active != null && _active.isActiveAndEnabled && !_active._settled;
+
+    /// <summary>交互键确认当前 Buff 提示：有提示则确认（走确认按钮 onClick，含点击音）并返回 true。</summary>
+    public static bool TryConfirmActiveTip()
+    {
+        if (!HasActiveTip) return false;
+        _active.ConfirmFromKey();
+        return true;
+    }
+
+    /// <summary>登记结算回调与本次提示的确认按钮（确认或超时收起时触发一次）。</summary>
+    public void Arm(Action onSettled, Button confirmButton = null)
+    {
+        _onSettled = onSettled;
+        _confirmButton = confirmButton;
+    }
+
     public void Restart()
     {
         CancelInvoke();
+        _settled = false;
+        _active = this;
         Invoke(nameof(Close), seconds);
+    }
+
+    /// <summary>鼠标点击确认按钮 → onClick 的监听（取消超时 → 收起并结算）。</summary>
+    public void Confirm()
+    {
+        CancelInvoke();
+        Settle();
+    }
+
+    /// <summary>键盘交互键确认：和鼠标一样走按钮 onClick（可用性判断 + 点击音）。</summary>
+    private void ConfirmFromKey()
+    {
+        if (_confirmButton != null)
+        {
+            if (!_confirmButton.IsActive() || !_confirmButton.IsInteractable()) return;
+            _confirmButton.onClick.Invoke();
+            return;
+        }
+        CancelInvoke();
+        Settle();
     }
 
     private void Close()
     {
+        Settle();   // 超时自动收起：不播点击音，但要结算一次
+    }
+
+    private void Settle()
+    {
+        if (_settled) return;
+        _settled = true;
+        if (_active == this) _active = null;
         gameObject.SetActive(false);
+        var cb = _onSettled;
+        _onSettled = null;
+        cb?.Invoke();
+    }
+
+    private void OnDisable()
+    {
+        if (_active == this) _active = null;
     }
 }

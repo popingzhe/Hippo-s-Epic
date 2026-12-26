@@ -108,6 +108,7 @@ public class BattleItemPanel : BattleSubPanel
     {
         var go = Instantiate(itemButtonPrefab, itemContainer);
         go.SetActive(true);
+        UIAudioTrigger.Attach(go);
 
         // 模板组件可能是 disabled，克隆后需显式启用，否则 SetActive 不会激活 disable 的组件
         var bg = go.transform.Find("bg");

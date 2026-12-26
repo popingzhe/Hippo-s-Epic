@@ -8,14 +8,14 @@ using UnityEngine.SceneManagement;
 
 public class SceneController : MonoBehaviour
 {
-    public void LoadScene(string sceneName, Action<float> onProgress = null, Action onLoaded = null)
+    public void LoadScene(string sceneName, Action<float> onProgress = null, Action<bool> onLoaded = null)
     {
         StartCoroutine(LoadSceneRoutine(sceneName, onProgress, onLoaded));
     }
 
     private EventSystem _preservedEventSystem;
 
-    private IEnumerator LoadSceneRoutine(string sceneName, Action<float> onProgress, Action onLoaded)
+    private IEnumerator LoadSceneRoutine(string sceneName, Action<float> onProgress, Action<bool> onLoaded)
     {
         _preservedEventSystem = FindObjectOfType<EventSystem>();
         if (_preservedEventSystem != null)
@@ -34,16 +34,18 @@ public class SceneController : MonoBehaviour
         var handle = Addressables.LoadSceneAsync(addressableKey, activateOnLoad: false);
         yield return handle;
 
+        bool succeeded = false;
         if (handle.IsValid() && handle.Status == AsyncOperationStatus.Succeeded)
         {
             onProgress?.Invoke(1f);
             yield return handle.Result.ActivateAsync();
+            succeeded = true;
         }
         else
         {
             if (handle.IsValid())
                 Addressables.Release(handle);
-            yield return LoadBuildSettingsScene(sceneName, onProgress);
+            yield return LoadBuildSettingsScene(sceneName, onProgress, ok => succeeded = ok);
         }
 
         RemoveDuplicateEventSystems();
@@ -51,15 +53,16 @@ public class SceneController : MonoBehaviour
         if (_preservedEventSystem != null)
             _preservedEventSystem.enabled = true;
 
-        onLoaded?.Invoke();
+        onLoaded?.Invoke(succeeded);
     }
 
-    private IEnumerator LoadBuildSettingsScene(string sceneName, Action<float> onProgress)
+    private IEnumerator LoadBuildSettingsScene(string sceneName, Action<float> onProgress, Action<bool> onResult = null)
     {
         AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
         if (operation == null)
         {
             Debug.LogError($"[SceneController] 场景加载失败: {sceneName}");
+            onResult?.Invoke(false);
             yield break;
         }
 
@@ -77,6 +80,8 @@ public class SceneController : MonoBehaviour
         operation.allowSceneActivation = true;
         while (!operation.isDone)
             yield return null;
+
+        onResult?.Invoke(true);
     }
 
     private void RemoveDuplicateEventSystems()

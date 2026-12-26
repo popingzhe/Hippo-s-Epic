@@ -9,7 +9,7 @@ public class InteractableOpenUITests
 {
     private const BindingFlags PrivateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
 
-    // 与 HEAD 逐项一致的 11 条注册映射：锁住类型、地址和顺序
+    // 注册映射：锁住类型、地址和顺序（P7 新增 AudioSettingsPanel 后共 12 条）
     private static readonly (Type type, string address, UIPanelArgs kind)[] ExpectedWindows =
     {
         (typeof(DialogWindow), "Assets/Prefabs/UI/Dialog/DialogWindow", UIPanelArgs.Int),
@@ -23,6 +23,7 @@ public class InteractableOpenUITests
         (typeof(MainPanelController), "Assets/Prefabs/UI/Global/MainPanel", UIPanelArgs.None),
         (typeof(BattleWindow), "Assets/Prefabs/UI/Battle/BattleWindow", UIPanelArgs.None),
         (typeof(TestUIPanel), "Assets/Prefabs/UI/Test/TestUIPanel", UIPanelArgs.None),
+        (typeof(AudioSettingsPanel), "Assets/Prefabs/UI/Global/AudioSettingsPanel", UIPanelArgs.None),
     };
 
     [Test]
@@ -52,14 +53,14 @@ public class InteractableOpenUITests
     [Test]
     public void Registry_KeepsAllElevenHeadMappings()
     {
-        Assert.AreEqual(11, ExpectedWindows.Length);
+        Assert.AreEqual(12, ExpectedWindows.Length);
         foreach (var (type, address, kind) in ExpectedWindows)
         {
             string key = type.FullName;
             Assert.AreEqual(kind, UIWindowRegistry.GetArgsKind(key), "args kind changed: " + key);
             Assert.AreEqual(address, UIWindowRegistry.GetAddress(key), "address changed: " + key);
         }
-        Assert.AreEqual(10, UIWindowRegistry.GetWindowKeys().Length, "only the TipArgs panel is hidden");
+        Assert.AreEqual(11, UIWindowRegistry.GetWindowKeys().Length, "only the TipArgs panel is hidden");
     }
 
     [Test]

@@ -63,7 +63,7 @@ public class MapRoot : MonoBehaviour
             if (entry.button == null) continue;
 
             entry.button.interactable = true;
-            entry.button.onClick.RemoveAllListeners();
+            UIAudioTrigger.ClearListeners(entry.button);
 
             var targetMap = entry.targetMap;
             entry.button.onClick.AddListener(() => onNodeClicked?.Invoke(targetMap));

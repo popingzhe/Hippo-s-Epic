@@ -13,9 +13,24 @@ public enum DialogState
     Ended
 }
 
+/// <summary>
+/// 一句对话在出队时解析好的说话人/表情/音效覆盖信息（Gen 程序集不引用 AudioManager，只传数据）。
+/// </summary>
+public struct DialogVoiceInfo
+{
+    public int PersonId;            // 当前说话人（旁白 = 0）
+    public int ProfileId;           // TbPerson.DialogSoundProfileId（0 = 无音色）
+    public string AnimState;        // 当前说话人对应的 statename1 / statename2
+    public string EmotionOverride;  // 强制情绪（空 = 自动匹配表情）
+    public int DialogSfxOverride;   // 0 自动 / -1 静音 / >0 特殊音效
+}
+
 public class DialogManager : MonoBehaviour
 {
     public DialogState State { get; private set; } = DialogState.Idle;
+
+    /// <summary>当前正在播放的这一句台词的说话人/表情/音效覆盖（在 OnContent 之前一次性解析好）。</summary>
+    public DialogVoiceInfo CurrentVoiceInfo { get; private set; }
 
     public event Action<int, int> OnDialogStart;
     public event Action<SpeakerSide, string, string, string> OnContent;
@@ -115,6 +130,7 @@ public class DialogManager : MonoBehaviour
         Debug.Log($"[DialogManager] 开始对话 {dialogId}, Type={dialog.Type}");
         _currentDialog = dialog;
         _rootDialogId = dialogId;
+        CurrentVoiceInfo = default;
         State = DialogState.Playing;
         _waitingCharacters = false;
         _transitionDepth = 0;
@@ -250,6 +266,10 @@ public class DialogManager : MonoBehaviour
         var side = ResolveSide(content);
         string speakerName = ResolveSpeakerName(content, side);
 
+        // 本句的说话人/表情/音效覆盖在这里一次性解析（现有事件顺序是先 OnContent 后 OnEmotion，
+        // 表现层不能靠订阅 OnEmotion 回读缓存，否则会用到上一句情绪）。
+        CurrentVoiceInfo = ResolveVoiceInfo(content, side);
+
         // 该条对话内容携带长期 buff：抛给外部处理（Gen 程序集不引用游戏逻辑，由 DialogManagerUI 接）
         if (content.Buffid > 0 && _appliedBuffContents.Add(content.Id))
         {
@@ -308,6 +328,7 @@ public class DialogManager : MonoBehaviour
 
     private void ShowOptions()
     {
+        CurrentVoiceInfo = default;
         var options = new List<OptionInfo>();
         var param1 = _currentDialog.Param1;
         var condIds = _currentDialog.ConditionIds;
@@ -343,6 +364,7 @@ public class DialogManager : MonoBehaviour
         _endingDialog = true;
         State = DialogState.Ended;
         _waitingCharacters = false;
+        CurrentVoiceInfo = default;
         _currentDialog = null;
         _contentQueue = null;
         if (finishedId > 0)
@@ -368,6 +390,35 @@ public class DialogManager : MonoBehaviour
             case 2: return SpeakerSide.Right;
             default: return SpeakerSide.Middle;
         }
+    }
+
+    /// <summary>当前侧的说话人 → TbPerson.DialogSoundProfileId，并取该侧对应的 statename。</summary>
+    private DialogVoiceInfo ResolveVoiceInfo(Dialogcontent content, SpeakerSide side)
+    {
+        var dialog = _currentDialog;
+        int personId = side == SpeakerSide.Left ? (dialog != null ? dialog.Speakerid1 : 0)
+            : side == SpeakerSide.Right ? (dialog != null ? dialog.Speakerid2 : 0)
+            : 0;
+
+        string animState = side == SpeakerSide.Left ? content.Statename1
+            : side == SpeakerSide.Right ? content.Statename2
+            : "";
+
+        int profileId = 0;
+        if (personId != 0 && _tables != null && _tables.TbPerson != null)
+        {
+            var person = _tables.TbPerson.GetOrDefault(personId);
+            if (person != null) profileId = person.DialogSoundProfileId;
+        }
+
+        return new DialogVoiceInfo
+        {
+            PersonId = personId,
+            ProfileId = profileId,
+            AnimState = animState ?? "",
+            EmotionOverride = content.EmotionOverride,
+            DialogSfxOverride = content.DialogSfxOverride,
+        };
     }
 
     private string ResolveSpeakerName(Dialogcontent content, SpeakerSide side)

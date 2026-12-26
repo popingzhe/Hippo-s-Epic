@@ -327,6 +327,10 @@ MonoBehaviour:
   debugAnimationPersonId: 1
   debugAnimationPrefabType: 1
   debugEnableBagTest: 1
+  debugEnableHub: 1
+  debugHubHotkey: 1
+  debugEnableConditionTest: 1
+  debugEnableBuffTest: 1
   ui: {fileID: 2048630439}
   audio: {fileID: 2104528045}
   scene: {fileID: 1182991098}
@@ -338,11 +342,7 @@ MonoBehaviour:
   debugEnableDialogTest: 1
   debugDialogId: 1001001
   autoStartTest: 0
-  debugEnableHub: 1
-  debugHubHotkey: 1
-  debugEnableConditionTest: 1
-  debugEnableBuffTest: 1
-  debugEnableBattleTest: 1
+  debugEnableBattleTest: 0
   debugBattleId: 1
 --- !u!1 &75268057
 GameObject:
@@ -9409,9 +9409,18 @@ MonoBehaviour:
   bgmSource: {fileID: 0}
   sfxSource: {fileID: 2104528046}
   uiSource: {fileID: 0}
+  catalog: {fileID: 11400000, guid: 733b2a40282b5f52eb388d392d6eff8a, type: 2}
+  commonAudioConfig: {fileID: 11400000, guid: 5e1e4d9550c4362d1923a38ffe137c8d, type: 2}
+  dialogVoiceProfiles:
+  - {fileID: 11400000, guid: 779942daade2ae350862f194e01d3425, type: 2}
+  dialogEmotionPresets: {fileID: 11400000, guid: 015152bd05c6bb9d18c76296a8b11a52, type: 2}
+  audioMixer: {fileID: 24100000, guid: 0cca8bbf820c7b203841fdb6f5b4a825, type: 2}
   bgmEntries: []
   sfxEntries: []
   uiEntries: []
+  bgmVolume: 1
+  sfxVolume: 1
+  sfxPoolSize: 12
 --- !u!82 &2104528046
 AudioSource:
   m_ObjectHideFlags: 0

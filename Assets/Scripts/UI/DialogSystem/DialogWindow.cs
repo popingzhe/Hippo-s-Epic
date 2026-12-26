@@ -155,6 +155,8 @@ public class DialogWindow : UIWindow
 
     public override void OnClose()
     {
+        DialogVoiceService.EndLine();
+
         var app = ManagerRegistry.Get<GameApp>();
         if (app != null)
             app.ExitDialog();

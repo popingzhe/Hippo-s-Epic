@@ -172,6 +172,10 @@ public class MapManager : MonoBehaviour
         InteractableManager.InitializeMap(currentMap);
 
         Debug.Log($"[MapManager] Switched to map: {currentMap.name}");
+
+        // 地图切换成功后的统一出口（同场景切地图也走这里）：解析 场景默认 + 地图覆盖 的 BGM
+        SceneBGMController.OnMapLoaded(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
+            currentMap.name, currentMap.BgmOverrideId);
     }
 
     private void MovePlayerToMainEntrance(PlayerCharacter player, Map map)

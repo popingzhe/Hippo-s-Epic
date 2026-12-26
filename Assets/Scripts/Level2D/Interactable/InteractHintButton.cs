@@ -17,7 +17,7 @@ public class InteractHintButton : MonoBehaviour
         if (btn != null)
         {
             btn.interactable = interactable;
-            btn.onClick.RemoveAllListeners();
+            UIAudioTrigger.ClearListeners(btn);
             if (interactable)
             {
                 btn.onClick.AddListener(() =>
@@ -27,6 +27,10 @@ public class InteractHintButton : MonoBehaviour
                         hint.OnButtonClicked(index);
                 });
             }
+
+            // 交互按钮：关闭通用点击音，由「交互成功」出口统一播 Interact
+            UIAudioButton ab = UIAudioTrigger.Ensure(btn);
+            if (ab != null) ab.disableDefault = true;
         }
 
         if (buttonText != null)

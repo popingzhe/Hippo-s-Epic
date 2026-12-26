@@ -56,6 +56,7 @@ public class BattleTalkPanel : BattleSubPanel
             var option = talkOptions[i];
             var go = Instantiate(optionButtonPrefab.gameObject, optionContainer);
             go.SetActive(true);
+            UIAudioTrigger.Attach(go);
 
             var tmp = go.GetComponentInChildren<TextMeshProUGUI>();
             if (tmp != null)

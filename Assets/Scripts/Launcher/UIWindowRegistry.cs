@@ -13,8 +13,8 @@ public enum UIPanelArgs
 
 public static class UIWindowRegistry
 {
-    private static readonly Dictionary<string, Action<UIManager, object>> openers =
-        new Dictionary<string, Action<UIManager, object>>();
+    private static readonly Dictionary<string, Action<UIManager, object, Action>> openers =
+        new Dictionary<string, Action<UIManager, object, Action>>();
 
     private static readonly Dictionary<string, UIPanelArgs> argKinds =
         new Dictionary<string, UIPanelArgs>();
@@ -23,8 +23,8 @@ public static class UIWindowRegistry
         new Dictionary<string, string>();
 
     // 有专属打开流程的面板（要同步 GameplayState 的暂停/输入/互斥标记），否则面板自己的关闭按钮关不掉
-    private static readonly Dictionary<string, Func<UIManager, object, bool>> specialOpeners =
-        new Dictionary<string, Func<UIManager, object, bool>>();
+    private static readonly Dictionary<string, Func<UIManager, object, Action, bool>> specialOpeners =
+        new Dictionary<string, Func<UIManager, object, Action, bool>>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void RegisterAll()
@@ -44,14 +44,16 @@ public static class UIWindowRegistry
         Register<MainPanelController>("Assets/Prefabs/UI/Global/MainPanel");
         Register<BattleWindow>("Assets/Prefabs/UI/Battle/BattleWindow");
         Register<TestUIPanel>("Assets/Prefabs/UI/Test/TestUIPanel");
+        Register<AudioSettingsPanel>("Assets/Prefabs/UI/Global/AudioSettingsPanel");   // P7 音量设置
     }
 
     private static void Register<T>(string address, UIPanelArgs args = UIPanelArgs.None,
-        Func<UIManager, object, bool> special = null) where T : UIWindow
+        Func<UIManager, object, Action, bool> special = null) where T : UIWindow
     {
         UIManager.RegisterAddress(typeof(T), address);
         string key = typeof(T).FullName;
-        openers[key] = (manager, argsObj) => manager.Open<T>(argsObj);
+        openers[key] = (manager, argsObj, onOpened) =>
+            manager.Open<T>(argsObj, onOpened == null ? null : new Action<T>(_ => onOpened()));
         argKinds[key] = args;
         addresses[key] = address;
         if (special != null)
@@ -59,28 +61,28 @@ public static class UIWindowRegistry
     }
 
     /// <summary>背包要走 GameplayState 的打开流程，才能同步 _bagOpen / timeScale / 输入模式。</summary>
-    private static bool OpenBagThroughState(UIManager manager, object args)
+    private static bool OpenBagThroughState(UIManager manager, object args, Action onOpened)
     {
         var app = GameApp.Instance;
         if (app != null && app.StateMachine.Current is GameplayState gameplay)
         {
-            gameplay.OpenBagPublic();
+            gameplay.OpenBagPublic(onOpened);
             return true;
         }
-        manager.Open<BagPanel>(args);
+        manager.Open<BagPanel>(args, onOpened == null ? null : new Action<BagPanel>(_ => onOpened()));
         return true;
     }
 
     /// <summary>任务面板同理：CloseTaskIfOpen 依赖 _taskOpen。</summary>
-    private static bool OpenTaskThroughState(UIManager manager, object args)
+    private static bool OpenTaskThroughState(UIManager manager, object args, Action onOpened)
     {
         var app = GameApp.Instance;
         if (app != null && app.StateMachine.Current is GameplayState gameplay)
         {
-            gameplay.OpenTaskPublic();
+            gameplay.OpenTaskPublic(onOpened);
             return true;
         }
-        manager.Open<TaskPanel>(args);
+        manager.Open<TaskPanel>(args, onOpened == null ? null : new Action<TaskPanel>(_ => onOpened()));
         return true;
     }
 
@@ -136,8 +138,9 @@ public static class UIWindowRegistry
         }
     }
 
-    /// <summary>按注册 key 请求打开窗口，仍通过 UIManager 处理加载、层级、互斥和生命周期。</summary>
-    public static bool TryOpen(UIManager manager, string key, int param, out string error)
+    /// <summary>按注册 key 请求打开窗口，仍通过 UIManager 处理加载、层级、互斥和生命周期。
+    /// onOpened 在窗口真正打开（onReady）后回调；请求被拒绝/加载失败/取消不会回调。</summary>
+    public static bool TryOpen(UIManager manager, string key, int param, out string error, Action onOpened = null)
     {
         EnsureRegistered();
         error = null;
@@ -160,9 +163,9 @@ public static class UIWindowRegistry
             return false;
         }
         if (specialOpeners.TryGetValue(key, out var special))
-            return special(manager, args);
+            return special(manager, args, onOpened);
 
-        openers[key](manager, args);
+        openers[key](manager, args, onOpened);
         return true;
     }
 

@@ -167,6 +167,7 @@ public class MapPanel : UIWindow
 
         _currentMapRootInstance = Instantiate(_loadHandle.Result, mapRootContainer, false);
         _currentMapRoot = _currentMapRootInstance.GetComponent<MapRoot>();
+        UIAudioTrigger.Attach(_currentMapRootInstance);
 
         if (_currentMapRoot != null)
         {

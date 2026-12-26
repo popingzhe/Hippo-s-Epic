@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e34adc222e8119e4699f81b641392591, type: 3}
+  m_Name: EmotionPresets
+  m_EditorClassIdentifier: 
+  presets:
+  - name: 普通
+    intervalScale: 1.0
+    pitchScale: 1.0
+    volumeScale: 1.0
+    rhythmRandom: 0.1
+    pitchRandom: 0.05
+    volumeRandom: 0.05
+    sentenceEndPitchScale: 0.95
+    sentenceEndVolumeScale: 0.85
+    punctuationPauseScale: 1.0
+  - name: 愤怒
+    intervalScale: 0.6
+    pitchScale: 1.1
+    volumeScale: 1.2
+    rhythmRandom: 0.05
+    pitchRandom: 0.08
+    volumeRandom: 0.08
+    sentenceEndPitchScale: 1.05
+    sentenceEndVolumeScale: 1.1
+    punctuationPauseScale: 0.8
+  - name: 思考
+    intervalScale: 2.0
+    pitchScale: 0.85
+    volumeScale: 0.8
+    rhythmRandom: 0.2
+    pitchRandom: 0.06
+    volumeRandom: 0.05
+    sentenceEndPitchScale: 0.9
+    sentenceEndVolumeScale: 0.85
+    punctuationPauseScale: 1.2
+  - name: 紧张
+    intervalScale: 0.8
+    pitchScale: 1.15
+    volumeScale: 0.9
+    rhythmRandom: 0.4
+    pitchRandom: 0.1
+    volumeRandom: 0.08
+    sentenceEndPitchScale: 1.02
+    sentenceEndVolumeScale: 0.95
+    punctuationPauseScale: 0.7
+  - name: 疑惑
+    intervalScale: 1.2
+    pitchScale: 1.05
+    volumeScale: 1.0
+    rhythmRandom: 0.15
+    pitchRandom: 0.08
+    volumeRandom: 0.06
+    sentenceEndPitchScale: 1.08
+    sentenceEndVolumeScale: 1.0
+    punctuationPauseScale: 1.1
+  - name: 虚弱
+    intervalScale: 1.8
+    pitchScale: 0.85
+    volumeScale: 0.6
+    rhythmRandom: 0.25
+    pitchRandom: 0.04
+    volumeRandom: 0.04
+    sentenceEndPitchScale: 0.85
+    sentenceEndVolumeScale: 0.7
+    punctuationPauseScale: 1.3
+  - name: 兴奋
+    intervalScale: 0.7
+    pitchScale: 1.2
+    volumeScale: 1.1
+    rhythmRandom: 0.1
+    pitchRandom: 0.08
+    volumeRandom: 0.08
+    sentenceEndPitchScale: 1.06
+    sentenceEndVolumeScale: 1.1
+    punctuationPauseScale: 0.7
+  - name: 悲伤
+    intervalScale: 1.5
+    pitchScale: 0.9
+    volumeScale: 0.75
+    rhythmRandom: 0.15
+    pitchRandom: 0.05
+    volumeRandom: 0.05
+    sentenceEndPitchScale: 0.88
+    sentenceEndVolumeScale: 0.8
+    punctuationPauseScale: 1.2

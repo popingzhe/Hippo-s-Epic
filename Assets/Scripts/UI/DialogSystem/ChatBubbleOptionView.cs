@@ -245,7 +245,7 @@ public sealed class ChatBubbleOptionView : MonoBehaviour
     private void SetSlot(GameObject slot, Button button, TMP_Text text, bool show, string label,
         bool interactable, int index, Action<int> onChoose)
     {
-        if (button != null) button.onClick.RemoveAllListeners();
+        if (button != null) UIAudioTrigger.ClearListeners(button);
         if (slot == null) return;
         slot.SetActive(show);
         if (!show) return;

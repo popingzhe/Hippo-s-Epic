@@ -79,22 +79,23 @@ public class BuffManager
         public bool isFromSkill;
     }
 
-    public void ApplyBuff(int buffId, bool fromEquip = false, bool fromSkill = false)
+    /// <summary>施加 Buff。返回是否真的施加成功（重复 / 配置不存在 / 表未就绪 返回 false）。</summary>
+    public bool ApplyBuff(int buffId, bool fromEquip = false, bool fromSkill = false)
     {
         if (HasBuff(buffId))
         {
             Debug.LogWarning($"[BuffManager] Buff {buffId} 已存在，跳过施加");
-            return;
+            return false;
         }
 
         var tables = GetTables();
-        if (tables == null) return;
+        if (tables == null) return false;
 
         var buffCfg = tables.TbBuff.GetOrDefault(buffId);
         if (buffCfg == null)
         {
             Debug.LogWarning($"[BuffManager] Buff配置不存在: {buffId}");
-            return;
+            return false;
         }
 
         var activeBuff = new ActiveBuff
@@ -111,6 +112,7 @@ public class BuffManager
         OnBuffChanged?.Invoke(buffId, true);
 
         Debug.Log($"[BuffManager] 施加Buff: {buffCfg.Name}(id={buffId}), fromEquip={fromEquip}, fromSkill={fromSkill}");
+        return true;
     }
 
     public void RemoveBuff(int buffId)

@@ -37,6 +37,9 @@ public static class AddressableAutoSetup
         new DirConfig { dir = "Assets/Prefabs/npc/talk", addressPrefix = "Assets/Prefabs/npc/talk", label = "dialog_character", filter = "t:Prefab", forceSprite = false, groupName = "DialogCharacters", excludeSubDir = null, removeLabel = "npc_prefab" },
         new DirConfig { dir = "Assets/Prefabs/Battle", addressPrefix = "Assets/Prefabs/Battle", label = "battle_prefab", filter = "t:Prefab", forceSprite = false, groupName = "DialogCharacters", excludeSubDir = null },
         new DirConfig { dir = "Assets/Scenes", addressPrefix = "Assets/Scenes", label = "scene", filter = "t:Scene", forceSprite = false, groupName = "Scenes", excludeSubDir = "Test" },
+        new DirConfig { dir = "Assets/Audio/BGM", addressPrefix = "Assets/Audio/BGM", label = "audio_bgm", filter = "t:AudioClip", forceSprite = false, groupName = "AudioBGM", excludeSubDir = null },
+        new DirConfig { dir = "Assets/Audio/SFX", addressPrefix = "Assets/Audio/SFX", label = "audio_sfx", filter = "t:AudioClip", forceSprite = false, groupName = "AudioSFX", excludeSubDir = null },
+        new DirConfig { dir = "Assets/Audio/Dialog", addressPrefix = "Assets/Audio/Dialog", label = "audio_dialog", filter = "t:AudioClip", forceSprite = false, groupName = "AudioDialog", excludeSubDir = null },
     };
 
     static readonly HashSet<string> _excludeSceneNames = new HashSet<string>
@@ -89,7 +92,8 @@ public static class AddressableAutoSetup
 
     static void EnsureDirectories()
     {
-        string[] dirs = { "Assets/Art/DialogImages", "Assets/Art/Sprites/Head", "Assets/Prefabs/Maps", "Assets/Prefabs/MapObjects" };
+        string[] dirs = { "Assets/Art/DialogImages", "Assets/Art/Sprites/Head", "Assets/Prefabs/Maps", "Assets/Prefabs/MapObjects",
+            "Assets/Audio/BGM", "Assets/Audio/SFX/UI", "Assets/Audio/SFX/Interaction", "Assets/Audio/SFX/Battle", "Assets/Audio/SFX/Other", "Assets/Audio/Dialog", "Assets/Configs/Audio" };
         foreach (var dir in dirs)
         {
             if (!Directory.Exists(dir))

@@ -35,6 +35,8 @@ public sealed partial class Dialogcontent : Luban.BeanBase
         Background = _buf.ReadString();
         GainItemText = _buf.ReadString();
         Buffid = _buf.ReadInt();
+        EmotionOverride = _buf.ReadString();
+        DialogSfxOverride = _buf.ReadInt();
     }
 
     public static Dialogcontent DeserializeDialogcontent(ByteBuf _buf)
@@ -94,6 +96,14 @@ public sealed partial class Dialogcontent : Luban.BeanBase
     /// 该条对话内容展示时发放的长期buff（buff表id，0=不发放）
     /// </summary>
     public readonly int Buffid;
+    /// <summary>
+    /// 情绪覆盖名（空=按角色默认音色）
+    /// </summary>
+    public readonly string EmotionOverride;
+    /// <summary>
+    /// 对话音效覆盖id（0=不覆盖）
+    /// </summary>
+    public readonly int DialogSfxOverride;
    
     public const int __ID__ = 780059274;
     public override int GetTypeId() => __ID__;
@@ -124,6 +134,8 @@ public sealed partial class Dialogcontent : Luban.BeanBase
         + "background:" + Background + ","
         + "gainItemText:" + GainItemText + ","
         + "buffid:" + Buffid + ","
+        + "emotionOverride:" + EmotionOverride + ","
+        + "dialogSfxOverride:" + DialogSfxOverride + ","
         + "}";
     }
 }

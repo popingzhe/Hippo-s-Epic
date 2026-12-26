@@ -50,6 +50,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 74f4975caf538a349bfc3fee8088e86e, type: 2}
   - {fileID: 11400000, guid: f1463477f38e92a4a8a372934f98be72, type: 2}
   - {fileID: 11400000, guid: f591d6d82e3828349b4d8f9d6242ea00, type: 2}
+  - {fileID: 11400000, guid: 22f653dc8f265e3cfaf3e7802f7d7568, type: 2}
+  - {fileID: 11400000, guid: 45c68492c3e004aa3a7afd0f688e45b4, type: 2}
+  - {fileID: 11400000, guid: 64f45539f3fcd7bad8bff9309886f2bb, type: 2}
   m_BuildSettings:
     m_CompileScriptsInVirtualMode: 0
     m_CleanupStreamingAssetsAfterBuilds: 1
@@ -105,6 +108,9 @@ MonoBehaviour:
     - battle_prefab
     - battle_bg
     - skill_icon
+    - audio_bgm
+    - audio_sfx
+    - audio_dialog
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 871ac41e57a390b4fae6b1d3e7f7f56e, type: 2}

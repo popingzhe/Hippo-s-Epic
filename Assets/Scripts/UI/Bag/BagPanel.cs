@@ -192,6 +192,7 @@ public class BagPanel : UIWindow
 
             BagItem bagItem = Instantiate(bagItemPrefab, content, false);
             bagItem.Setup(entry.instanceId, itemId, entry.count, itemCfg);
+            UIAudioTrigger.Attach(bagItem.gameObject);
             bagItem.onClick = OnBagItemLeftClick;
             bagItem.onRightClick = OnBagItemRightClick;
             bagItem.onBeginDrag = OnBagItemBeginDrag;

@@ -133,6 +133,10 @@ public class ButtonOption
     [Header("行为")]
     [Tooltip("点击后转换到的状态值，-1 表示不转换状态\n转换后会重新匹配 phases 中对应 state 的阶段")]
     public int transitionToState = -1;
+
+    [Header("音效")]
+    [Tooltip("按钮指定音效编号：>0 时优先用这个；0 = 该交互类型默认音效 → 通用 Interact 音效")]
+    public int sfxOverrideId;
 }
 
 public enum InteractionType

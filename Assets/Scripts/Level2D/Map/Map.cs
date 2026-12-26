@@ -96,6 +96,12 @@ public sealed class Map : MonoBehaviour
             (CameraClampYWorld.x + CameraClampYWorld.y) * 0.5f
         );
 
+    [Header("BGM")]
+    [Tooltip("地图 BGM 覆盖：0=继承场景默认音乐，-1=此地图静音，>0=指定音频编号（统一由 SceneBGMController 解析）")]
+    [SerializeField] private int bgmOverrideId;
+
+    public int BgmOverrideId => bgmOverrideId;
+
     [Header("Visual Root")]
     [SerializeField] public GameObject VisualRoot;
 

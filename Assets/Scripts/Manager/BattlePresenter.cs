@@ -188,6 +188,7 @@ public class BattlePresenter : MonoBehaviour
             // ── 攻击：按技能配置的动画组合播放一次（animname；未配置回退默认 attack）──
             if (actorGo != null)
             {
+                CommonAudio.Play(CommonAudioEvent.BattleAttack);   // P5.3 攻击起手：攻击动画实际启动时
                 var attackComp = ResolveAttackAnimation(skillId, actor.PersonId, actorAnim);
                 _lastAttackDur = attackComp.HasValue ? PlayOnceNonLoop(actorAnim, attackComp.Value) : 0f;
                 if (_lastAttackDur <= 0f) _lastAttackDur = AttackFallbackDuration;

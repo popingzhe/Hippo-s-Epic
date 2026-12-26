@@ -36,6 +36,7 @@ public class ButtonOptionDrawer : PropertyDrawer
         var transProp = property.FindPropertyRelative("transitionToState");
         var tpModeProp = property.FindPropertyRelative("teleportMode");
         var condProp = property.FindPropertyRelative("conditionId");
+        var sfxProp = property.FindPropertyRelative("sfxOverrideId");
 
         float y = position.y;
         float w = position.width;
@@ -178,6 +179,11 @@ public class ButtonOptionDrawer : PropertyDrawer
 
         condProp.intValue = EditorGUI.IntField(
             new Rect(position.x, y, w, lineH), "条件ID", condProp.intValue);
+        y += lineH + sp;
+
+        sfxProp.intValue = EditorGUI.IntField(
+            new Rect(position.x, y, w, lineH),
+            new GUIContent("音效编号覆盖", ">0 优先用该编号；0 = 交互类型默认音效 → 通用 Interact"), sfxProp.intValue);
 
         EditorGUI.EndProperty();
     }
@@ -305,7 +311,7 @@ public class ButtonOptionDrawer : PropertyDrawer
     public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
     {
         var tt = (InteractionType)property.FindPropertyRelative("type").enumValueIndex;
-        int lines = 4;
+        int lines = 5;   // 按钮文字 / 类型 / 类型参数… / transitionToState / 条件ID / 音效编号覆盖
 
         if (tt == InteractionType.Teleport)
         {

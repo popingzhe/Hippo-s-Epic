@@ -21,6 +21,9 @@ public class CommonTipPanel : UIWindow
 
     public override UILayer Layer => UILayer.Top;   // 盖在背包等 Popup 之上
 
+    /// <summary>鼠标悬浮提示框：不播普通面板开关音，避免背包里移动鼠标就不断响。</summary>
+    public override bool PlaysPanelSound => false;
+
     [Header("结构（预制体节点）")]
     [SerializeField] private RectTransform point;          // 锚点：这个节点会落在鼠标悬浮点上
     [SerializeField] private RectTransform leftDetail;     // 内容容器（带自适应大小）

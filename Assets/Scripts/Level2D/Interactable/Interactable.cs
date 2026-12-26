@@ -256,6 +256,7 @@ public class Interactable : MonoBehaviour
         GameObject instance = Instantiate(_hintPrefab, parent);
         instance.name = "InteractHint";
         _hint = instance.GetComponent<InteractHint>();
+        UIAudioTrigger.Attach(instance);
 
         if (_playerInside)
             RefreshHint();
@@ -406,6 +407,8 @@ public class Interactable : MonoBehaviour
             return;
         if (_itemTipShowing)
             return;   // 物品获得提示未确认前冻结交互，避免重复触发
+        if (GainBuffTipAutoHide.HasActiveTip)
+            return;   // 获得 Buff 提示未确认前同样冻结场景交互（交互键由提示优先消费为确认）
         if (Time.frameCount == _confirmSuppressFrame)
             return;   // 确认那一帧交互键还按着：别顺手把下一阶段也执行了
 
@@ -428,11 +431,15 @@ public class Interactable : MonoBehaviour
         if (_hasExecuted && !_currentPhase.canRepeat)
             return;
 
-        int added = ExecuteButtonAction(button);
+        int added = ExecuteButtonAction(button, out bool success, out bool soundDeferred);
 
         // UI配置无效/管理器不可用时保持可重试，不消耗一次性交互或切阶段。
         if (button.type == InteractionType.OpenUI && added < 0)
             return;
+
+        // 交互成功才播主操作音效（覆盖 > 类型默认 > 通用 Interact），一次交互只响一次；
+        // 异步操作（对话/开面板/进战斗/跨场景传送）在真实成功回调里播，失败或取消不播。
+        if (success && !soundDeferred) PlayInteractionSound(button);
 
         _hasExecuted = true;
 
@@ -492,21 +499,26 @@ public class Interactable : MonoBehaviour
     /// 获得 Buff：dataId=Buff表ID；param1=1/空 时用本交互体的提示框弹"获得提示"
     /// （父节点 = 本交互体的 UI 子节点，位置与物品/经验提示一致）。
     /// </summary>
-    private void ExecuteGainBuff(ButtonOption button)
+    private bool ExecuteGainBuff(ButtonOption button)
     {
         if (button.dataId <= 0)
         {
             Debug.LogWarning("[Interactable] GainBuff 未配置 Buff ID");
-            return;
+            return false;
         }
 
         var buffMgr = BuffManager.Instance;
-        if (buffMgr != null) buffMgr.ApplyBuff(button.dataId);
-        else Debug.LogWarning("[Interactable] BuffManager 不可用，无法发放 buff " + button.dataId);
+        if (buffMgr == null)
+        {
+            Debug.LogWarning("[Interactable] BuffManager 不可用，无法发放 buff " + button.dataId);
+            return false;
+        }
+
+        if (!buffMgr.ApplyBuff(button.dataId)) return false;   // 重复 Buff / 配置不存在 → 不算成功
 
         string p1 = (button.param1 ?? string.Empty).Trim().ToLower();
         bool showTip = string.IsNullOrEmpty(p1) || p1 == "1" || p1 == "true";
-        if (!showTip) return;
+        if (!showTip) return true;
 
         // 和物品获得一致：先隐藏交互提示框，提示确认后再刷新回来
         if (_hint != null) _hint.Hide();
@@ -516,53 +528,64 @@ public class Interactable : MonoBehaviour
 
         SceneTip.ShowBuffGlobal(button.dataId, () => { if (this != null) RefreshHint(); }, parent);
         Debug.Log($"[Interactable] 获得 Buff {button.dataId}（已隐藏交互提示，提示父节点={parent.name}）");
+        return true;
     }
 
     /// <summary>失去 Buff：dataId=Buff表ID；只做移除（不弹提示）。</summary>
-    private void ExecuteLoseBuff(ButtonOption button)
+    private bool ExecuteLoseBuff(ButtonOption button)
     {
         if (button.dataId <= 0)
         {
             Debug.LogWarning("[Interactable] LoseBuff 未配置 Buff ID");
-            return;
+            return false;
         }
 
         var buffMgr = BuffManager.Instance;
         if (buffMgr == null)
         {
             Debug.LogWarning("[Interactable] BuffManager 不可用，无法移除 buff " + button.dataId);
-            return;
+            return false;
         }
 
         bool had = buffMgr.HasBuff(button.dataId);
         buffMgr.RemoveBuff(button.dataId);
         Debug.Log($"[Interactable] 失去 Buff {button.dataId}（移除前{(had ? "持有" : "未持有")}）");
+        return had;
     }
 
     /// <summary>进入战斗：dataId=battle 表ID，走 GameApp.EnterBattle（加载战斗场景 → 初始化 → 开打）。</summary>
-    private void ExecuteEnterBattle(ButtonOption button)
+    private bool ExecuteEnterBattle(ButtonOption button)
     {
         if (button.dataId <= 0)
         {
             Debug.LogWarning("[Interactable] EnterBattle 未配置 battle ID");
-            return;
+            return false;
+        }
+
+        if (!HasBattleConfig(button.dataId))
+        {
+            Debug.LogWarning($"[Interactable] 战斗配置不存在: {button.dataId}");
+            return false;
         }
 
         var app = GameApp.Instance;
         if (app == null)
         {
             Debug.LogWarning("[Interactable] GameApp 未就绪，无法进入战斗 " + button.dataId);
-            return;
+            return false;
         }
 
         Debug.Log($"[Interactable] 进入战斗 battleId={button.dataId}");
-        app.EnterBattle(button.dataId);
+        // 战斗场景真正就绪（OnBattleSceneLoaded）后才播交互音；初始化失败 / 取消不到回调
+        return app.EnterBattle(button.dataId, () => PlayInteractionSound(button));
     }
 
     private bool ExecuteOpenUI(ButtonOption button)
     {
         var uiManager = ManagerRegistry.Get<UIManager>();
-        if (UIWindowRegistry.TryOpen(uiManager, button.param1, button.dataId, out string error))
+        // 面板真正打开（onReady）后才播交互音；请求被拒 / 加载失败 / 取消不会回调
+        if (UIWindowRegistry.TryOpen(uiManager, button.param1, button.dataId, out string error,
+                () => PlayInteractionSound(button)))
             return true;
 
         Debug.LogWarning($"[Interactable] {name} 无法打开UI面板 '{button.param1}'：{error}");
@@ -704,9 +727,11 @@ public class Interactable : MonoBehaviour
 
     #endregion
 
-    private int ExecuteButtonAction(ButtonOption button)
+    private int ExecuteButtonAction(ButtonOption button, out bool success, out bool soundDeferred)
     {
         Debug.Log($"[Interactable] {EntityId} 执行 {button.type} (buttonText={button.buttonText}, param1={button.param1}, param2={button.param2})");
+        success = false;
+        soundDeferred = false;
 
         switch (button.type)
         {
@@ -714,37 +739,75 @@ public class Interactable : MonoBehaviour
                 break;
 
             case InteractionType.Dialogue:
-                ExecuteDialogue(button);
+                success = ExecuteDialogue(button);
+                soundDeferred = success;
                 break;
 
             case InteractionType.Pickup:
-                return ExecutePickup(button);
+                int added = ExecutePickup(button);
+                success = added > 0;
+                return added;
 
             case InteractionType.Consume:
-                ExecuteConsume(button);
+                success = ExecuteConsume(button);
                 break;
 
             case InteractionType.Teleport:
-                ExecuteTeleport(button);
+                success = ExecuteTeleport(button, out soundDeferred);
                 break;
 
             case InteractionType.GainBuff:
-                ExecuteGainBuff(button);
+                success = ExecuteGainBuff(button);
                 break;
             case InteractionType.LoseBuff:
-                ExecuteLoseBuff(button);
+                success = ExecuteLoseBuff(button);
                 break;
             case InteractionType.EnterBattle:
-                ExecuteEnterBattle(button);
+                success = ExecuteEnterBattle(button);
+                soundDeferred = success;
                 break;
             case InteractionType.OpenUI:
-                return ExecuteOpenUI(button) ? 0 : -1;
+                success = ExecuteOpenUI(button);
+                soundDeferred = success;
+                return success ? 0 : -1;
             case InteractionType.SetCondition:
-                ExecuteSetCondition(button);
+                success = ExecuteSetCondition(button);
                 break;
         }
 
         return 0;
+    }
+
+    /// <summary>
+    /// 交互主操作音效，一次交互只播一个：
+    /// 按钮指定音效(sfxOverrideId) → 交互类型默认音效(Pickup/GainBuff/Consume/Teleport) → 通用 Interact。
+    /// 只在交互真的成功时调用。
+    /// </summary>
+    private static void PlayInteractionSound(ButtonOption button)
+    {
+        if (button == null) return;
+
+        if (button.sfxOverrideId > 0)
+        {
+            CommonAudio.PlayId(button.sfxOverrideId);
+            return;
+        }
+
+        CommonAudioEvent evt;
+        switch (button.type)
+        {
+            case InteractionType.Pickup: evt = CommonAudioEvent.Pickup; break;
+            case InteractionType.GainBuff: evt = CommonAudioEvent.GainBuff; break;
+            case InteractionType.Consume: evt = CommonAudioEvent.Consume; break;
+            case InteractionType.Teleport: evt = CommonAudioEvent.Teleport; break;
+            default: evt = CommonAudioEvent.Interact; break;
+        }
+
+        int id = CommonAudio.ResolveId(evt);
+        if (id <= 0 && evt != CommonAudioEvent.Interact)
+            id = CommonAudio.ResolveId(CommonAudioEvent.Interact);   // 类型默认没配 → 通用 Interact 兜底
+
+        CommonAudio.PlayId(id);
     }
 
     /// <summary>
@@ -754,20 +817,20 @@ public class Interactable : MonoBehaviour
     ///   clear/2    = 清除覆盖，恢复按条件表判定
     /// 覆盖优先级最高：写入后不会再被数据变化触发的 Notify 重算冲掉，重启游戏(Initialize)才清空。
     /// </summary>
-    private void ExecuteSetCondition(ButtonOption button)
+    private bool ExecuteSetCondition(ButtonOption button)
     {
         int condId = button.dataId;
         if (condId == 0)
         {
             Debug.LogWarning($"[Interactable] {EntityId} SetCondition 未指定条件ID（dataId=0）");
-            return;
+            return false;
         }
 
         var condSys = ConditionSystem.HasInstance ? ConditionSystem.Instance : null;
         if (condSys == null)
         {
             Debug.LogWarning($"[Interactable] {EntityId} ConditionSystem 不存在，条件 {condId} 未修改");
-            return;
+            return false;
         }
 
         string v = string.IsNullOrEmpty(button.param1) ? "" : button.param1.Trim().ToLowerInvariant();
@@ -777,24 +840,46 @@ public class Interactable : MonoBehaviour
         {
             condSys.ClearOverride(condId);
             Debug.Log($"[Interactable] {EntityId} 触发：清除条件 {condId} 的覆盖");
-            return;
+            return true;
         }
 
         bool target = !(v == "0" || v == "false");
         condSys.ForceSetCondition(condId, target);
         Debug.Log($"[Interactable] {EntityId} 触发：条件 {condId} 覆盖为{(target ? "已满足" : "未满足")}（优先于条件表）");
+        return true;
     }
 
-    private void ExecuteDialogue(ButtonOption button)
+    private bool ExecuteDialogue(ButtonOption button)
     {
         if (_hint != null)
             _hint.Hide();
 
         var uiManager = ManagerRegistry.Get<UIManager>();
-        if (uiManager != null)
+        if (uiManager == null) return false;
+
+        if (!HasDialogConfig(button.dataId))
         {
-            uiManager.Open<DialogWindow>(button.dataId);
+            Debug.LogWarning($"[Interactable] {EntityId} 对话配置不存在: {button.dataId}");
+            return false;
         }
+
+        // 窗口真正打开（onReady）后才播交互音；加载失败 / 取消不会回调
+        uiManager.Open<DialogWindow>(button.dataId, _ => PlayInteractionSound(button));
+        return true;
+    }
+
+    private static bool HasDialogConfig(int dialogId)
+    {
+        if (dialogId <= 0) return false;
+        return ManagerRegistry.TryGet<DataTableManager>(out var dtm) && dtm.Tables != null
+               && dtm.Tables.TbDialog.GetOrDefault(dialogId) != null;
+    }
+
+    private static bool HasBattleConfig(int battleId)
+    {
+        if (battleId <= 0) return false;
+        return ManagerRegistry.TryGet<DataTableManager>(out var dtm) && dtm.Tables != null
+               && dtm.Tables.TbBattle.GetOrDefault(battleId) != null;
     }
 
     private int ExecutePickup(ButtonOption button)
@@ -812,18 +897,24 @@ public class Interactable : MonoBehaviour
         return added;
     }
 
-    private void ExecuteConsume(ButtonOption button)
+    private bool ExecuteConsume(ButtonOption button)
     {
         int itemId = button.dataId;
         int count = 1;
         if (!string.IsNullOrEmpty(button.param1) && int.TryParse(button.param1, out int parsed))
             count = parsed;
 
+        if (count <= 0)
+        {
+            Debug.LogWarning($"[Interactable] {EntityId} Consume 数量非法: {count}");
+            return false;
+        }
+
         if (!BagManager.Instance.HasItem(itemId, count))
         {
             var itemCfg = BagManager.Instance.GetItemConfig(itemId);
             Debug.LogWarning($"[Interactable] {EntityId} 物品不足: {itemCfg?.Name ?? itemId.ToString()} 需要{count}个");
-            return;
+            return false;
         }
 
         bool removed = BagManager.Instance.RemoveItem(itemId, count);
@@ -832,45 +923,58 @@ public class Interactable : MonoBehaviour
             var itemCfg = BagManager.Instance.GetItemConfig(itemId);
             Debug.Log($"消耗了道具: {itemCfg?.Name ?? itemId.ToString()} x{count}");
         }
+        return removed;
     }
 
-    private void ExecuteTeleport(ButtonOption button)
+    private bool ExecuteTeleport(ButtonOption button, out bool soundDeferred)
     {
+        soundDeferred = false;
+
         if (button.teleportMode == 1)
         {
             string targetScene = button.param2;
-            if (!string.IsNullOrEmpty(targetScene) && GameApp.Instance != null)
+            if (string.IsNullOrEmpty(targetScene) || GameApp.Instance == null)
             {
-                SaveManager.Instance.SetEntityState(EntityId, _currentState);
-                GameApp.Instance.StartGame(targetScene);
+                Debug.LogWarning($"[Interactable] {EntityId} 跨场景传送失败：目标场景为空或 GameApp 未就绪");
+                return false;
             }
-            return;
+
+            // 注意：TeleportTargetDef 是过期的手工列表，不作运行时白名单；
+            // 场景是否存在由实际加载结果（SceneController onLoaded 成功 → LoadingState onReady）决定。
+            SaveManager.Instance.SetEntityState(EntityId, _currentState);
+            soundDeferred = true;   // 场景真正加载完成（LoadingState onReady）后才播
+            GameApp.Instance.StartGame(targetScene, () => PlayInteractionSound(button));
+            return true;
         }
 
         string target = button.param1;
-        if (string.IsNullOrEmpty(target)) return;
+        if (string.IsNullOrEmpty(target)) return false;
 
         var all = FindObjectsOfType<Interactable>(true);
         foreach (var ia in all)
         {
             if (ia.EntityId != target) continue;
 
+            var player = FindObjectOfType<PlayerCharacter>();
+            if (player == null)
+            {
+                Debug.LogWarning($"[Interactable] {EntityId} 传送失败：场景内没有玩家，无法移动到 {target}");
+                return false;
+            }
+
             var mapManager = LevelController.Instance?.MapManager;
             Map targetMap = FindParentMap(ia.transform);
             if (mapManager != null && targetMap != null)
                 mapManager.SwitchMap(targetMap.name, false);
 
-            var player = FindObjectOfType<PlayerCharacter>();
-            if (player != null)
-            {
-                Vector3 pos = ia.transform.position;
-                player.transform.position = new Vector3(pos.x, pos.y, pos.y);
-                Debug.Log($"[Interactable] {EntityId} 传送到交互点 {target}");
-            }
-            return;
+            Vector3 pos = ia.transform.position;
+            player.transform.position = new Vector3(pos.x, pos.y, pos.y);
+            Debug.Log($"[Interactable] {EntityId} 传送到交互点 {target}");
+            return true;
         }
 
         Debug.LogWarning($"[Interactable] {EntityId} 未找到目标交互点: {target}");
+        return false;
     }
 
     private static Map FindParentMap(Transform t)

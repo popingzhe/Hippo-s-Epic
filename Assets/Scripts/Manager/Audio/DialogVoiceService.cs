@@ -125,6 +125,15 @@ public static class DialogVoiceService
         StopLinePlaybacks();
     }
 
+    /// <summary>
+    /// 进入标点停顿：停掉本句已发出（含刚排到 DSP、还没起播）的对话音效实例。
+    /// 只清播放实例，保留本句节奏状态（不调用 EndLine / OnSkipped），也不影响其它音效。
+    /// </summary>
+    public static void OnPunctuationPause()
+    {
+        StopLinePlaybacks();
+    }
+
     /// <summary>台词结束 / 切换下一句 / 关闭窗口：清理本句状态并停止未播完的对话音效实例。</summary>
     public static void EndLine()
     {

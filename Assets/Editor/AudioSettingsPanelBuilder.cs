@@ -152,13 +152,15 @@ public static class AudioSettingsPanelBuilder
         CreateText("Title", box, "音量设置", 32, TextAlignmentOptions.Center,
             new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(20f, -70f), new Vector2(-20f, -16f));
 
+        // 标签「音乐音量」24 号 4 个字约 96 宽（左起点 48 → 右边界 144）；
+        // 滑条中心 x 从 0 改 40 → 左边界 160（与文字留 16 间距），否则「量」字会压进滑条范围。
         CreateText("BgmLabel", box, "音乐音量", 24, TextAlignmentOptions.Left,
             new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(48f, 40f), new Vector2(248f, 84f));
-        Slider bgmSlider = CreateSlider("BgmSlider", box, new Vector2(0f, 62f), new Vector2(380f, 28f));
+        Slider bgmSlider = CreateSlider("BgmSlider", box, new Vector2(40f, 62f), new Vector2(380f, 28f));
 
         CreateText("SfxLabel", box, "音效音量", 24, TextAlignmentOptions.Left,
             new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(48f, -84f), new Vector2(248f, -40f));
-        Slider sfxSlider = CreateSlider("SfxSlider", box, new Vector2(0f, -62f), new Vector2(380f, 28f));
+        Slider sfxSlider = CreateSlider("SfxSlider", box, new Vector2(40f, -62f), new Vector2(380f, 28f));
 
         Button closeBtn = CreateButton("CloseButton", box, "关 闭", 24,
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-120f, 32f), new Vector2(120f, 92f));

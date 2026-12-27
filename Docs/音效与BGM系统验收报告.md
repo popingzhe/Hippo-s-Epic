@@ -28,14 +28,17 @@
    - 同资源并发：`_inflightHandles` 改按请求版本登记（红测 `UIManagerSameAssetConcurrentLoadsTests` 期望 `1` 实得 `0` → 修后通过）。
    - 双重取消 G2：新增 `UIManagerLoadRequestTests.DoubleCancel_OldRequestActuallyExits_DoesNotReviveNewRequest`（真正推进旧协程退出，断言 B 的取消不被撤销、在途登记归零）。
    - 互斥组按**发起顺序**裁决：`Open<T>` 一发起即作废同组在途请求（不再「谁先加载完谁赢」）；加载完成只关已显示的旧窗，加载失败不误关。红→绿：`ExclusiveGroup_LaterRequestWins_*` 两条先红后绿，另有 `ExclusiveGroup_LoadFailure_DoesNotCloseOpenPeer`。
-2. **P6 验收用例**（新增 `DialogVoiceAcceptanceTests`，2/2）
+2. **P6 验收用例**（`DialogVoiceAcceptanceTests`，3/3）
    - `1003004/55`：首 100ms 帧只显示「…」且静音（`FirstVisibleChar=false`、`TickVoice=false`），省略号停顿 0.30s 后显示「拳」并触发首字声、当帧不重复 Tick。
    - `1003004/52、58`（教练愤怒）：`punctuationPauseScale=1.5` → 逗号 0.18s、句号 0.375s；整句可显示完。
-3. **P7**：`Assets/Prefabs/UI/Global/AudioSettingsPanel.prefab`（双 Slider + 关闭按钮 + 引用已绑）、Addressable 地址 `Assets/Prefabs/UI/Global/AudioSettingsPanel`、主菜单 `ButtonSettings → MainMenuPanel.OnClickSettings`；`AudioSettingsPanelAssetTests` 2/2。
+3. **P7**：`Assets/Prefabs/UI/Global/AudioSettingsPanel.prefab`（双 Slider + 关闭按钮 + 引用已绑）、Addressable 地址 `Assets/Prefabs/UI/Global/AudioSettingsPanel`、主菜单 `ButtonSettings → MainMenuPanel.OnClickSettings`；`AudioSettingsPanelAssetTests` 2/2。标签与滑条重叠修复：滑条中心 x 0→40（左边界 120→160，文字右界 144 留 16 间距）+ `AudioSettingsPanelLayoutTests`（先红后绿）。
 4. **关闭 `debugEnableBattleTest`**：`Scene_Init.unity` 里 `debugEnableBattleTest: 1 → 0`。
 5. **P6 录音验收发现并修复的真实发声缺陷**：`TypewriterEffect.EnsureCharCache` 用 TMP `characterInfo[i].isVisible` 判「可见字符」，但该值受 `maxVisibleCharacters` 控制（`Play()` 刚把它置 0 → 首帧全是 false），导致 `FirstVisibleTriggered` 永不成立、`OnFirstVisibleChar` 永不回调、**真实运行时对话完全不出声**（确定性单测因直接传 `visible` 数组覆盖不到）。改为按字符判断（排除空白/零宽/控制符）。
    - 修前：真实链录音 `req50001=0`、WAV peak=0；修后（`b683995` 运行时代码 + 此修）正常发声并录到 0.364 峰值。
    - 另：iso 测试音库 50001/50002 `preload=0` 时首次发声有 ~85ms 加载延迟（143ms），`preload=1` 后降到 ~58ms（DSP 缓冲量级）。正式配置应给对话音色勾 `preload`。
+6. **标点停顿期间仍在发声（录音复核发现）**：`Step` 只在停顿时禁止后续 `Tick`，但此前已 `PlayScheduled(dsp+50ms)` 的音效会在停顿里才起播。
+   - 修：`TypewriterStepResult.PauseStarted` → `DialogVoiceService.OnPunctuationPause()`，只停本句播放实例（保留本句节奏状态，不调 `EndLine`，不影响其它音效）。
+   - iso 红测：修前 10 个停顿窗口最差 RMS **0.2514**（52 第一逗号 0.2062、58 第三逗号 0.2317），修后全部 **0.0000**；录音测试同时补了 `peak>0.05` 的真实声音断言（此前 WAV peak=0 也能 Pass）。
 
 ---
 
@@ -45,11 +48,11 @@
 
 | 指标 | 数值 |
 |---|---|
-| 总用例 | 476 |
-| 通过 | 405 |
+| 总用例 | 479 |
+| 通过 | 408 |
 | 失败 | 71（**历史遗留失败集**，与本次改动无关；其中 `InteractableOpenUITests.InvalidWindow_*` 为 untitled-scene 顺序问题） |
 
-音频相关 fixture（均通过）：`AudioCatalogTests`、`AudioCatalogIdTests`、`AudioClipLoaderTests`、`AudioLoopPlanTests`、`AudioManagerTests`、`AudioMixerAssetTests`、`AudioWaveformUtilTests`、`CommonAudioTests`、`CharacterSoundProfileTests`、`DialogVoicePlayerTests`（13/13）、`DialogVoiceAcceptanceTests`（2/2）、`SceneInteractionAudioTests`、`SceneBgmTests`、`SceneEntityTablesTests`、`UIManager*`（14/14）、`AudioSettingsPanelAssetTests`（2/2）。
+音频相关 fixture（均通过）：`AudioCatalogTests`、`AudioCatalogIdTests`、`AudioClipLoaderTests`、`AudioLoopPlanTests`、`AudioManagerTests`、`AudioMixerAssetTests`、`AudioWaveformUtilTests`、`CommonAudioTests`、`CharacterSoundProfileTests`、`DialogVoicePlayerTests`（13/13）、`DialogVoiceAcceptanceTests`（3/3）、`SceneInteractionAudioTests`、`SceneBgmTests`、`SceneEntityTablesTests`、`UIManager*`（14/14）、`AudioSettingsPanelAssetTests`（2/2）、`AudioSettingsPanelLayoutTests`（1/1）、`MainMenuLayoutTests`（1/1）。
 
 ### PlayMode（隔离副本 `play_iso`，companyName=HippoIsoTest，测试编号不进正式配置）
 
@@ -85,6 +88,8 @@
 | 55（sortid 4，河马普通） | 内容起 0–100ms `rms=0.0`、`visible=1`（「…」）持续 0.334s（0.30+0.033）；变 2（「拳」）后 58ms 首次录到声音（peak 0.326），之前全程无声 | 首 100ms 只显示「…」且静音，显「拳」后发声 |
 | 音色区分（#15） | 过零率估频：教练 ~800Hz、河马 ~162Hz（同一段录音） | 两角色可区分 |
 
+**停顿静音断言**（本轮新增，红→绿）：对 10 个停顿窗口（各留 40ms 边界余量）逐窗算 RMS —— 修前最差 0.2514（52 第一逗号 0.2062、58 第三逗号 0.2317），修后**全部 0.0000**。录音测试同时断言 `peak>0.05`（此前 WAV peak=0 也会 Pass）；时间轴新增 DSP 时钟列（`dspAtCapture` + 每帧 `AudioSettings.dspTime`）。
+
 ---
 
 ## 四、22 项必测场景逐项结果
@@ -103,7 +108,7 @@
 | 8 | 跨场景地图切换 | ✅ | 同上（跨场景后 `ActiveListeners()==1`、Inner_hospital 静音地图 `CurrentBgmId==0`） |
 | 9 | 地下拳馆 → 战斗 → 返回地下拳馆 | ✅ | 同上：`posAfterReturn >= posAtBattle-0.10` 且之后继续前进 |
 | 10 | 连续进入两次战斗 | ✅ | 同上：第二次回程 `refsAfterSecond <= refsAfterFirst`、`ActiveListeners()==1` |
-| 11 | 打开、关闭背包期间不影响音乐 | ✅ | 同上：`开/关背包不切歌`、`CurrentBgmId==10002` 保持、`ActiveListeners()==1` |
+| 11 | 打开、关闭背包期间不影响音乐 | ✅ | `PlayFlowProbe`（等 `OpenBagPublic(onReady)` 背包真正可见）：bag visible 期间 bgm 仍 10002、`pos 0.270→0.654`、`ActiveListeners()==1`；`PlayFlowProbe`：`开/关背包不切歌` |
 | 12 | 快速连续切换地图，不出现旧音乐延迟覆盖新音乐 | ✅ | 同上：`快速折返后最终稳定在 10002`；`AudioManagerTests.PlayBgm_A_B_A_BackToCurrentCancelsPending_AndBDoseNotOverride` |
 | 13 | UI 按钮重复打开后不重复播放 | ✅ | `CommonAudioTests`（RepeatedOpenAndRebind_StillPlaysOncePerClick、ClickThatHidesItself_StillPlaysOnce…） |
 | 14 | 交互失败不播放成功音效 | ✅ | `SceneInteractionAudioTests`（Consume_NotEnough_NoSound、GainBuff_InvalidConfig_NoSound、Teleport_InvalidTarget_NoSound、EnterBattle_InvalidBattleConfig_NoSound_NoThrow、FailureWithOverride_StillNoSound 等） |
@@ -113,7 +118,7 @@
 | 18 | 快速跳过、连续对话、关闭窗口没有残留声音 | ⚠️ | 仅单测（`DialogVoicePlayerTests.Skipped_DoesNotCatchUp`、`DialogVoiceService` 句柄集合换句/跳过/EndLine 停旧声）；**未做实机中途跳过/关窗后的录音验证** |
 | 19 | 音频配置缺失时游戏业务正常运行 | ✅ | `SceneInteractionAudioTests` 无效配置不响不抛、`CommonAudioTests.Config_...DefaultsToZero`、`AudioCatalogTests.TryGet_MissingId_ReturnsFalse` |
 | 20 | 场景切换后只有一个有效 AudioListener | ✅ | `PlayFlowProbe` 多处：`ActiveListeners()==1`（包后/战斗/回程/跨场景/快速折返） |
-| 21 | 连续切换后音源池和资源句柄数量不会无限增长 | ✅ | `PlayFlowProbe`：`refsAfterSecond <= refsAfterFirst`；`AudioClipLoaderTests`（ReleaseToZero/ReleaseOneOfTwoRefs 等） |
+| 21 | 连续切换后音源池和资源句柄数量不会无限增长 | ✅ | `PlayFlowProbe`：refs 1→1、**resources 3→3**、**voicePool 12→12（active 0→0）**；`AudioClipLoaderTests`（ReleaseToZero/ReleaseOneOfTwoRefs 等） |
 | 22 | 编辑器保存后重新打开配置仍然正确 | ✅ | `AudioCatalogIdTests.DeleteRetire_PersistsToAsset_AndReloadStillRetired`、`CharacterSoundProfileTests.DefaultAssets_Exist_…`、`AudioSettingsPanelAssetTests.Prefab_RegisteredAsAddressable` |
 
 **汇总：17 项 ✅，5 项 ⚠️（#3 关闭音效音量、#4 同文件多片段实机、#5 循环实机、#16 情绪可听辨、#18 跳过/关窗残留 —— 缺实机输出或人耳确认）。**

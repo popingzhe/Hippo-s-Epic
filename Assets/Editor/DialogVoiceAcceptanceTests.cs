@@ -138,4 +138,26 @@ public class DialogVoiceAcceptanceTests
         Assert.IsTrue(gotComma, "内容 58 应出现逗号停顿 0.18s");
         Assert.IsTrue(gotPeriod, "内容 58 应出现句号停顿 0.375s");
     }
+
+    [Test]
+    public void PauseStartedFlag_OnlyOnPauseEntry_Content52()
+    {
+        DialogVoiceService.CurrentPunctuationPauseScale = 1.5f;
+        char[] chars = CharsOf(Content52);
+        var pacing = new TypewriterPacing();
+        pacing.Reset();
+        int revealed = 0, pauseStarts = 0, pausedSteps = 0;
+
+        for (int guard = 0; guard < 5000 && revealed < chars.Length; guard++)
+        {
+            var s = pacing.Step(0.1f, Cps, revealed, chars.Length, chars, null);
+            if (s.PauseStarted) pauseStarts++;
+            if (pacing.IsPaused) pausedSteps++;
+            revealed = s.Target;
+        }
+
+        // 内容 52：1 个逗号停顿 + 1 个句末句号停顿 → 只在进入停顿时各报一次
+        Assert.AreEqual(2, pauseStarts, "PauseStarted 应只在进入停顿时为 true（逗号 + 句末）");
+        Assert.Greater(pausedSteps, pauseStarts, "停顿会持续多帧，但 PauseStarted 只应报一次");
+    }
 }

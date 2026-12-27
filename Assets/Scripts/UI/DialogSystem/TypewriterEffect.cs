@@ -66,6 +66,11 @@ public class TypewriterEffect : MonoBehaviour
         if (step.TickVoice)
             DialogVoiceService.Tick(Time.deltaTime);
 
+        // 刚进入标点停顿：立刻停掉本句已排队（含未起播/正在播）的对话音效实例。
+        // 只停本句播放实例，不调用 EndLine（本句节奏状态保留），不影响其它音效。
+        if (step.PauseStarted)
+            DialogVoiceService.OnPunctuationPause();
+
         if (step.Completed)
         {
             _isTyping = false;
@@ -113,6 +118,7 @@ public struct TypewriterStepResult
     public int Target;              // 本帧实际显示到的字符数
     public bool FirstVisibleChar;   // 本帧首次出现有效文字（只触发首字声，不 Tick）
     public bool TickVoice;          // 本帧是否向 DialogVoiceService.Tick 累计
+    public bool PauseStarted;       // 本帧刚进入标点停顿（需停掉本句已排队的音效实例）
     public bool Completed;          // 本句是否显示完成（含末尾停顿结束）
 }
 
@@ -215,6 +221,7 @@ public sealed class TypewriterPacing
         {
             PauseRemaining = pauseSeconds;
             Timer = Mathf.Min(Timer, target);   // 截断本帧多出来的时间，不跨过停顿
+            result.PauseStarted = true;
         }
 
         result.Target = target;

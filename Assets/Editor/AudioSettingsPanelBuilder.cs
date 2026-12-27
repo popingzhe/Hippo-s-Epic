@@ -204,7 +204,26 @@ public static class AudioSettingsPanelBuilder
             clone.name = "ButtonSettings";
             var crt = clone.GetComponent<RectTransform>();
             var qrt = quitBtn.GetComponent<RectTransform>();
-            crt.anchoredPosition = qrt.anchoredPosition + new Vector2(0f, 100f);
+
+            // 放到「开始」和「退出」两按钮之间的空隙正中：两按钮中心距 252、高 117.37，
+            // 中间正好能放下第三个等高按钮（与两侧各留 8.6 单位），不能再用固定偏移（+100 会重叠 17.37）。
+            Button startBtn = null;
+            foreach (var b in root.GetComponentsInChildren<Button>(true))
+            {
+                if (b.name == "Button") { startBtn = b; break; }
+            }
+            float y = startBtn != null
+                ? (startBtn.GetComponent<RectTransform>().anchoredPosition.y + qrt.anchoredPosition.y) * 0.5f
+                : qrt.anchoredPosition.y - (qrt.sizeDelta.y + 10f);
+            crt.anchoredPosition = new Vector2(qrt.anchoredPosition.x, y);
+
+            if (startBtn != null)
+            {
+                float h = qrt.sizeDelta.y;
+                float startY = startBtn.GetComponent<RectTransform>().anchoredPosition.y;
+                if (Mathf.Abs(y - startY) < h || Mathf.Abs(y - qrt.anchoredPosition.y) < h)
+                    throw new System.Exception("设置按钮位置与其它按钮重叠: y=" + y);
+            }
 
             var label = clone.GetComponentInChildren<TextMeshProUGUI>(true);
             if (label != null) label.text = "设 置";

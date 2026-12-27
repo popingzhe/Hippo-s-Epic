@@ -90,9 +90,20 @@ public class TypewriterEffect : MonoBehaviour
         int limit = Mathf.Min(count, info.characterInfo.Length);
         for (int i = 0; i < limit; i++)
         {
-            _chars[i] = info.characterInfo[i].character;
-            _charVisible[i] = info.characterInfo[i].isVisible;
+            char c = info.characterInfo[i].character;
+            _chars[i] = c;
+            // 不能用 TMP 的 characterInfo[i].isVisible：它表示「当前是否被 maxVisibleCharacters 显示」，
+            // Play() 里刚把 maxVisibleCharacters 置 0，首帧读到的全是 false，会让首字回调永远不触发。
+            // 这里按字符本身判断「是不是可见文字」（排除空白/零宽/控制符）。
+            _charVisible[i] = IsVisibleChar(c);
         }
+    }
+
+    private static bool IsVisibleChar(char c)
+    {
+        if (c == '\u200B' || c == '\u00AD' || c == '\uFEFF') return false;
+        if (char.IsControl(c)) return false;
+        return !char.IsWhiteSpace(c);
     }
 }
 

@@ -16,7 +16,55 @@ MonoBehaviour:
   m_Data:
     m_SerializedData: []
   m_GUID: ca4152c9fa41fbefa8c2f84b03016854
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 0caec32baa92cfcfba2b548e4adf9018
+    m_Address: Assets/Audio/SFX/ui_click_20001
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fad6634daffba99c88a998c00a2a3a2c
+    m_Address: Assets/Audio/SFX/ui_loop_20002
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 89153eb186e67d79ebf9bd55e636a9c5
+    m_Address: Assets/Audio/SFX/combat_attack_30001
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4f694fd5c071c7172b251d8f5dfdfd77
+    m_Address: Assets/Audio/SFX/combat_hit_30002
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2724f474e1692d8d2ae73918f76a9631
+    m_Address: Assets/Audio/SFX/combat_win_30003
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ce4a56e8b56003f1d83860d6fc8dea4e
+    m_Address: Assets/Audio/SFX/combat_lose_30004
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bd5be5203645e240791fc994714da5b8
+    m_Address: Assets/Audio/SFX/voice_hippo_low
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4b4ec302467bdcb6ba20eed3b90f085c
+    m_Address: Assets/Audio/SFX/voice_coach_high
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: dd90b6ecff8020e40aa537a3ddf43594, type: 2}
   m_SchemaSet:

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b77a7ef100269e0b90aff2c8677c6a6, type: 3}
   m_Name: CommonAudioConfig
   m_EditorClassIdentifier: 
-  buttonClick: 0
+  buttonClick: 20001
   panelOpen: 0
   panelClose: 0
   interact: 0
@@ -20,7 +20,7 @@ MonoBehaviour:
   gainBuff: 0
   consume: 0
   teleport: 0
-  battleAttack: 0
-  battleHit: 0
-  battleWin: 0
-  battleLose: 0
+  battleAttack: 30001
+  battleHit: 30002
+  battleWin: 30003
+  battleLose: 30004

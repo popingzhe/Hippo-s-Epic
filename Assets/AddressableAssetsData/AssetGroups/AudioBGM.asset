@@ -16,7 +16,31 @@ MonoBehaviour:
   m_Data:
     m_SerializedData: []
   m_GUID: 40dd68393c45b0d49a8c657d97c1a77e
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 3c051e4eaf3ce1c5c9eecb71313baa94
+    m_Address: Assets/Audio/BGM/bgm_10001
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_bgm
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: da59327a0a3988d038256bdfdc45891e
+    m_Address: Assets/Audio/BGM/bgm_10002
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_bgm
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eab3daa58c6b1f31fbada9c5dd3d78f7
+    m_Address: Assets/Audio/BGM/bgm_10003
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_bgm
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 61f8b2641cb92ef60b56ab111d248171
+    m_Address: Assets/Audio/BGM/bgm_10004
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_bgm
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: dd90b6ecff8020e40aa537a3ddf43594, type: 2}
   m_SchemaSet:

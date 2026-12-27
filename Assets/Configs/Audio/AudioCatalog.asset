@@ -12,4 +12,197 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 05def0f6881908ef5b913fc673ce43aa, type: 3}
   m_Name: AudioCatalog
   m_EditorClassIdentifier: 
-  entries: []
+  entries:
+  - id: 10001
+    displayName: BGM 10001 test (Staff Lounge)
+    category: 0
+    clip:
+      m_AssetGUID: 3c051e4eaf3ce1c5c9eecb71313baa94
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 1
+    preload: 0
+    maxInstances: 1
+    remark: 
+  - id: 10002
+    displayName: BGM 10002 test (Boxing Gym)
+    category: 0
+    clip:
+      m_AssetGUID: da59327a0a3988d038256bdfdc45891e
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 1
+    preload: 0
+    maxInstances: 1
+    remark: 
+  - id: 10003
+    displayName: BGM 10003 test (Battle)
+    category: 0
+    clip:
+      m_AssetGUID: eab3daa58c6b1f31fbada9c5dd3d78f7
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 1
+    preload: 0
+    maxInstances: 1
+    remark: 
+  - id: 10004
+    displayName: BGM 10004 test (Doomed Hospital)
+    category: 0
+    clip:
+      m_AssetGUID: 61f8b2641cb92ef60b56ab111d248171
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 1
+    preload: 0
+    maxInstances: 1
+    remark: 
+  - id: 20001
+    displayName: UI click 20001 (one-shot)
+    category: 1
+    clip:
+      m_AssetGUID: 0caec32baa92cfcfba2b548e4adf9018
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 0
+    maxInstances: 1
+    remark: 
+  - id: 20002
+    displayName: UI loop 20002 (loop=true test)
+    category: 1
+    clip:
+      m_AssetGUID: fad6634daffba99c88a998c00a2a3a2c
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 1
+    preload: 0
+    maxInstances: 1
+    remark: 
+  - id: 30001
+    displayName: "\u6218\u6597\u8D77\u624B 30001 (temp beep)"
+    category: 3
+    clip:
+      m_AssetGUID: 89153eb186e67d79ebf9bd55e636a9c5
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 0
+    maxInstances: 1
+    remark: 
+  - id: 30002
+    displayName: "\u6218\u6597\u547D\u4E2D 30002 (temp beep)"
+    category: 3
+    clip:
+      m_AssetGUID: 4f694fd5c071c7172b251d8f5dfdfd77
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 0
+    maxInstances: 1
+    remark: 
+  - id: 30003
+    displayName: "\u6218\u6597\u80DC\u5229 30003 (temp arpeggio)"
+    category: 3
+    clip:
+      m_AssetGUID: 2724f474e1692d8d2ae73918f76a9631
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 0
+    maxInstances: 1
+    remark: 
+  - id: 30004
+    displayName: "\u6218\u6597\u5931\u8D25 30004 (temp down)"
+    category: 3
+    clip:
+      m_AssetGUID: ce4a56e8b56003f1d83860d6fc8dea4e
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 0
+    maxInstances: 1
+    remark: 
+  - id: 50001
+    displayName: "\u5BF9\u8BDD \u6CB3\u9A6C\u4F4E\u9891 50001 (160Hz temp beep)"
+    category: 4
+    clip:
+      m_AssetGUID: bd5be5203645e240791fc994714da5b8
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: 
+  - id: 50002
+    displayName: "\u5BF9\u8BDD \u6559\u7EC3\u9AD8\u9891 50002 (720Hz temp beep)"
+    category: 4
+    clip:
+      m_AssetGUID: 4b4ec302467bdcb6ba20eed3b90f085c
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: 
+  retiredIds: 

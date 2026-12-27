@@ -3,7 +3,7 @@
     "id": 1,
     "name": "Scene_Staff_Lounge",
     "displayName": "员工休息室",
-    "bgmId": 0,
+    "bgmId": 10001,
     "initialMap": ""
   },
   {
@@ -24,21 +24,21 @@
     "id": 4,
     "name": "Scene_Battle",
     "displayName": "战斗场景",
-    "bgmId": 0,
+    "bgmId": 10003,
     "initialMap": ""
   },
   {
     "id": 5,
     "name": "Scene_Doomed_Hospital",
     "displayName": "厄运医院",
-    "bgmId": 0,
+    "bgmId": 10004,
     "initialMap": ""
   },
   {
     "id": 6,
     "name": "Scene_Init",
     "displayName": "主菜单",
-    "bgmId": 0,
+    "bgmId": 10001,
     "initialMap": ""
   },
   {

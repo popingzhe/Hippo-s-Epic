@@ -46,6 +46,10 @@
    - `AddressablesAudioClipLoad` 用 `AssetReference.LoadAssetAsync()`：该 API 释放前只能调一次，场景重载/新建 loader 再加载会打 Error「Attempting to load AssetReference that has already been loaded」+ 无效句柄异常。改为 `Addressables.LoadAssetAsync<AudioClip>(reference)`（key 形式，可重复加载）。iso 回归 `PlayModeAudioClipLoaderReloadTests`（先红后绿）。
    - 更底层：`GameApp` 是 DontDestroyOnLoad，上一轮探针结束停在 GameplayState，下一次 `LoadScene(Scene_Init)` 后永远等不到 `MainMenuState` → 探针串跑超时。`PlayFlowProbe` 开头加「自愈」：若当前不是 MainMenuState 先 `GoMainMenu()` 等回主菜单再继续。
    - 结果（无新测试时 37 条全量）：**30 通过 / 7 失败**——3 个音频失败中 2 个转绿（CommonAudio、DialogRecording），剩 6 条背包/任务历史配置不一致 + SceneBgmFlow 仍 BGM 置 0 超时（未修完，见 §五）。
+9. **PlayMode 串跑残余污染（本轮修完）**：
+   - 根因：3 个自建 `DataTableManager`/`AudioManager` 的 iso 用例（`PlayModeBattleSfxTests`、`PlayModeBattleItemTests`、`PlayModeDialogVoiceTests`）在 TearDown 里 `ManagerRegistry.Unregister<…>()`，把 GameApp 注册的真管理器清掉 → 之后探针类用例 `ManagerRegistry.TryGet<DataTableManager>/<AudioManager>` 失败 → `SceneBgmController.Lookup` 得 0 → 报 `TIMEOUT: BGM 10001 @ Staff Lounge bgm=0`（超时诊断 `dtm=False audio=False`）；另 `play_iso` 存档 save.json 残留 1 个鞭炮（item 12），`PlayModeBattleItemTests.Firecracker_ItemRemovedFromBag` 的 AddItem 后变 2 → 用 1 剩 1 误红。
+   - 修：三个 fixture Setup 先保存旧值，TearDown 恢复原管理器而不是 Unregister（`PlayModeDialogVoiceTests` 同时恢复 `ManagerRegistry.SetTables`）；`PlayModeBattleItemTests` Setup 加 `BagManager.Instance.Clear()`。`PlayFlowProbe.Wait` 超时消息加诊断（dtm/tables/lookup/audio）。
+   - 结果（39 条全量，含 2 条新测试）：**33 通过 / 6 失败**，6 条全是背包/任务历史配置不一致（同 gpt 判定，登记不改），**无超时**。
 
 ---
 
@@ -144,7 +148,7 @@
 4b. **真实 Interactable 三入口（鼠标/键盘/自动触发）与物品/Buff 完整 Play 流程**：仍未补测（现有为 EditMode + 局部 PlayMode 覆盖）。
 5. **正式 Addressables 真资源加载**：仅测试编号/测试音走通，正式资源未验。
 6. 71 条历史 EditMode 失败未修（按约定不动）。
-7. **PlayMode 全量串跑仍有残余污染**：加入两条新 iso 测试后全量 39 条一起跑 **27 通过 / 12 失败**（BuffTip、CommonAudio、DialogRecording、ShortLine、SceneBgmFlow 都 91s 超时；6 条背包/任务历史配置失败照旧）；把两条新测试暂时挪开时 37 条：**30 通过 / 7 失败**（6 历史 + SceneBgmFlow 仍「BGM 10001 @ Staff Lounge bgm=0」超时）。按 fixture 单跑全部通过。
+7. **PlayMode 全量剩下 6 条历史配置失败**：全量 39 条 **33 通过 / 6 失败**——`PlayModeInventorySimulationTests` 2 条（断言「钱币」实际「牙齿」）、`PlayModeQuestSimulationTests` 4 条（任务表没有 id 1 / 期望 4 实际 0），均为历史测试与配置不一致（gpt 已判定「不是状态污染，单独登记即可」），未改；串跑超时已修（§二 9）。
 8. **全量 EditMode 复核**：本轮 3 个运行时文件改动后未能复跑（主仓 Unity 编辑器被占用 / Temp/UnityLockfile）；最后一次全量为 479 / 408 / 71（`7c963f5`）。
 
 ---

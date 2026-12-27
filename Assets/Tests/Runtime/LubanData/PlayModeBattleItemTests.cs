@@ -11,6 +11,7 @@ class PlayModeBattleItemTests
     private GameObject _root;
     private DataTableManager _dtm;
     private BattleManager _bm;
+    private DataTableManager _prevDtm;
 
     [UnitySetUp]
     public IEnumerator Setup()
@@ -19,7 +20,11 @@ class PlayModeBattleItemTests
         _dtm = _root.AddComponent<DataTableManager>();
         yield return null;
         _dtm.LoadTables();
+        ManagerRegistry.TryGet<DataTableManager>(out _prevDtm);
         ManagerRegistry.Register(_dtm);  // 让 BattleManager.GetTables() 能找到表
+        // 串跑/存档隔离：存档里可能残留上次跑测试写进去的鞭炮（bag=[{itemId:12,count:1}]），
+        // 不清掉 AddItem(12,1) 后就是 2 → 用 1 → 剩 1 → 「使用后应移除」误红。
+        BagManager.Instance.Clear();
 
         // 初始化玩家属性（CreatePlayerBattleUnit 依赖 PlayerStats）
         CharacterStatsManager.Instance.InitFromConfig();
@@ -33,7 +38,9 @@ class PlayModeBattleItemTests
     {
         BagManager.Instance.RemoveItem(12, 99);
         BagManager.Instance.RemoveItem(13, 99);
-        ManagerRegistry.Unregister<DataTableManager>();
+        // 串跑修复：恢复 Setup 之前的 DataTableManager（不留空）。
+        if (_prevDtm != null) ManagerRegistry.Register(_prevDtm);
+        else ManagerRegistry.Unregister<DataTableManager>();
         if (_root != null) Object.DestroyImmediate(_root);
         yield return null;
     }
@@ -113,6 +120,7 @@ class PlayModeBattleItemTests
         }
 
         BagManager.Instance.AddItem(12, 1);
+        int before = BagManager.Instance.GetItemCount(12);
         var player = _bm.PlayerUnits[0];
         var enemy = _bm.EnemyUnits[0];
 
@@ -123,7 +131,8 @@ class PlayModeBattleItemTests
         _bm.PlayerUseItem(12, enemy.SlotIndex);
         yield return null;
 
-        Assert.AreEqual(0, BagManager.Instance.GetItemCount(12), "使用后鞭炮应从背包移除");
+        int afterUse = BagManager.Instance.GetItemCount(12);
+        Assert.AreEqual(0, afterUse, $"使用后鞭炮应从背包移除 (countAfterAdd={before}, afterUse={afterUse})");
     }
 
     [UnityTest]

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d1915bd00e03be2a45b0f7ebfa54f5, type: 3}
+  m_Name: CharacterSoundProfile_Coach
+  m_EditorClassIdentifier: 
+  profileId: 2
+  displayName: 教练音色（50002）
+  baseSoundIds:
+  - 50002
+  defaultVolume: 1
+  defaultPitch: 1
+  baseInterval: 0.08
+  emotionMap:
+  - animState: idle
+    emotion: 普通
+  - animState: talk
+    emotion: 普通
+  - animState: talk2
+    emotion: 普通
+  - animState: angry
+    emotion: 愤怒
+  - animState: think1
+    emotion: 思考
+  specialReplacements: []
+  avoidConsecutiveRepeat: 1

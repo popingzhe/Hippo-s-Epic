@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: CharacterSoundProfile
   m_EditorClassIdentifier: 
   profileId: 1
-  displayName: 默认角色音色
-  baseSoundIds: []
+  displayName: 河马音色（50001）
+  baseSoundIds:
+  - 50001
   defaultVolume: 1
   defaultPitch: 1
   baseInterval: 0.08

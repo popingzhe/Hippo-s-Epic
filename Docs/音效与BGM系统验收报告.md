@@ -39,6 +39,13 @@
 6. **标点停顿期间仍在发声（录音复核发现）**：`Step` 只在停顿时禁止后续 `Tick`，但此前已 `PlayScheduled(dsp+50ms)` 的音效会在停顿里才起播。
    - 修：`TypewriterStepResult.PauseStarted` → `DialogVoiceService.OnPunctuationPause()`，只停本句播放实例（保留本句节奏状态，不调 `EndLine`，不影响其它音效）。
    - iso 红测：修前 10 个停顿窗口最差 RMS **0.2514**（52 第一逗号 0.2062、58 第三逗号 0.2317），修后全部 **0.0000**；录音测试同时补了 `peak>0.05` 的真实声音断言（此前 WAV peak=0 也能 Pass）。
+7. **短句首字被同帧/近邻停顿吞掉（gpt 复核发现）**：首字声先 `PlayScheduled(dsp+50ms)`，若标点停顿在 50ms 内到来，`OnPunctuationPause` 会把还没起播的首字声一起 stop → 短句整句无声。
+   - 修：`AudioManager.PlaySFX(..., float leadSeconds = 0.05f)`（`leadSeconds<=0` 走 `AudioSource.Play()` 立即起播、跳过 50ms 调度 lead）；`DialogVoiceService` 把「首字声」单独簿记（`_firstCharPlaybacks` / `_inFirstCharTrigger`），`OnPunctuationPause()` 只停节奏声（`StopLinePlaybacks(includeFirstChar:false)`），换句/跳过/关闭仍全停。
+   - iso 红测 `PlayModeDialogShortLineRecordingTests`（1003001/40「哦哟！」、1003005/75「好吧。」、1001001/4「嘿，光屁股…」）：修前 1003001/40 有声时长 **13ms**（peak 0.361）→ 修后 **137ms / 143ms / 276ms**，停顿尾段 RMS 0.0000、结束后 0.55s 内 RMS 0.0000（首字出声、停顿静音、结束不补响）。
+8. **PlayMode 串跑失败的根因（gpt 发现的 3 个音频失败）**：
+   - `AddressablesAudioClipLoad` 用 `AssetReference.LoadAssetAsync()`：该 API 释放前只能调一次，场景重载/新建 loader 再加载会打 Error「Attempting to load AssetReference that has already been loaded」+ 无效句柄异常。改为 `Addressables.LoadAssetAsync<AudioClip>(reference)`（key 形式，可重复加载）。iso 回归 `PlayModeAudioClipLoaderReloadTests`（先红后绿）。
+   - 更底层：`GameApp` 是 DontDestroyOnLoad，上一轮探针结束停在 GameplayState，下一次 `LoadScene(Scene_Init)` 后永远等不到 `MainMenuState` → 探针串跑超时。`PlayFlowProbe` 开头加「自愈」：若当前不是 MainMenuState 先 `GoMainMenu()` 等回主菜单再继续。
+   - 结果（无新测试时 37 条全量）：**30 通过 / 7 失败**——3 个音频失败中 2 个转绿（CommonAudio、DialogRecording），剩 6 条背包/任务历史配置不一致 + SceneBgmFlow 仍 BGM 置 0 超时（未修完，见 §五）。
 
 ---
 
@@ -65,6 +72,8 @@
 | `PlayModeDialogVoiceTests`（1001004 / 1003004 全台词） | 2/2 |
 | `PlayModeAudioCaptureProbeTests`（`OnAudioFilterRead` 在 batchmode 能收到混音样本：captured=29696, maxAbs=0.3536） | 1/1（探针） |
 | `PlayModeDialogRecordingTests.RealDialog1003004_RecordAudio_Timeline`（真实 DialogWindow→DialogManagerUI→TypewriterEffect→AudioManager→Mixer 录音，WAV + 逐帧时间轴） | 1/1（验收证据） |
+| `PlayModeDialogShortLineRecordingTests`（1003001/40、1003005/75、1001001/4 短句：首字出声 137/143/276ms、停顿尾段 RMS 0、结束不补响） | 1/1（验收证据） |
+| `PlayModeAudioClipLoaderReloadTests`（ReleaseAll 后新 loader 再 PreloadAll，AssetReference 重复加载不报错） | 1/1（回归） |
 
 ### 其它已验证的量化证据
 
@@ -79,13 +88,13 @@
 → 唯一 `AudioListener` 上的 `OnAudioFilterRead` 录混音（BGM 音量置 0）。
 人物音色用内存映射（河马→1/50001，教练→2/50002，正式表仍 0）——测试音库 `voice_hippo_low.wav` / `voice_coach_high.wav`（peak 0.5）。
 
-产物：`dialog_1003004_rec.wav`（48kHz mono，14.34s，peak 0.364）+ `dialog_1003004_timeline.tsv`（27,798 帧逐帧 `maxVisibleCharacters/IsTyping/内容序号`）。
+产物：`dialog_1003004_rec.wav`（48kHz mono，14.34s，peak 0.364）+ `dialog_1003004_timeline.tsv`（**27,802 帧**逐帧 `maxVisibleCharacters/IsTyping/内容序号/dspTime`；首字声改 lead=0 之后的新录音）。
 
 | 内容 | 实测 | 期望 |
 |---|---|---|
 | 52（sortid 2，教练愤怒） | 逗号停顿时长 0.214s（扣 1 字间隔 0.033 后 0.181）、句末停顿 0.376 | 0.12×1.5=0.18、0.25×1.5=0.375 |
 | 58（sortid 7，教练愤怒） | 3 处逗号 0.181/0.181/0.181、句末 0.375；`CurrentPunctuationPauseScale=1.5` | 同上 |
-| 55（sortid 4，河马普通） | 内容起 0–100ms `rms=0.0`、`visible=1`（「…」）持续 0.334s（0.30+0.033）；变 2（「拳」）后 58ms 首次录到声音（peak 0.326），之前全程无声 | 首 100ms 只显示「…」且静音，显「拳」后发声 |
+| 55（sortid 4，河马普通） | 内容起 0–100ms `rms=0.0`、`visible=1`（「…」）持续 0.334s（0.30+0.033）；变 2（「拳」）**当帧起播**（lead=0；实测首个有声样本 -6.7ms，在采样对齐误差内），此前全程无声；peak 0.326 | 首 100ms 只显示「…」且静音，显「拳」后发声 |
 | 音色区分（#15） | 过零率估频：教练 ~800Hz、河马 ~162Hz（同一段录音） | 两角色可区分 |
 
 **停顿静音断言**（本轮新增，红→绿）：对 10 个停顿窗口（各留 40ms 边界余量）逐窗算 RMS —— 修前最差 0.2514（52 第一逗号 0.2062、58 第三逗号 0.2317），修后**全部 0.0000**。录音测试同时断言 `peak>0.05`（此前 WAV peak=0 也会 Pass）；时间轴新增 DSP 时钟列（`dspAtCapture` + 每帧 `AudioSettings.dspTime`）。
@@ -135,6 +144,8 @@
 4b. **真实 Interactable 三入口（鼠标/键盘/自动触发）与物品/Buff 完整 Play 流程**：仍未补测（现有为 EditMode + 局部 PlayMode 覆盖）。
 5. **正式 Addressables 真资源加载**：仅测试编号/测试音走通，正式资源未验。
 6. 71 条历史 EditMode 失败未修（按约定不动）。
+7. **PlayMode 全量串跑仍有残余污染**：加入两条新 iso 测试后全量 39 条一起跑 **27 通过 / 12 失败**（BuffTip、CommonAudio、DialogRecording、ShortLine、SceneBgmFlow 都 91s 超时；6 条背包/任务历史配置失败照旧）；把两条新测试暂时挪开时 37 条：**30 通过 / 7 失败**（6 历史 + SceneBgmFlow 仍「BGM 10001 @ Staff Lounge bgm=0」超时）。按 fixture 单跑全部通过。
+8. **全量 EditMode 复核**：本轮 3 个运行时文件改动后未能复跑（主仓 Unity 编辑器被占用 / Temp/UnityLockfile）；最后一次全量为 479 / 408 / 71（`7c963f5`）。
 
 ---
 

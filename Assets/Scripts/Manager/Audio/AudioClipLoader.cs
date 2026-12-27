@@ -19,7 +19,10 @@ public sealed class AddressablesAudioClipLoad : IAudioClipLoad
 
     public AddressablesAudioClipLoad(AssetReference reference)
     {
-        _handle = reference.LoadAssetAsync<AudioClip>();
+        // 用 key 形式（Addressables.LoadAssetAsync(object key)）而不是 reference.LoadAssetAsync：
+        // AssetReference.LoadAssetAsync 在释放前只能调一次，场景重载/换 loader 后再加载会报
+        // "Attempting to load AssetReference that has already been loaded"。
+        _handle = Addressables.LoadAssetAsync<AudioClip>(reference);
     }
 
     public bool IsDone => _handle.IsDone;

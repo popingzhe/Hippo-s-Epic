@@ -552,7 +552,8 @@ public class AudioManager : MonoBehaviour
     public int GetPlayRequestCount(int audioId)
         => _playRequestCounts.TryGetValue(audioId, out int count) ? count : 0;
 
-    public AudioPlayback PlaySFX(int audioId, float volumeScale, float pitchScale = 1f, bool forceOneShot = false)
+    public AudioPlayback PlaySFX(int audioId, float volumeScale, float pitchScale = 1f, bool forceOneShot = false,
+        float leadSeconds = 0.05f)
     {
         _playRequestCounts[audioId] = GetPlayRequestCount(audioId) + 1;
 
@@ -594,7 +595,7 @@ public class AudioManager : MonoBehaviour
                 return;
             }
 
-            if (!FillVoice(voice, entry, clip, volumeScale, pitchScale, false, 0.0, forceOneShot))
+            if (!FillVoice(voice, entry, clip, volumeScale, pitchScale, false, 0.0, forceOneShot, leadSeconds))
             {
                 _clipLoader.Release(audioId);
                 StopVoiceInternal(voice);
@@ -660,7 +661,7 @@ public class AudioManager : MonoBehaviour
 
     private bool FillVoice(AudioVoice voice, AudioCatalogEntry entry, AudioClip clip,
         float volumeScale, float pitchScale, bool isBgm, double startOffsetSeconds = 0.0,
-        bool forceOneShot = false)
+        bool forceOneShot = false, float leadSeconds = 0.05f)
     {
         if (!TryResolveSegment(entry, clip, pitchScale, out int startSample, out int endSample,
                 out float pitch, out double seconds, true))
@@ -693,7 +694,8 @@ public class AudioManager : MonoBehaviour
         voice.simpleLoop = false;
         voice.fadingIn = false;
 
-        double t0 = AudioSettings.dspTime + 0.05;
+        // leadSeconds <= 0：立即起播（首字声用，见 DialogVoiceService.HandlePlay）
+        double t0 = AudioSettings.dspTime + (leadSeconds > 0f ? (double)leadSeconds : 0.0);
 
         // 极短循环（< 50ms）：两路源 DSP 预调度在 60FPS 下补不满（会周期性空隙），
         // 改用「内存片段 + AudioSource.loop」独立方案。
@@ -726,7 +728,15 @@ public class AudioManager : MonoBehaviour
             ConfigureSource(voice.sourceB, clip, pitch, BaseVolume(voice));
 
         voice.source.timeSamples = firstStartSample;
-        voice.source.PlayScheduled(t0);
+        if (leadSeconds > 0f)
+        {
+            voice.source.PlayScheduled(t0);
+        }
+        else
+        {
+            voice.source.Play();        // 立即起播（首字声）：不等 50ms 的 DSP 调度 lead
+            t0 = AudioSettings.dspTime;
+        }
         voice.source.SetScheduledEndTime(t0 + firstSeconds);
         voice.dspEnd = t0 + firstSeconds;
 

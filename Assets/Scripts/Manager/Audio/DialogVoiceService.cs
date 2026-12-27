@@ -27,6 +27,9 @@ public static class DialogVoiceService
 
     private static EmotionPresets _defaultPresets;
     private static readonly List<AudioPlayback> _linePlaybacks = new List<AudioPlayback>();
+    /// <summary>本句「首字声」的播放实例：停顿停声不取消它（短句首字与停顿同帧/相邻帧时会被吞掉）。</summary>
+    private static readonly List<AudioPlayback> _firstCharPlaybacks = new List<AudioPlayback>();
+    private static bool _inFirstCharTrigger;
 
     private static readonly DialogVoicePlayer Player = CreatePlayer();
 
@@ -54,7 +57,7 @@ public static class DialogVoiceService
     }
 
     /// <summary>停掉本句已发出的所有对话播放实例（换句 / 跳过 / 关闭）。</summary>
-    private static void StopLinePlaybacks()
+    private static void StopLinePlaybacks(bool includeFirstChar = true)
     {
         for (int i = 0; i < _linePlaybacks.Count; i++)
         {
@@ -62,6 +65,16 @@ public static class DialogVoiceService
             if (pb != null) pb.Stop();
         }
         _linePlaybacks.Clear();
+
+        if (includeFirstChar)
+        {
+            for (int i = 0; i < _firstCharPlaybacks.Count; i++)
+            {
+                var pb = _firstCharPlaybacks[i];
+                if (pb != null) pb.Stop();
+            }
+            _firstCharPlaybacks.Clear();
+        }
     }
 
     /// <summary>使用 DialogManager 出队时解析好的本句信息开始一条台词。</summary>
@@ -103,7 +116,9 @@ public static class DialogVoiceService
     /// <summary>打字机首次显示有效文字时由 TypewriterEffect 回调：立即触发本句第一次发声。</summary>
     public static void NotifyFirstVisibleChar()
     {
-        Player.NotifyFirstVisibleChar();
+        _inFirstCharTrigger = true;
+        try { Player.NotifyFirstVisibleChar(); }
+        finally { _inFirstCharTrigger = false; }
     }
 
     /// <summary>打字机每帧推进时调用：按播放间隔触发，不按字符逐个触发。</summary>
@@ -128,10 +143,11 @@ public static class DialogVoiceService
     /// <summary>
     /// 进入标点停顿：停掉本句已发出（含刚排到 DSP、还没起播）的对话音效实例。
     /// 只清播放实例，保留本句节奏状态（不调用 EndLine / OnSkipped），也不影响其它音效。
+    /// 本句「首字声」不停：短句首字与停顿同帧/相邻帧时，停了就等于吞音（「哦哟！」）。
     /// </summary>
     public static void OnPunctuationPause()
     {
-        StopLinePlaybacks();
+        StopLinePlaybacks(includeFirstChar: false);
     }
 
     /// <summary>台词结束 / 切换下一句 / 关闭窗口：清理本句状态并停止未播完的对话音效实例。</summary>
@@ -198,7 +214,12 @@ public static class DialogVoiceService
 
         if (!ManagerRegistry.TryGet<AudioManager>(out AudioManager audio) || audio == null) return;
 
-        var pb = audio.PlaySFX(soundId, volumeScale, pitchScale, true);
-        if (pb != null) _linePlaybacks.Add(pb);
+        // 首字声：立即起播（lead=0，不走 50ms 的 DSP 调度 lead），并单独记账以便停顿停声时不清它。
+        var pb = _inFirstCharTrigger
+            ? audio.PlaySFX(soundId, volumeScale, pitchScale, true, 0f)
+            : audio.PlaySFX(soundId, volumeScale, pitchScale, true);
+        if (pb == null) return;
+        if (_inFirstCharTrigger) _firstCharPlaybacks.Add(pb);
+        else _linePlaybacks.Add(pb);
     }
 }

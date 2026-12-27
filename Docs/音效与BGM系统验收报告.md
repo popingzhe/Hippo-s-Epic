@@ -149,7 +149,7 @@
 5. **正式 Addressables 真资源加载**：仅测试编号/测试音走通，正式资源未验。
 6. 71 条历史 EditMode 失败未修（按约定不动）。
 7. **PlayMode 全量剩下 6 条历史配置失败**：全量 39 条 **33 通过 / 6 失败**——`PlayModeInventorySimulationTests` 2 条（断言「钱币」实际「牙齿」）、`PlayModeQuestSimulationTests` 4 条（任务表没有 id 1 / 期望 4 实际 0），均为历史测试与配置不一致（gpt 已判定「不是状态污染，单独登记即可」），未改；串跑超时已修（§二 9）。
-8. **全量 EditMode 复核**：本轮 3 个运行时文件改动后未能复跑（主仓 Unity 编辑器被占用 / Temp/UnityLockfile）；最后一次全量为 479 / 408 / 71（`7c963f5`）。
+8. **全量 EditMode 复核**：batchmode 仍被打开的编辑器锁住未跑；改用已打开编辑器的 MCP `run_tests` 跑过一次全量：479 条 **406 通过 / 73 失败**（基线 408/71）。多出的 2 条是编辑器环境差异、与音频改动无关：`ExportPipelineTests.Pipeline_UnknownMode_Fails`（编辑器 PATH=/usr/sbin:/usr/bin:/sbin:/bin 无 python → Win32Exception，与另外 10 条 ExportPipeline 同因）、`UIManagerAsyncRaceTests.CancelThenReopen_SamePanel_OnlyNewRequestOpens`（编辑器里 Scene_Init 带着历史残留 `TestBagPanel`，`FindObjectsOfType<BagPanel>` 数到 2；batchmode 无场景才过）。73 条里**无任何音频相关失败**。
 
 ---
 

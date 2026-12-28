@@ -18,7 +18,7 @@
 | P5 | 通用 UI / 交互 / 战斗音效 | 通过（EditMode + iso PlayMode 探针） |
 | P6 | 角色对话音色与情绪、打字机联动 | 通过（真实 DialogWindow → DialogManagerUI → TypewriterEffect → AudioManager → Mixer 录音验收，见 §三 3.3） |
 | P7 | 设置面板（两入口、双滑条、重启保留） | 通过（prefab/Addressable/主菜单入口/测试） |
-| P8 | 22 项必测场景 | 18 项 ✅ 有实测证据；4 项 ⚠️ 部分（#4/#5/#16/#18，见 §四） |
+| P8 | 22 项必测场景 | 19 项 ✅ 有实测证据；3 项 ⚠️ 部分（#4/#5/#16，见 §四） |
 
 ---
 
@@ -133,13 +133,13 @@
 | 15 | 角色基础音色能够区分 | ✅ | 录音验收同一段 WAV：教练 ~800Hz vs 河马 ~162Hz（过零率估频）；`PlayModeDialogVoiceTests.RealDialogs_...`（河马→50001、教练→50002、旁白 0）；`CharacterSoundProfileTests` |
 | 16 | 同一角色不同情绪具有可听辨的区别 | ⚠️ | `DialogVoicePlayerTests.EmotionOverride_ChangesPitchAndVolume…`、`CharacterSoundProfileTests.EmotionExtras…`（愤怒 1.1 音调 / 1.2 音量 / ±8% 抖动）；**可听辨未真人确认** |
 | 17 | 说话人和旁听者同时改变表情时，仅说话人发声 | ✅ | `PlayModeDialogVoiceTests`（说话人解析按本句 side）、`DialogVoicePlayerTests`（旁白/无音色不响） |
-| 18 | 快速跳过、连续对话、关闭窗口没有残留声音 | ⚠️ | 仅单测（`DialogVoicePlayerTests.Skipped_DoesNotCatchUp`、`DialogVoiceService` 句柄集合换句/跳过/EndLine 停旧声）；**未做实机中途跳过/关窗后的录音验证** |
+| 18 | 快速跳过、连续对话、关闭窗口没有残留声音 | ✅ | iso 实机录音（短句测试内）：打字中 `TypewriterEffect.Skip()` → 之后 RMS **0.0000**（之前 0.1337）；打字中 `Close<DialogWindow>` → 之后 RMS **0.0000**（之前 0.1305）；另有单测（`DialogVoicePlayerTests.Skipped_DoesNotCatchUp` 等） |
 | 19 | 音频配置缺失时游戏业务正常运行 | ✅ | `SceneInteractionAudioTests` 无效配置不响不抛、`CommonAudioTests.Config_...DefaultsToZero`、`AudioCatalogTests.TryGet_MissingId_ReturnsFalse` |
 | 20 | 场景切换后只有一个有效 AudioListener | ✅ | `PlayFlowProbe` 多处：`ActiveListeners()==1`（包后/战斗/回程/跨场景/快速折返） |
 | 21 | 连续切换后音源池和资源句柄数量不会无限增长 | ✅ | `PlayFlowProbe`：refs 1→1、**resources 3→3**、**voicePool 12→12（active 0→0）**；`AudioClipLoaderTests`（ReleaseToZero/ReleaseOneOfTwoRefs 等） |
 | 22 | 编辑器保存后重新打开配置仍然正确 | ✅ | `AudioCatalogIdTests.DeleteRetire_PersistsToAsset_AndReloadStillRetired`、`CharacterSoundProfileTests.DefaultAssets_Exist_…`、`AudioSettingsPanelAssetTests.Prefab_RegisteredAsAddressable` |
 
-**汇总：18 项 ✅，4 项 ⚠️（#4 同文件多片段实机、#5 循环实机、#16 情绪可听辨、#18 跳过/关窗残留 —— 缺实机输出或人耳确认）。**
+**汇总：19 项 ✅，3 项 ⚠️（#4 同文件多片段实机、#5 循环实机、#16 情绪可听辨 —— 缺实机输出或人耳确认）。**
 
 ---
 

@@ -65,6 +65,66 @@ MonoBehaviour:
     m_SerializedLabels:
     - audio_sfx
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5dac3456b585a4e4e9240ab611f4b481
+    m_Address: Assets/Audio/SFX/UI/MainMenu/mm_deny
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 65c8bcf08c15a8f4d8635190ed4306f2
+    m_Address: Assets/Audio/SFX/UI/MainMenu/mm_hit_continue
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8f0408933489dcc42aa34345b03883db
+    m_Address: Assets/Audio/SFX/UI/MainMenu/mm_hit_load
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2de599deea5ebc74a8741e4ad9620dbb
+    m_Address: Assets/Audio/SFX/UI/MainMenu/mm_hit_quit
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a1a164a3d31ef1e40afc083733ec4333
+    m_Address: Assets/Audio/SFX/UI/MainMenu/mm_hit_settings
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c13fd1b313d503c489849d475fdfa554
+    m_Address: Assets/Audio/SFX/UI/MainMenu/mm_hit_start
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f1e19e5eaa8af6f4ca42fdf4d9ef9128
+    m_Address: Assets/Audio/SFX/UI/MainMenu/mm_hover_tick
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cdbd360aa83ad714189c822083e4e82d
+    m_Address: Assets/Audio/SFX/UI/MainMenu/mm_land_ball
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 095d4b068d0d65242a83344943a7db10
+    m_Address: Assets/Audio/SFX/UI/MainMenu/mm_land_sign
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d07c4b8d52bb7224896acdb1758e4063
+    m_Address: Assets/Audio/SFX/UI/MainMenu/mm_punch_whoosh
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: dd90b6ecff8020e40aa537a3ddf43594, type: 2}
   m_SchemaSet:

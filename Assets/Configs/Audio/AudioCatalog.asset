@@ -205,4 +205,164 @@ MonoBehaviour:
     preload: 1
     maxInstances: 1
     remark: 
+  - id: 20003
+    displayName: "\u4E3B\u83DC\u5355\xB7\u51FA\u62F3\u6325\u98CE"
+    category: 1
+    clip:
+      m_AssetGUID: d07c4b8d52bb7224896acdb1758e4063
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 0.8
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 2
+    remark: "\u4E3B\u83DC\u5355\u62F3\u51FB\u83DC\u5355\uFF08MainMenuPsdBuilder \u81EA\u52A8\u767B\u8BB0\uFF0C\u7A0B\u5E8F\u5408\u6210\u7684\u4E34\u65F6\u97F3\u6548\uFF0C\u53EF\u5728\u97F3\u9891\u7BA1\u7406\u5668\u91CC\u66FF\u6362\u8D44\u6E90\uFF09"
+  - id: 20004
+    displayName: "\u4E3B\u83DC\u5355\xB7\u51FB\u98DE\u300C\u5F00\u59CB\u65B0\u4EBA\u751F\u300D(\u6728\u724C)"
+    category: 1
+    clip:
+      m_AssetGUID: c13fd1b313d503c489849d475fdfa554
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 2
+    remark: "\u4E3B\u83DC\u5355\u62F3\u51FB\u83DC\u5355\uFF08MainMenuPsdBuilder \u81EA\u52A8\u767B\u8BB0\uFF0C\u7A0B\u5E8F\u5408\u6210\u7684\u4E34\u65F6\u97F3\u6548\uFF0C\u53EF\u5728\u97F3\u9891\u7BA1\u7406\u5668\u91CC\u66FF\u6362\u8D44\u6E90\uFF09"
+  - id: 20005
+    displayName: "\u4E3B\u83DC\u5355\xB7\u51FB\u98DE\u300C\u7EE7\u7EED\u4EBA\u751F\u300D(\u6728\u724C+\u706F)"
+    category: 1
+    clip:
+      m_AssetGUID: 65c8bcf08c15a8f4d8635190ed4306f2
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 2
+    remark: "\u4E3B\u83DC\u5355\u62F3\u51FB\u83DC\u5355\uFF08MainMenuPsdBuilder \u81EA\u52A8\u767B\u8BB0\uFF0C\u7A0B\u5E8F\u5408\u6210\u7684\u4E34\u65F6\u97F3\u6548\uFF0C\u53EF\u5728\u97F3\u9891\u7BA1\u7406\u5668\u91CC\u66FF\u6362\u8D44\u6E90\uFF09"
+  - id: 20006
+    displayName: "\u4E3B\u83DC\u5355\xB7\u51FB\u98DE\u300C\u52A0\u8F7D\u6587\u4EF6\u300D(\u7EB8\u677F)"
+    category: 1
+    clip:
+      m_AssetGUID: 8f0408933489dcc42aa34345b03883db
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 2
+    remark: "\u4E3B\u83DC\u5355\u62F3\u51FB\u83DC\u5355\uFF08MainMenuPsdBuilder \u81EA\u52A8\u767B\u8BB0\uFF0C\u7A0B\u5E8F\u5408\u6210\u7684\u4E34\u65F6\u97F3\u6548\uFF0C\u53EF\u5728\u97F3\u9891\u7BA1\u7406\u5668\u91CC\u66FF\u6362\u8D44\u6E90\uFF09"
+  - id: 20007
+    displayName: "\u4E3B\u83DC\u5355\xB7\u51FB\u98DE\u300C\u51FA\u751F\u8BBE\u7F6E\u300D(\u94C1\u724C+\u9F7F\u8F6E)"
+    category: 1
+    clip:
+      m_AssetGUID: a1a164a3d31ef1e40afc083733ec4333
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 2
+    remark: "\u4E3B\u83DC\u5355\u62F3\u51FB\u83DC\u5355\uFF08MainMenuPsdBuilder \u81EA\u52A8\u767B\u8BB0\uFF0C\u7A0B\u5E8F\u5408\u6210\u7684\u4E34\u65F6\u97F3\u6548\uFF0C\u53EF\u5728\u97F3\u9891\u7BA1\u7406\u5668\u91CC\u66FF\u6362\u8D44\u6E90\uFF09"
+  - id: 20008
+    displayName: "\u4E3B\u83DC\u5355\xB7\u51FB\u98DE\u300C\u7ED3\u675F\u300D(\u7A7A\u5FC3\u7BA1)"
+    category: 1
+    clip:
+      m_AssetGUID: 2de599deea5ebc74a8741e4ad9620dbb
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 2
+    remark: "\u4E3B\u83DC\u5355\u62F3\u51FB\u83DC\u5355\uFF08MainMenuPsdBuilder \u81EA\u52A8\u767B\u8BB0\uFF0C\u7A0B\u5E8F\u5408\u6210\u7684\u4E34\u65F6\u97F3\u6548\uFF0C\u53EF\u5728\u97F3\u9891\u7BA1\u7406\u5668\u91CC\u66FF\u6362\u8D44\u6E90\uFF09"
+  - id: 20009
+    displayName: "\u4E3B\u83DC\u5355\xB7\u6A21\u5757\u843D\u5730"
+    category: 1
+    clip:
+      m_AssetGUID: 095d4b068d0d65242a83344943a7db10
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 0.9
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 4
+    remark: "\u4E3B\u83DC\u5355\u62F3\u51FB\u83DC\u5355\uFF08MainMenuPsdBuilder \u81EA\u52A8\u767B\u8BB0\uFF0C\u7A0B\u5E8F\u5408\u6210\u7684\u4E34\u65F6\u97F3\u6548\uFF0C\u53EF\u5728\u97F3\u9891\u7BA1\u7406\u5668\u91CC\u66FF\u6362\u8D44\u6E90\uFF09"
+  - id: 20010
+    displayName: "\u4E3B\u83DC\u5355\xB7\u7403\u843D\u5730"
+    category: 1
+    clip:
+      m_AssetGUID: cdbd360aa83ad714189c822083e4e82d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 2
+    remark: "\u4E3B\u83DC\u5355\u62F3\u51FB\u83DC\u5355\uFF08MainMenuPsdBuilder \u81EA\u52A8\u767B\u8BB0\uFF0C\u7A0B\u5E8F\u5408\u6210\u7684\u4E34\u65F6\u97F3\u6548\uFF0C\u53EF\u5728\u97F3\u9891\u7BA1\u7406\u5668\u91CC\u66FF\u6362\u8D44\u6E90\uFF09"
+  - id: 20011
+    displayName: "\u4E3B\u83DC\u5355\xB7\u4E0D\u53EF\u7528"
+    category: 1
+    clip:
+      m_AssetGUID: 5dac3456b585a4e4e9240ab611f4b481
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 0.8
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 2
+    remark: "\u4E3B\u83DC\u5355\u62F3\u51FB\u83DC\u5355\uFF08MainMenuPsdBuilder \u81EA\u52A8\u767B\u8BB0\uFF0C\u7A0B\u5E8F\u5408\u6210\u7684\u4E34\u65F6\u97F3\u6548\uFF0C\u53EF\u5728\u97F3\u9891\u7BA1\u7406\u5668\u91CC\u66FF\u6362\u8D44\u6E90\uFF09"
+  - id: 20012
+    displayName: "\u4E3B\u83DC\u5355\xB7\u60AC\u505C"
+    category: 1
+    clip:
+      m_AssetGUID: f1e19e5eaa8af6f4ca42fdf4d9ef9128
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 0.7
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 3
+    remark: "\u4E3B\u83DC\u5355\u62F3\u51FB\u83DC\u5355\uFF08MainMenuPsdBuilder \u81EA\u52A8\u767B\u8BB0\uFF0C\u7A0B\u5E8F\u5408\u6210\u7684\u4E34\u65F6\u97F3\u6548\uFF0C\u53EF\u5728\u97F3\u9891\u7BA1\u7406\u5668\u91CC\u66FF\u6362\u8D44\u6E90\uFF09"
   retiredIds: 

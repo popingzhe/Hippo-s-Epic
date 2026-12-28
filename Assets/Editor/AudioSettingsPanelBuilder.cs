@@ -187,6 +187,12 @@ public static class AudioSettingsPanelBuilder
         {
             var panel = root.GetComponent<MainMenuPanel>();
             if (panel == null) throw new System.Exception("MainMenuPanel 组件缺失");
+            if (root.GetComponent<PunchMenuController>() != null)
+            {
+                // 主菜单已换成 PSD 拳击菜单（MainMenuPsdBuilder 生成），「出生设置」模块就是设置入口
+                Debug.Log("[AudioSettingsPanelBuilder] 主菜单为 PSD 拳击菜单，已自带设置模块，跳过");
+                return;
+            }
 
             Button quitBtn = null;
             foreach (var b in root.GetComponentsInChildren<Button>(true))

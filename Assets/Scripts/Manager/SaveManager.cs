@@ -32,6 +32,9 @@ public class SaveManager
         set => _currentMapId = value;
     }
 
+    /// <summary>磁盘上是否已有存档文件（主菜单「继续/加载」是否可用）。</summary>
+    public bool HasSaveFile => File.Exists(SavePath);
+
     public int GetEntityState(string entityId)
     {
         return _entityStates.TryGetValue(entityId, out int state) ? state : -1;

@@ -191,6 +191,7 @@ public sealed class TypewriterPacing
         // 本帧新字符逐个扫描：遇到停顿标点立即截断显示范围（含该标点）。
         int target = rawTarget;
         float pauseSeconds = 0f;
+        int pauseAt = -1;
         for (int i = revealed; i < rawTarget && i < charLen; i++)
         {
             float p = PunctuationPauseSeconds(chars[i]);
@@ -198,6 +199,7 @@ public sealed class TypewriterPacing
             {
                 target = i + 1;
                 pauseSeconds = p;
+                pauseAt = i;
                 break;
             }
         }
@@ -215,6 +217,14 @@ public sealed class TypewriterPacing
                 firstVisibleThisFrame = true;
                 break;
             }
+        }
+
+        // 首字与停顿标点落在同一帧（例：100ms 卡顿帧里的「哦哟！」）：本帧只显示到标点之前，
+        // 把该标点推迟到下一帧显示、下一帧再进入停顿——否则首字声刚起播就被同帧的停顿停声吞掉。
+        if (firstVisibleThisFrame && pauseSeconds > 0f && pauseAt > revealed)
+        {
+            target = pauseAt;
+            pauseSeconds = 0f;
         }
 
         if (pauseSeconds > 0f)

@@ -14,6 +14,9 @@ public class DialogVoiceAcceptanceTests
     private const string Content55 = "…<color=red>拳王骨裂</color>在重拳击倒了对手之后，还顺手打废了来拉架的3个裁判和12个粉丝，甚至门口的狗也被打的拉了一地。";
     private const string Content52 = "几年前我就找不到这东西了，我还以为早让人拿去擤鼻涕了。";
     private const string Content58 = "他已经退休了至少有3年，这段时间都够观众们互相打死几茬了，所以识货的粉丝再也找不到了，石头·球儿彻底接替了他的位置。";
+    private const string Content40 = "哦哟！";                       // 1003001/40
+    private const string Content75 = "好吧。";                       // 1003005/75
+    private const string Content4 = "嘿，光屁股，你不是本地人吧。";   // 1001001/4
 
     private static char[] CharsOf(string raw)
     {
@@ -159,5 +162,51 @@ public class DialogVoiceAcceptanceTests
         // 内容 52：1 个逗号停顿 + 1 个句末句号停顿 → 只在进入停顿时各报一次
         Assert.AreEqual(2, pauseStarts, "PauseStarted 应只在进入停顿时为 true（逗号 + 句末）");
         Assert.Greater(pausedSteps, pauseStarts, "停顿会持续多帧，但 PauseStarted 只应报一次");
+    }
+
+    [Test]
+    public void StutterFrame100ms_FirstCharAndPunctuationSameFrame_PunctuationDeferredToNextFrame()
+    {
+        DialogVoiceService.CurrentPunctuationPauseScale = 1f;
+
+        foreach (var raw in new[] { Content40, Content75, Content4 })
+        {
+            char[] chars = CharsOf(raw);
+            int punctIdx = -1;
+            for (int i = 0; i < chars.Length; i++)
+            {
+                if ("，、,。！？!?….}".IndexOf(chars[i]) >= 0) { punctIdx = i; break; }
+            }
+            Assert.Greater(punctIdx, 0, raw + " 应有标点");
+
+            var pacing = new TypewriterPacing();
+            pacing.Reset();
+
+            // 100ms 卡顿帧：cps=30 → 一帧原本要吃 3 个字，首字与标点同帧
+            var s1 = pacing.Step(0.1f, Cps, 0, chars.Length, chars, null);
+            Assert.IsTrue(s1.FirstVisibleChar, raw + " 首帧应触发首字");
+            Assert.IsFalse(s1.PauseStarted, raw + " 首帧不能同时进入停顿（同帧起播即会被停声吞掉）");
+            Assert.IsFalse(pacing.IsPaused, raw + " 首帧不应处于停顿");
+            Assert.AreEqual(punctIdx, s1.Target, raw + " 首帧只显示到标点之前（标点推迟一帧）");
+            Assert.IsFalse(s1.TickVoice, raw);
+
+            var s2 = pacing.Step(0.1f, Cps, s1.Target, chars.Length, chars, null);
+            Assert.IsTrue(s2.PauseStarted, raw + " 下一帧显示标点并进入停顿");
+            Assert.AreEqual(punctIdx + 1, s2.Target, raw);
+            Assert.IsFalse(s2.FirstVisibleChar, raw + " 首字只触发一次");
+            Assert.IsFalse(s2.TickVoice, raw);
+            Assert.IsTrue(pacing.IsPaused, raw);
+
+            // 跑完：首字只触发一次、最后能 Complete
+            int revealed = s2.Target; bool completed = false;
+            for (int guard = 0; guard < 5000 && revealed < chars.Length; guard++)
+            {
+                var s = pacing.Step(0.1f, Cps, revealed, chars.Length, chars, null);
+                Assert.IsFalse(s.FirstVisibleChar, raw + " 首字只触发一次");
+                revealed = s.Target;
+                if (s.Completed) { completed = true; break; }
+            }
+            Assert.IsTrue(completed || revealed >= chars.Length, raw + " 应能走完");
+        }
     }
 }

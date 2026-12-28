@@ -51,6 +51,10 @@
    - 根因：3 个自建 `DataTableManager`/`AudioManager` 的 iso 用例（`PlayModeBattleSfxTests`、`PlayModeBattleItemTests`、`PlayModeDialogVoiceTests`）在 TearDown 里 `ManagerRegistry.Unregister<…>()`，把 GameApp 注册的真管理器清掉 → 之后探针类用例 `ManagerRegistry.TryGet<DataTableManager>/<AudioManager>` 失败 → `SceneBgmController.Lookup` 得 0 → 报 `TIMEOUT: BGM 10001 @ Staff Lounge bgm=0`（超时诊断 `dtm=False audio=False`）；另 `play_iso` 存档 save.json 残留 1 个鞭炮（item 12），`PlayModeBattleItemTests.Firecracker_ItemRemovedFromBag` 的 AddItem 后变 2 → 用 1 剩 1 误红。
    - 修：三个 fixture Setup 先保存旧值，TearDown 恢复原管理器而不是 Unregister（`PlayModeDialogVoiceTests` 同时恢复 `ManagerRegistry.SetTables`）；`PlayModeBattleItemTests` Setup 加 `BagManager.Instance.Clear()`。`PlayFlowProbe.Wait` 超时消息加诊断（dtm/tables/lookup/audio）。
    - 结果（39 条全量，含 2 条新测试）：**33 通过 / 6 失败**，6 条全是背包/任务历史配置不一致（同 gpt 判定，登记不改），**无超时**。
+10. **100ms 卡顿帧同帧冲突（gpt 复核发现）**：`TypewriterPacing.Step` 在 100ms 帧（cps=30 → 一帧 3 字）下，「哦哟！」「好吧。」「嘿，光屁股…」都会同一帧返回 `FirstVisibleChar=true` + `PauseStarted=true` → 同帧起播即被停声。
+   - 修：`Step` 增加 `pauseAt`；当 `firstVisibleThisFrame && pauseSeconds>0` 时**把该标点推迟到下一帧**：本帧 `Target=pauseAt`（只显示到标点前）、`PauseStarted=false`；下一帧再显示标点并正常进入停顿。
+   - EditMode 新用例 `StutterFrame100ms_FirstCharAndPunctuationSameFrame_PunctuationDeferredToNextFrame`（三条台词各验证：首帧只到标点前且不进停顿、下一帧 PauseStarted 且 Target=标点+1、首字只触发一次）→ DialogVoiceAcceptanceTests 4/4。
+   - 受控 100ms 帧录音（iso 用 `Thread.Sleep(100)` 造 100ms 帧）：逻辑上已看到 2→3 两帧（推迟生效），但该窗口 **RMS 仍 0**；PlaySFX 返回有效句柄、clip 已加载(ld=1) 仍无声 → **未解**（疑 batchmode 下 Sleep 阻塞音频渲染/回放，待 gpt 意见）。
 
 ---
 
@@ -91,7 +95,7 @@
 链路：`PlayFlowProbe` 进 GameplayState → `UIManager.Open<DialogWindow>(1003004)` → `DialogManagerUI.OnContent`
 → `TypewriterEffect` → `DialogVoiceService/DialogVoicePlayer` → `AudioManager.PlaySFX` → `AudioMixer`
 → 唯一 `AudioListener` 上的 `OnAudioFilterRead` 录混音（BGM 音量置 0）。
-人物音色用内存映射（河马→1/50001，教练→2/50002，正式表仍 0）——测试音库 `voice_hippo_low.wav` / `voice_coach_high.wav`（peak 0.5）。
+人物音色：正式表已配（person：河马 1 / 教练 2；CharacterSoundProfile 50001/50002，`f21206d`）；本录音走 iso 测试库 `voice_hippo_low.wav` / `voice_coach_high.wav`（peak 0.5），测试时内存把两人 profileId 设为 1/2。
 
 产物：`dialog_1003004_rec.wav`（48kHz mono，14.34s，peak 0.364）+ `dialog_1003004_timeline.tsv`（**27,802 帧**逐帧 `maxVisibleCharacters/IsTyping/内容序号/dspTime`；首字声改 lead=0 之后的新录音）。
 
@@ -143,7 +147,7 @@
 
 1. **真实混音录音（自动化）已做**：见 §3.3（WAV + 逐帧时间轴）；**人耳听感**与正式素材替换后的实际听感仍未确认。
    - 复跑：iso `-testPlatform PlayMode -testFilter PlayModeDialogRecordingTests`，产物在 `play_iso/recording/`。
-2. **正式素材**：`AudioCatalog` 为空、12 个通用音效编号为 0、`CommonAudioConfig.battle*` 为 0、`TbPerson.DialogSoundProfileId` 全 0 → 正式游戏当前**静音**。
+2. **素材现状（`3a3379f` / `f21206d` 之后）**：12 条临时测试音已进主仓并接通（`AudioCatalog` 12 条；`CommonAudioConfig.battle*` = 30001–30004；scene bgmId：Staff Lounge/Init 10001、Battle 10003、Doomed Hospital 10004；person DialogSoundProfileId：河马 1、教练 2，其余 10 人仍 0）。**仍是临时素材**，正式素材待替换；其余角色/场景编号为 0 → 对应处静音。
 3. **听感相关**：#3、#16 以及循环接缝、片段截取精度、真实素材下的音色区分，均未做人耳确认。
 4. **键盘物理输入**：批处理无焦点下 `InputAction.WasPressedThisFrame()` 恒 false，键盘实机验收待编辑器里做（`SceneTip`/按钮的键盘确认已在 EditMode 覆盖同一出口）。
 4b. **真实 Interactable 三入口（鼠标/键盘/自动触发）与物品/Buff 完整 Play 流程**：仍未补测（现有为 EditMode + 局部 PlayMode 覆盖）。

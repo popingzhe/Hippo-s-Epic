@@ -42,7 +42,7 @@
 7. **短句首字被同帧/近邻停顿吞掉（gpt 复核发现）**：首字声先 `PlayScheduled(dsp+50ms)`，若标点停顿在 50ms 内到来，`OnPunctuationPause` 会把还没起播的首字声一起 stop → 短句整句无声。
    - 修：`AudioManager.PlaySFX(..., float leadSeconds = 0.05f)`（`leadSeconds<=0` 走 `AudioSource.Play()` 立即起播、跳过 50ms 调度 lead）。
    - **第一版让「首字声」豁免停顿停声被 gpt 实测否掉**：停顿开始后还响 76–90ms（`_firstCharPlaybacks` 豁免 + 测试跳过停顿开头 160ms）。**已撤销豁免**：`OnPunctuationPause()` 连首字声一起 `StopLinePlaybacks()` 全停（首字在停顿前已响 33–66ms）。
-   - iso 红测 `PlayModeDialogShortLineRecordingTests`（1003001/40「哦哟！」、1003005/75「好吧。」、1001001/4「嘿，光屁股…」）**收紧断言**（停顿窗口从 +40ms 起算 RMS<0.02，不再跳过前 160ms）：红 1003001_40 停顿期间 **rms 0.0326** → 绿 **worstPauseRms 0.0000**（三条）；停顿前 preRms 0.146/0.192/0.108、prePeak 0.36（首字出声）；结束后 tailRms 0.0000。
+   - iso 红测 `PlayModeDialogShortLineRecordingTests`（1003001/40「哦哟！」、1003005/75「好吧。」、1001001/4「嘿，光屁股…」）**收紧断言**（停顿窗口从 +40ms 起算 RMS<0.02，不再跳过前 160ms）：红 1003001_40 停顿期间 **rms 0.0326** → 绿 **worstPauseRms 0.0000**（三条）；停顿前 preRms ≈0.10–0.20（每次随机音量）、prePeak 0.35–0.36（首字出声）；结束后 tailRms 0.0000。
 8. **PlayMode 串跑失败的根因（gpt 发现的 3 个音频失败）**：
    - `AddressablesAudioClipLoad` 用 `AssetReference.LoadAssetAsync()`：该 API 释放前只能调一次，场景重载/新建 loader 再加载会打 Error「Attempting to load AssetReference that has already been loaded」+ 无效句柄异常。改为 `Addressables.LoadAssetAsync<AudioClip>(reference)`（key 形式，可重复加载）。iso 回归 `PlayModeAudioClipLoaderReloadTests`（先红后绿）。
    - 更底层：`GameApp` 是 DontDestroyOnLoad，上一轮探针结束停在 GameplayState，下一次 `LoadScene(Scene_Init)` 后永远等不到 `MainMenuState` → 探针串跑超时。`PlayFlowProbe` 开头加「自愈」：若当前不是 MainMenuState 先 `GoMainMenu()` 等回主菜单再继续。
@@ -81,7 +81,7 @@
 | `PlayModeDialogVoiceTests`（1001004 / 1003004 全台词） | 2/2 |
 | `PlayModeAudioCaptureProbeTests`（`OnAudioFilterRead` 在 batchmode 能收到混音样本：captured=29696, maxAbs=0.3536） | 1/1（探针） |
 | `PlayModeDialogRecordingTests.RealDialog1003004_RecordAudio_Timeline`（真实 DialogWindow→DialogManagerUI→TypewriterEffect→AudioManager→Mixer 录音，WAV + 逐帧时间轴） | 1/1（验收证据） |
-| `PlayModeDialogShortLineRecordingTests`（1003001/40、1003005/75、1001001/4 短句：停顿前 preRms 0.15/0.19/0.11 首字出声、停顿 RMS 0.0000、结束不补响） | 1/1（验收证据） |
+| `PlayModeDialogShortLineRecordingTests`（1003001/40、1003005/75、1001001/4 短句：停顿前 preRms≈0.1–0.2 首字出声、停顿 RMS 0.0000、结束不补响） | 1/1（验收证据） |
 | `PlayModeAudioClipLoaderReloadTests`（ReleaseAll 后新 loader 再 PreloadAll，AssetReference 重复加载不报错） | 1/1（回归） |
 
 ### 其它已验证的量化证据

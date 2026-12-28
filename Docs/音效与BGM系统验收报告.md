@@ -54,7 +54,7 @@
 10. **100ms 卡顿帧同帧冲突（gpt 复核发现）**：`TypewriterPacing.Step` 在 100ms 帧（cps=30 → 一帧 3 字）下，「哦哟！」「好吧。」「嘿，光屁股…」都会同一帧返回 `FirstVisibleChar=true` + `PauseStarted=true` → 同帧起播即被停声。
    - 修：`Step` 增加 `pauseAt`；当 `firstVisibleThisFrame && pauseSeconds>0` 时**把该标点推迟到下一帧**：本帧 `Target=pauseAt`（只显示到标点前）、`PauseStarted=false`；下一帧再显示标点并正常进入停顿。
    - EditMode 新用例 `StutterFrame100ms_FirstCharAndPunctuationSameFrame_PunctuationDeferredToNextFrame`（三条台词各验证：首帧只到标点前且不进停顿、下一帧 PauseStarted 且 Target=标点+1、首字只触发一次）→ DialogVoiceAcceptanceTests 4/4。
-   - 受控 100ms 帧录音（iso 用 `Thread.Sleep(100)` 造 100ms 帧）：逻辑上已看到 2→3 两帧（推迟生效），但该窗口 **RMS 仍 0**；PlaySFX 返回有效句柄、clip 已加载(ld=1) 仍无声 → **未解**（疑 batchmode 下 Sleep 阻塞音频渲染/回放，待 gpt 意见）。
+   - 受控 100ms 帧录音（iso 用 `Thread.Sleep(100)` 造 100ms 帧）：时间轴已看到 2→3 两帧（推迟生效）。**结果 flaky**：dbg15 绿（preRms 0.1043、pauseRms 0、tailRms 0），green16 红（preRms 0.0000），两次状态相同（ld50001=1 rc=1、PlaySFX 返回有效句柄）→ 疑 batchmode 下 Sleep 阻塞音频泵导致该 100ms 窗口有时不渲染，待 gpt 意见。
 
 ---
 

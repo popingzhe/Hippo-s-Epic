@@ -150,7 +150,7 @@
 2. **素材现状（`3a3379f` / `f21206d` 之后）**：12 条临时测试音已进主仓并接通（`AudioCatalog` 12 条；`CommonAudioConfig.battle*` = 30001–30004；scene bgmId：Staff Lounge/Init 10001、Battle 10003、Doomed Hospital 10004；person DialogSoundProfileId：河马 1、教练 2，其余 10 人仍 0）。**仍是临时素材**，正式素材待替换；其余角色/场景编号为 0 → 对应处静音。
 3. **听感相关**：#3、#16 以及循环接缝、片段截取精度、真实素材下的音色区分，均未做人耳确认。
 4. **键盘物理输入**：批处理无焦点下 `InputAction.WasPressedThisFrame()` 恒 false，键盘实机验收待编辑器里做（`SceneTip`/按钮的键盘确认已在 EditMode 覆盖同一出口）。
-4b. **真实 Interactable 三入口（鼠标/键盘/自动触发）与物品/Buff 完整 Play 流程**：仍未补测（现有为 EditMode + 局部 PlayMode 覆盖）。
+4b. **真实 Interactable 三入口（鼠标/键盘/自动触发）与物品/Buff 完整 Play 流程**：**自动触发已做 PlayMode 实机**（iso `PlayModeInteractableAutoTriggerTests`：GoToMap OuterCityGround → coach(autoTriggerFirstButton=true, Dialogue) → 玩家从碰撞区外 (rb.position) 走进 Trigger → 真实 OnTriggerEnter2D → DialogWindow 打开 id=1005001，`GetPlayRequestCount(30001)` 0→1 恰好一次；iso CommonAudioConfig 交互编号为 0，测试内存临时绑 interact=30001 并 TearDown 恢复，未设 PlaySink）。**鼠标/键盘入口、物品拾取（BehindMoon brain→1009）、Buff（Gym Challenger→Buff 1）尚未做**（EditMode 三条入口已有用例）。
 5. **正式 Addressables 真资源加载**：仅测试编号/测试音走通，正式资源未验。
 6. 71 条历史 EditMode 失败未修（按约定不动）。
 7. **PlayMode 全量剩下 6 条历史配置失败**：全量 39 条 **33 通过 / 6 失败**——`PlayModeInventorySimulationTests` 2 条（断言「钱币」实际「牙齿」）、`PlayModeQuestSimulationTests` 4 条（任务表没有 id 1 / 期望 4 实际 0），均为历史测试与配置不一致（gpt 已判定「不是状态污染，单独登记即可」），未改；串跑超时已修（§二 9）。

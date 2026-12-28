@@ -118,7 +118,7 @@
 |---:|---|---|---|
 | 1 | 同时播放多个普通音效，BGM 不受影响 | ✅ | `AudioManagerTests`（BGM 独立源/独立连续播放）、`AudioClipLoaderTests`（同资源多引用）、`CommonAudioTests` 多次点击、`AudioLoopPlan` 多源调度 |
 | 2 | 关闭音乐音量，音效仍然正常 | ✅ | 录音验收期间 `SetBGMVolume(0)` 仍录到对话音效（WAV peak 0.364）；`AudioMixerAssetTests`（BGM/SFX 两分组 + 暴露参数）、`AudioManagerTests.VolumeSettings_PersistInPlayerPrefs_AndReloadOnAwake` |
-| 3 | 关闭音效音量，角色声音与按钮音效全部静音 | ✅ | iso 实机录音（短句测试内）：`SetSFXVolume(0)` 后 `PlaySFX(50001)` 期间 **RMS 0.0000**，恢复音量后 RMS 0.1575；`AudioMixerAssetTests`（SFX 组统一控制 UI/交互/战斗/对话） |
+| 3 | 关闭音效音量，角色声音与按钮音效全部静音 | ✅ | iso 实机录音（短句测试内）：`SetSFXVolume(0)` 后 `PlaySFX(50001)` 期间 **RMS 0.0000**、恢复后 0.15+；**真实 HUD 背包按钮**（`UIAudioButton`→20001）静音点击 **RMS 0.0000**、恢复后 0.0347；`AudioMixerAssetTests`（SFX 组统一控制 UI/交互/战斗/对话） |
 | 4 | 同一文件的多个不同片段可以独立播放 | ⚠️ | 仅片段参数/采样解析单测（`AudioManagerTests.ResolveSegmentSamples_*`、`AudioCatalogTests.Entry_Defaults_MatchSpec`、`AudioLoopPlanTests`）；**未做实机输出验证** |
 | 5 | 循环片段不越界 | ⚠️ | 仅 `AudioLoopPlanTests` 调度单测（4 条）、`AudioManagerTests.BgmRestoreOffset_*`；**未做整段循环实机录音验证（接缝未听）** |
 | 6 | 相同 BGM 切图不从头开始 | ✅ | `PlayFlowProbe`：`SceneBGMController.CurrentBgmId==10001` 且 `CurrentBgmPositionSeconds >= posBefore` |

@@ -131,7 +131,7 @@
 | 13 | UI 按钮重复打开后不重复播放 | ✅ | `CommonAudioTests`（RepeatedOpenAndRebind_StillPlaysOncePerClick、ClickThatHidesItself_StillPlaysOnce…） |
 | 14 | 交互失败不播放成功音效 | ✅ | `SceneInteractionAudioTests`（Consume_NotEnough_NoSound、GainBuff_InvalidConfig_NoSound、Teleport_InvalidTarget_NoSound、EnterBattle_InvalidBattleConfig_NoSound_NoThrow、FailureWithOverride_StillNoSound 等） |
 | 15 | 角色基础音色能够区分 | ✅ | 录音验收同一段 WAV：教练 ~800Hz vs 河马 ~162Hz（过零率估频）；`PlayModeDialogVoiceTests.RealDialogs_...`（河马→50001、教练→50002、旁白 0）；`CharacterSoundProfileTests` |
-| 16 | 同一角色不同情绪具有可听辨的区别 | ⚠️ | `DialogVoicePlayerTests.EmotionOverride_ChangesPitchAndVolume…`、`CharacterSoundProfileTests.EmotionExtras…`（愤怒 1.1 音调 / 1.2 音量 / ±8% 抖动）；**可听辨未真人确认** |
+| 16 | 同一角色不同情绪具有可听辨的区别 | ⚠️ | iso 实机录音 `PlayModeEmotionPairRecordingTests`（教练 50002、同一 `BeginLine` 台词、普通 vs 愤怒 各 4 次取中位）：普通 f=722 / rms 0.129，愤怒 f=763 / rms 0.162 → **freqRatio 1.056、rmsRatio 1.257**；盲听片段 `emotion_blind_A/B.wav`（key：A=普通、B=愤怒）+ `emotion_pair_normal_then_angry.wav`（在 /root/sw_work/hoppi_p6_recording/）；**等用户盲听确认**。注：entry.volume=1 时 volumeScale 1.2 被 Clamp01 钳到 1，测试里临时把 entry.volume 降到 0.5 才录出 1.257 音量比；原有单测 `DialogVoicePlayerTests.EmotionOverride_*` |
 | 17 | 说话人和旁听者同时改变表情时，仅说话人发声 | ✅ | `PlayModeDialogVoiceTests`（说话人解析按本句 side）、`DialogVoicePlayerTests`（旁白/无音色不响） |
 | 18 | 快速跳过、连续对话、关闭窗口没有残留声音 | ✅ | iso 实机录音（短句测试内）：打字中 `TypewriterEffect.Skip()` → 之后 RMS **0.0000**（之前 0.1337）；打字中 `Close<DialogWindow>` → 之后 RMS **0.0000**（之前 0.1305）；另有单测（`DialogVoicePlayerTests.Skipped_DoesNotCatchUp` 等） |
 | 19 | 音频配置缺失时游戏业务正常运行 | ✅ | `SceneInteractionAudioTests` 无效配置不响不抛、`CommonAudioTests.Config_...DefaultsToZero`、`AudioCatalogTests.TryGet_MissingId_ReturnsFalse` |

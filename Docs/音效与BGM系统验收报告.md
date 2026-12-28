@@ -18,7 +18,7 @@
 | P5 | 通用 UI / 交互 / 战斗音效 | 通过（EditMode + iso PlayMode 探针） |
 | P6 | 角色对话音色与情绪、打字机联动 | 通过（真实 DialogWindow → DialogManagerUI → TypewriterEffect → AudioManager → Mixer 录音验收，见 §三 3.3） |
 | P7 | 设置面板（两入口、双滑条、重启保留） | 通过（prefab/Addressable/主菜单入口/测试） |
-| P8 | 22 项必测场景 | 17 项 ✅ 有实测证据；5 项 ⚠️ 部分（#3/#4/#5/#16/#18，见 §四） |
+| P8 | 22 项必测场景 | 18 项 ✅ 有实测证据；4 项 ⚠️ 部分（#4/#5/#16/#18，见 §四） |
 
 ---
 
@@ -114,7 +114,7 @@
 |---:|---|---|---|
 | 1 | 同时播放多个普通音效，BGM 不受影响 | ✅ | `AudioManagerTests`（BGM 独立源/独立连续播放）、`AudioClipLoaderTests`（同资源多引用）、`CommonAudioTests` 多次点击、`AudioLoopPlan` 多源调度 |
 | 2 | 关闭音乐音量，音效仍然正常 | ✅ | 录音验收期间 `SetBGMVolume(0)` 仍录到对话音效（WAV peak 0.364）；`AudioMixerAssetTests`（BGM/SFX 两分组 + 暴露参数）、`AudioManagerTests.VolumeSettings_PersistInPlayerPrefs_AndReloadOnAwake` |
-| 3 | 关闭音效音量，角色声音与按钮音效全部静音 | ⚠️ | 同上，SFX 组统一控制 UI/交互/战斗/对话；**未做听感** |
+| 3 | 关闭音效音量，角色声音与按钮音效全部静音 | ✅ | iso 实机录音（短句测试内）：`SetSFXVolume(0)` 后 `PlaySFX(50001)` 期间 **RMS 0.0000**，恢复音量后 RMS 0.1575；`AudioMixerAssetTests`（SFX 组统一控制 UI/交互/战斗/对话） |
 | 4 | 同一文件的多个不同片段可以独立播放 | ⚠️ | 仅片段参数/采样解析单测（`AudioManagerTests.ResolveSegmentSamples_*`、`AudioCatalogTests.Entry_Defaults_MatchSpec`、`AudioLoopPlanTests`）；**未做实机输出验证** |
 | 5 | 循环片段不越界 | ⚠️ | 仅 `AudioLoopPlanTests` 调度单测（4 条）、`AudioManagerTests.BgmRestoreOffset_*`；**未做整段循环实机录音验证（接缝未听）** |
 | 6 | 相同 BGM 切图不从头开始 | ✅ | `PlayFlowProbe`：`SceneBGMController.CurrentBgmId==10001` 且 `CurrentBgmPositionSeconds >= posBefore` |
@@ -135,7 +135,7 @@
 | 21 | 连续切换后音源池和资源句柄数量不会无限增长 | ✅ | `PlayFlowProbe`：refs 1→1、**resources 3→3**、**voicePool 12→12（active 0→0）**；`AudioClipLoaderTests`（ReleaseToZero/ReleaseOneOfTwoRefs 等） |
 | 22 | 编辑器保存后重新打开配置仍然正确 | ✅ | `AudioCatalogIdTests.DeleteRetire_PersistsToAsset_AndReloadStillRetired`、`CharacterSoundProfileTests.DefaultAssets_Exist_…`、`AudioSettingsPanelAssetTests.Prefab_RegisteredAsAddressable` |
 
-**汇总：17 项 ✅，5 项 ⚠️（#3 关闭音效音量、#4 同文件多片段实机、#5 循环实机、#16 情绪可听辨、#18 跳过/关窗残留 —— 缺实机输出或人耳确认）。**
+**汇总：18 项 ✅，4 项 ⚠️（#4 同文件多片段实机、#5 循环实机、#16 情绪可听辨、#18 跳过/关窗残留 —— 缺实机输出或人耳确认）。**
 
 ---
 

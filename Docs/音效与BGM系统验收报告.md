@@ -18,7 +18,7 @@
 | P5 | 通用 UI / 交互 / 战斗音效 | 通过（EditMode + iso PlayMode 探针） |
 | P6 | 角色对话音色与情绪、打字机联动 | 通过（真实 DialogWindow → DialogManagerUI → TypewriterEffect → AudioManager → Mixer 录音验收，见 §三 3.3） |
 | P7 | 设置面板（两入口、双滑条、重启保留） | 通过（prefab/Addressable/主菜单入口/测试） |
-| P8 | 22 项必测场景 | 17 项 ✅ 有实测证据；5 项 ⚠️ 部分（#3/#4/#5/#16/#18，见 §四） |
+| P8 | 22 项必测场景 | 21 项 ✅ 有实测证据；1 项 ⚠️（#16 情绪可听辨，见 §四） |
 
 ---
 
@@ -40,8 +40,9 @@
    - 修：`TypewriterStepResult.PauseStarted` → `DialogVoiceService.OnPunctuationPause()`，只停本句播放实例（保留本句节奏状态，不调 `EndLine`，不影响其它音效）。
    - iso 红测：修前 10 个停顿窗口最差 RMS **0.2514**（52 第一逗号 0.2062、58 第三逗号 0.2317），修后全部 **0.0000**；录音测试同时补了 `peak>0.05` 的真实声音断言（此前 WAV peak=0 也能 Pass）。
 7. **短句首字被同帧/近邻停顿吞掉（gpt 复核发现）**：首字声先 `PlayScheduled(dsp+50ms)`，若标点停顿在 50ms 内到来，`OnPunctuationPause` 会把还没起播的首字声一起 stop → 短句整句无声。
-   - 修：`AudioManager.PlaySFX(..., float leadSeconds = 0.05f)`（`leadSeconds<=0` 走 `AudioSource.Play()` 立即起播、跳过 50ms 调度 lead）；`DialogVoiceService` 把「首字声」单独簿记（`_firstCharPlaybacks` / `_inFirstCharTrigger`），`OnPunctuationPause()` 只停节奏声（`StopLinePlaybacks(includeFirstChar:false)`），换句/跳过/关闭仍全停。
-   - iso 红测 `PlayModeDialogShortLineRecordingTests`（1003001/40「哦哟！」、1003005/75「好吧。」、1001001/4「嘿，光屁股…」）：修前 1003001/40 有声时长 **13ms**（peak 0.361）→ 修后 **137ms / 143ms / 276ms**，停顿尾段 RMS 0.0000、结束后 0.55s 内 RMS 0.0000（首字出声、停顿静音、结束不补响）。
+   - 修：`AudioManager.PlaySFX(..., float leadSeconds = 0.05f)`（`leadSeconds<=0` 走 `AudioSource.Play()` 立即起播、跳过 50ms 调度 lead）。
+   - **第一版让「首字声」豁免停顿停声被 gpt 实测否掉**：停顿开始后还响 76–90ms（`_firstCharPlaybacks` 豁免 + 测试跳过停顿开头 160ms）。**已撤销豁免**：`OnPunctuationPause()` 连首字声一起 `StopLinePlaybacks()` 全停（首字在停顿前已响 33–66ms）。
+   - iso 红测 `PlayModeDialogShortLineRecordingTests`（1003001/40「哦哟！」、1003005/75「好吧。」、1001001/4「嘿，光屁股…」）**收紧断言**（停顿窗口从 +40ms 起算 RMS<0.02，不再跳过前 160ms）：红 1003001_40 停顿期间 **rms 0.0326** → 绿 **worstPauseRms 0.0000**（三条）；停顿前 preRms ≈0.10–0.20（每次随机音量）、prePeak 0.35–0.36（首字出声）；结束后 tailRms 0.0000。
 8. **PlayMode 串跑失败的根因（gpt 发现的 3 个音频失败）**：
    - `AddressablesAudioClipLoad` 用 `AssetReference.LoadAssetAsync()`：该 API 释放前只能调一次，场景重载/新建 loader 再加载会打 Error「Attempting to load AssetReference that has already been loaded」+ 无效句柄异常。改为 `Addressables.LoadAssetAsync<AudioClip>(reference)`（key 形式，可重复加载）。iso 回归 `PlayModeAudioClipLoaderReloadTests`（先红后绿）。
    - 更底层：`GameApp` 是 DontDestroyOnLoad，上一轮探针结束停在 GameplayState，下一次 `LoadScene(Scene_Init)` 后永远等不到 `MainMenuState` → 探针串跑超时。`PlayFlowProbe` 开头加「自愈」：若当前不是 MainMenuState 先 `GoMainMenu()` 等回主菜单再继续。
@@ -50,6 +51,10 @@
    - 根因：3 个自建 `DataTableManager`/`AudioManager` 的 iso 用例（`PlayModeBattleSfxTests`、`PlayModeBattleItemTests`、`PlayModeDialogVoiceTests`）在 TearDown 里 `ManagerRegistry.Unregister<…>()`，把 GameApp 注册的真管理器清掉 → 之后探针类用例 `ManagerRegistry.TryGet<DataTableManager>/<AudioManager>` 失败 → `SceneBgmController.Lookup` 得 0 → 报 `TIMEOUT: BGM 10001 @ Staff Lounge bgm=0`（超时诊断 `dtm=False audio=False`）；另 `play_iso` 存档 save.json 残留 1 个鞭炮（item 12），`PlayModeBattleItemTests.Firecracker_ItemRemovedFromBag` 的 AddItem 后变 2 → 用 1 剩 1 误红。
    - 修：三个 fixture Setup 先保存旧值，TearDown 恢复原管理器而不是 Unregister（`PlayModeDialogVoiceTests` 同时恢复 `ManagerRegistry.SetTables`）；`PlayModeBattleItemTests` Setup 加 `BagManager.Instance.Clear()`。`PlayFlowProbe.Wait` 超时消息加诊断（dtm/tables/lookup/audio）。
    - 结果（39 条全量，含 2 条新测试）：**33 通过 / 6 失败**，6 条全是背包/任务历史配置不一致（同 gpt 判定，登记不改），**无超时**。
+10. **100ms 卡顿帧同帧冲突（gpt 复核发现）**：`TypewriterPacing.Step` 在 100ms 帧（cps=30 → 一帧 3 字）下，「哦哟！」「好吧。」「嘿，光屁股…」都会同一帧返回 `FirstVisibleChar=true` + `PauseStarted=true` → 同帧起播即被停声。
+   - 修：`Step` 增加 `pauseAt`；当 `firstVisibleThisFrame && pauseSeconds>0` 时**把该标点推迟到下一帧**：本帧 `Target=pauseAt`（只显示到标点前）、`PauseStarted=false`；下一帧再显示标点并正常进入停顿。
+   - EditMode 新用例 `StutterFrame100ms_FirstCharAndPunctuationSameFrame_PunctuationDeferredToNextFrame`（三条台词各验证：首帧只到标点前且不进停顿、下一帧 PauseStarted 且 Target=标点+1、首字只触发一次）→ DialogVoiceAcceptanceTests 4/4。
+   - 受控 100ms 帧录音（iso 用 `Thread.Sleep(100)` 造 100ms 帧）：时间轴已看到 2→3 两帧（推迟生效）。**结果 flaky**：dbg15 绿（preRms 0.1043、pauseRms 0、tailRms 0），green16 红（preRms 0.0000），两次状态相同（ld50001=1 rc=1、PlaySFX 返回有效句柄）→ 疑 batchmode 下 Sleep 阻塞音频泵导致该 100ms 窗口有时不渲染，待 gpt 意见。
 
 ---
 
@@ -76,7 +81,7 @@
 | `PlayModeDialogVoiceTests`（1001004 / 1003004 全台词） | 2/2 |
 | `PlayModeAudioCaptureProbeTests`（`OnAudioFilterRead` 在 batchmode 能收到混音样本：captured=29696, maxAbs=0.3536） | 1/1（探针） |
 | `PlayModeDialogRecordingTests.RealDialog1003004_RecordAudio_Timeline`（真实 DialogWindow→DialogManagerUI→TypewriterEffect→AudioManager→Mixer 录音，WAV + 逐帧时间轴） | 1/1（验收证据） |
-| `PlayModeDialogShortLineRecordingTests`（1003001/40、1003005/75、1001001/4 短句：首字出声 137/143/276ms、停顿尾段 RMS 0、结束不补响） | 1/1（验收证据） |
+| `PlayModeDialogShortLineRecordingTests`（1003001/40、1003005/75、1001001/4 短句：停顿前 preRms≈0.1–0.2 首字出声、停顿 RMS 0.0000、结束不补响） | 1/1（验收证据） |
 | `PlayModeAudioClipLoaderReloadTests`（ReleaseAll 后新 loader 再 PreloadAll，AssetReference 重复加载不报错） | 1/1（回归） |
 
 ### 其它已验证的量化证据
@@ -90,7 +95,7 @@
 链路：`PlayFlowProbe` 进 GameplayState → `UIManager.Open<DialogWindow>(1003004)` → `DialogManagerUI.OnContent`
 → `TypewriterEffect` → `DialogVoiceService/DialogVoicePlayer` → `AudioManager.PlaySFX` → `AudioMixer`
 → 唯一 `AudioListener` 上的 `OnAudioFilterRead` 录混音（BGM 音量置 0）。
-人物音色用内存映射（河马→1/50001，教练→2/50002，正式表仍 0）——测试音库 `voice_hippo_low.wav` / `voice_coach_high.wav`（peak 0.5）。
+人物音色：正式表已配（person：河马 1 / 教练 2；CharacterSoundProfile 50001/50002，`f21206d`）；本录音走 iso 测试库 `voice_hippo_low.wav` / `voice_coach_high.wav`（peak 0.5），测试时内存把两人 profileId 设为 1/2。
 
 产物：`dialog_1003004_rec.wav`（48kHz mono，14.34s，peak 0.364）+ `dialog_1003004_timeline.tsv`（**27,802 帧**逐帧 `maxVisibleCharacters/IsTyping/内容序号/dspTime`；首字声改 lead=0 之后的新录音）。
 
@@ -113,9 +118,9 @@
 |---:|---|---|---|
 | 1 | 同时播放多个普通音效，BGM 不受影响 | ✅ | `AudioManagerTests`（BGM 独立源/独立连续播放）、`AudioClipLoaderTests`（同资源多引用）、`CommonAudioTests` 多次点击、`AudioLoopPlan` 多源调度 |
 | 2 | 关闭音乐音量，音效仍然正常 | ✅ | 录音验收期间 `SetBGMVolume(0)` 仍录到对话音效（WAV peak 0.364）；`AudioMixerAssetTests`（BGM/SFX 两分组 + 暴露参数）、`AudioManagerTests.VolumeSettings_PersistInPlayerPrefs_AndReloadOnAwake` |
-| 3 | 关闭音效音量，角色声音与按钮音效全部静音 | ⚠️ | 同上，SFX 组统一控制 UI/交互/战斗/对话；**未做听感** |
-| 4 | 同一文件的多个不同片段可以独立播放 | ⚠️ | 仅片段参数/采样解析单测（`AudioManagerTests.ResolveSegmentSamples_*`、`AudioCatalogTests.Entry_Defaults_MatchSpec`、`AudioLoopPlanTests`）；**未做实机输出验证** |
-| 5 | 循环片段不越界 | ⚠️ | 仅 `AudioLoopPlanTests` 调度单测（4 条）、`AudioManagerTests.BgmRestoreOffset_*`；**未做整段循环实机录音验证（接缝未听）** |
+| 3 | 关闭音效音量，角色声音与按钮音效全部静音 | ✅ | iso 实机录音（短句测试内）：`SetSFXVolume(0)` 后 `PlaySFX(50001)` 期间 **RMS 0.0000**、恢复后 0.15+；**真实 HUD 背包按钮**（`UIAudioButton`→20001）静音点击 **RMS 0.0000**、恢复后 0.0347；`AudioMixerAssetTests`（SFX 组统一控制 UI/交互/战斗/对话） |
+| 4 | 同一文件的多个不同片段可以独立播放 | ✅ | iso 实机录音 `PlayModeAudioSegmentLoopRecordingTests`（30003 同一文件内存加 3 条临时条目：0–0.15s 500Hz / 0.45–0.75s 1050Hz / 0.30–0.45s 800Hz 循环）：单播 A f=525、B f=1045；A+B 同播 rms 0.250（单播 0.173）；停 A 后 B 继续 rms 0.176 f=1050；另有片段解析单测 |
+| 5 | 循环片段不越界 | ✅ | iso 实机录音（同上测试，C=30003 中段 0.30–0.45s 800Hz loop）：连播 ~1.5s，25 个 50ms 窗 minRms 0.135 / **minF 780–maxF 790**（全程 800Hz，无邻段 500/650/1050 内容、无静音空隙）；Stop 后 rms 0.0000；逐帧 diag（plan.End/timeSamples/AB 源）落盘；接缝听感未人耳确认 |
 | 6 | 相同 BGM 切图不从头开始 | ✅ | `PlayFlowProbe`：`SceneBGMController.CurrentBgmId==10001` 且 `CurrentBgmPositionSeconds >= posBefore` |
 | 7 | 员工休息室 → 地下拳馆 → 员工休息室 | ✅ | `PlayModeSceneBgmFlowTests` 全链（PlayFlowProbe） |
 | 8 | 跨场景地图切换 | ✅ | 同上（跨场景后 `ActiveListeners()==1`、Inner_hospital 静音地图 `CurrentBgmId==0`） |
@@ -126,15 +131,15 @@
 | 13 | UI 按钮重复打开后不重复播放 | ✅ | `CommonAudioTests`（RepeatedOpenAndRebind_StillPlaysOncePerClick、ClickThatHidesItself_StillPlaysOnce…） |
 | 14 | 交互失败不播放成功音效 | ✅ | `SceneInteractionAudioTests`（Consume_NotEnough_NoSound、GainBuff_InvalidConfig_NoSound、Teleport_InvalidTarget_NoSound、EnterBattle_InvalidBattleConfig_NoSound_NoThrow、FailureWithOverride_StillNoSound 等） |
 | 15 | 角色基础音色能够区分 | ✅ | 录音验收同一段 WAV：教练 ~800Hz vs 河马 ~162Hz（过零率估频）；`PlayModeDialogVoiceTests.RealDialogs_...`（河马→50001、教练→50002、旁白 0）；`CharacterSoundProfileTests` |
-| 16 | 同一角色不同情绪具有可听辨的区别 | ⚠️ | `DialogVoicePlayerTests.EmotionOverride_ChangesPitchAndVolume…`、`CharacterSoundProfileTests.EmotionExtras…`（愤怒 1.1 音调 / 1.2 音量 / ±8% 抖动）；**可听辨未真人确认** |
+| 16 | 同一角色不同情绪具有可听辨的区别 | ⚠️ | **当前游戏配置整句录音** `PlayModeEmotionFullLineRecordingTests`（entry50002.volume=1 不改；教练 2→50002；同一完整台词 1003004/52；愤怒=原表 statename2=angry，普通=内存把该行 EmotionOverride 改「普通」）：愤怒 medianFreq 800 / rms 0.223 / 5 tick，普通 739 / 0.247 / 4 tick → **freqRatio 1.083、rmsRatio 0.903（volume 被 Clamp01 钳平）、intervalRatio 0.789**；对照录音 `emotion_line_<ts>_angry.wav` / `_normal.wav`（/root/sw_work/hoppi_p6_recording/）**等用户听感确认**。早前 `PlayModeEmotionPairRecordingTests` 把 entry.volume 降到 0.5 才量出 rmsRatio 1.257（volume=1 时 volumeScale 1.2 被钳掉）；另有 `DialogVoicePlayerTests.EmotionOverride_*` |
 | 17 | 说话人和旁听者同时改变表情时，仅说话人发声 | ✅ | `PlayModeDialogVoiceTests`（说话人解析按本句 side）、`DialogVoicePlayerTests`（旁白/无音色不响） |
-| 18 | 快速跳过、连续对话、关闭窗口没有残留声音 | ⚠️ | 仅单测（`DialogVoicePlayerTests.Skipped_DoesNotCatchUp`、`DialogVoiceService` 句柄集合换句/跳过/EndLine 停旧声）；**未做实机中途跳过/关窗后的录音验证** |
+| 18 | 快速跳过、连续对话、关闭窗口没有残留声音 | ✅ | iso 实机录音（短句测试内）：打字中 `TypewriterEffect.Skip()` → 之后 RMS **0.0000**（之前 0.1337）；打字中 `Close<DialogWindow>` → 之后 RMS **0.0000**（之前 0.1305）；另有单测（`DialogVoicePlayerTests.Skipped_DoesNotCatchUp` 等） |
 | 19 | 音频配置缺失时游戏业务正常运行 | ✅ | `SceneInteractionAudioTests` 无效配置不响不抛、`CommonAudioTests.Config_...DefaultsToZero`、`AudioCatalogTests.TryGet_MissingId_ReturnsFalse` |
 | 20 | 场景切换后只有一个有效 AudioListener | ✅ | `PlayFlowProbe` 多处：`ActiveListeners()==1`（包后/战斗/回程/跨场景/快速折返） |
 | 21 | 连续切换后音源池和资源句柄数量不会无限增长 | ✅ | `PlayFlowProbe`：refs 1→1、**resources 3→3**、**voicePool 12→12（active 0→0）**；`AudioClipLoaderTests`（ReleaseToZero/ReleaseOneOfTwoRefs 等） |
 | 22 | 编辑器保存后重新打开配置仍然正确 | ✅ | `AudioCatalogIdTests.DeleteRetire_PersistsToAsset_AndReloadStillRetired`、`CharacterSoundProfileTests.DefaultAssets_Exist_…`、`AudioSettingsPanelAssetTests.Prefab_RegisteredAsAddressable` |
 
-**汇总：17 项 ✅，5 项 ⚠️（#3 关闭音效音量、#4 同文件多片段实机、#5 循环实机、#16 情绪可听辨、#18 跳过/关窗残留 —— 缺实机输出或人耳确认）。**
+**汇总：21 项 ✅，1 项 ⚠️（#16 情绪可听辨 —— 需人耳确认）。**
 
 ---
 
@@ -142,10 +147,10 @@
 
 1. **真实混音录音（自动化）已做**：见 §3.3（WAV + 逐帧时间轴）；**人耳听感**与正式素材替换后的实际听感仍未确认。
    - 复跑：iso `-testPlatform PlayMode -testFilter PlayModeDialogRecordingTests`，产物在 `play_iso/recording/`。
-2. **正式素材**：`AudioCatalog` 为空、12 个通用音效编号为 0、`CommonAudioConfig.battle*` 为 0、`TbPerson.DialogSoundProfileId` 全 0 → 正式游戏当前**静音**。
+2. **素材现状（`3a3379f` / `f21206d` 之后）**：12 条临时测试音已进主仓并接通（`AudioCatalog` 12 条；`CommonAudioConfig.battle*` = 30001–30004；scene bgmId：Staff Lounge/Init 10001、Battle 10003、Doomed Hospital 10004；person DialogSoundProfileId：河马 1、教练 2，其余 10 人仍 0）。**仍是临时素材**，正式素材待替换；其余角色/场景编号为 0 → 对应处静音。
 3. **听感相关**：#3、#16 以及循环接缝、片段截取精度、真实素材下的音色区分，均未做人耳确认。
 4. **键盘物理输入**：批处理无焦点下 `InputAction.WasPressedThisFrame()` 恒 false，键盘实机验收待编辑器里做（`SceneTip`/按钮的键盘确认已在 EditMode 覆盖同一出口）。
-4b. **真实 Interactable 三入口（鼠标/键盘/自动触发）与物品/Buff 完整 Play 流程**：仍未补测（现有为 EditMode + 局部 PlayMode 覆盖）。
+4b. **真实 Interactable 三入口（鼠标/键盘/自动触发）与物品/Buff 完整 Play 流程**：自动触发 ✅（iso `PlayModeInteractableAutoTriggerTests`：OuterCity coach → 1005001、30001 恰好 1 次）；**鼠标入口（真实 UGUI 指针事件 pointerDown+pointerClick，不调 onClick.Invoke）✅**：`PlayModeInteractablePickupTests`（BehindMoon brain：hint 点击 → 20001=0/30001=0/**30002=1**/30003=0 → GetItemCount(1009)+1、OnItemChanged(Added,1009) 1 次、state 仍 0、hint 隐藏、SceneTip 出现 → 确认 20001=1 → state=1 且 SaveManager=1 → 再进入 count 不变）+ `PlayModeInteractableBuffTests`（Gym Challenger：hint 点击 → 20001=0/30001=0/30002=0/**30003=1** → HasBuff(1) true、OnBuffChanged(1,true) 1 次 → `Gain_buff/Border/btn_1` 确认 20001=1 → node 收起、HasActiveTip false → 2.4s 无重复结算/无音效）。**仍缺：键盘入口（batchmode 无输入）、Buff 2 秒超时自动关闭分支**。
 5. **正式 Addressables 真资源加载**：仅测试编号/测试音走通，正式资源未验。
 6. 71 条历史 EditMode 失败未修（按约定不动）。
 7. **PlayMode 全量剩下 6 条历史配置失败**：全量 39 条 **33 通过 / 6 失败**——`PlayModeInventorySimulationTests` 2 条（断言「钱币」实际「牙齿」）、`PlayModeQuestSimulationTests` 4 条（任务表没有 id 1 / 期望 4 实际 0），均为历史测试与配置不一致（gpt 已判定「不是状态污染，单独登记即可」），未改；串跑超时已修（§二 9）。

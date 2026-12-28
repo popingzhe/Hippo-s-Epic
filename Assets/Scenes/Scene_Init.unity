@@ -9413,6 +9413,7 @@ MonoBehaviour:
   commonAudioConfig: {fileID: 11400000, guid: 5e1e4d9550c4362d1923a38ffe137c8d, type: 2}
   dialogVoiceProfiles:
   - {fileID: 11400000, guid: 779942daade2ae350862f194e01d3425, type: 2}
+  - {fileID: 11400000, guid: bc5adfcbad274ef3a2e54079ffff481b, type: 2}
   dialogEmotionPresets: {fileID: 11400000, guid: 015152bd05c6bb9d18c76296a8b11a52, type: 2}
   audioMixer: {fileID: 24100000, guid: 0cca8bbf820c7b203841fdb6f5b4a825, type: 2}
   bgmEntries: []

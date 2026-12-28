@@ -18,7 +18,7 @@
 | P5 | 通用 UI / 交互 / 战斗音效 | 通过（EditMode + iso PlayMode 探针） |
 | P6 | 角色对话音色与情绪、打字机联动 | 通过（真实 DialogWindow → DialogManagerUI → TypewriterEffect → AudioManager → Mixer 录音验收，见 §三 3.3） |
 | P7 | 设置面板（两入口、双滑条、重启保留） | 通过（prefab/Addressable/主菜单入口/测试） |
-| P8 | 22 项必测场景 | 19 项 ✅ 有实测证据；3 项 ⚠️ 部分（#4/#5/#16，见 §四） |
+| P8 | 22 项必测场景 | 21 项 ✅ 有实测证据；1 项 ⚠️（#16 情绪可听辨，见 §四） |
 
 ---
 
@@ -119,8 +119,8 @@
 | 1 | 同时播放多个普通音效，BGM 不受影响 | ✅ | `AudioManagerTests`（BGM 独立源/独立连续播放）、`AudioClipLoaderTests`（同资源多引用）、`CommonAudioTests` 多次点击、`AudioLoopPlan` 多源调度 |
 | 2 | 关闭音乐音量，音效仍然正常 | ✅ | 录音验收期间 `SetBGMVolume(0)` 仍录到对话音效（WAV peak 0.364）；`AudioMixerAssetTests`（BGM/SFX 两分组 + 暴露参数）、`AudioManagerTests.VolumeSettings_PersistInPlayerPrefs_AndReloadOnAwake` |
 | 3 | 关闭音效音量，角色声音与按钮音效全部静音 | ✅ | iso 实机录音（短句测试内）：`SetSFXVolume(0)` 后 `PlaySFX(50001)` 期间 **RMS 0.0000**、恢复后 0.15+；**真实 HUD 背包按钮**（`UIAudioButton`→20001）静音点击 **RMS 0.0000**、恢复后 0.0347；`AudioMixerAssetTests`（SFX 组统一控制 UI/交互/战斗/对话） |
-| 4 | 同一文件的多个不同片段可以独立播放 | ⚠️ | 仅片段参数/采样解析单测（`AudioManagerTests.ResolveSegmentSamples_*`、`AudioCatalogTests.Entry_Defaults_MatchSpec`、`AudioLoopPlanTests`）；**未做实机输出验证** |
-| 5 | 循环片段不越界 | ⚠️ | 仅 `AudioLoopPlanTests` 调度单测（4 条）、`AudioManagerTests.BgmRestoreOffset_*`；**未做整段循环实机录音验证（接缝未听）** |
+| 4 | 同一文件的多个不同片段可以独立播放 | ✅ | iso 实机录音 `PlayModeAudioSegmentLoopRecordingTests`（30003 同一文件内存加 3 条临时条目：0–0.15s 500Hz / 0.45–0.75s 1050Hz / 0.30–0.45s 800Hz 循环）：单播 A f=525、B f=1045；A+B 同播 rms 0.250（单播 0.173）；停 A 后 B 继续 rms 0.176 f=1050；另有片段解析单测 |
+| 5 | 循环片段不越界 | ✅ | iso 实机录音（同上测试，C=30003 中段 0.30–0.45s 800Hz loop）：连播 ~1.5s，25 个 50ms 窗 minRms 0.135 / **minF 780–maxF 790**（全程 800Hz，无邻段 500/650/1050 内容、无静音空隙）；Stop 后 rms 0.0000；逐帧 diag（plan.End/timeSamples/AB 源）落盘；接缝听感未人耳确认 |
 | 6 | 相同 BGM 切图不从头开始 | ✅ | `PlayFlowProbe`：`SceneBGMController.CurrentBgmId==10001` 且 `CurrentBgmPositionSeconds >= posBefore` |
 | 7 | 员工休息室 → 地下拳馆 → 员工休息室 | ✅ | `PlayModeSceneBgmFlowTests` 全链（PlayFlowProbe） |
 | 8 | 跨场景地图切换 | ✅ | 同上（跨场景后 `ActiveListeners()==1`、Inner_hospital 静音地图 `CurrentBgmId==0`） |
@@ -139,7 +139,7 @@
 | 21 | 连续切换后音源池和资源句柄数量不会无限增长 | ✅ | `PlayFlowProbe`：refs 1→1、**resources 3→3**、**voicePool 12→12（active 0→0）**；`AudioClipLoaderTests`（ReleaseToZero/ReleaseOneOfTwoRefs 等） |
 | 22 | 编辑器保存后重新打开配置仍然正确 | ✅ | `AudioCatalogIdTests.DeleteRetire_PersistsToAsset_AndReloadStillRetired`、`CharacterSoundProfileTests.DefaultAssets_Exist_…`、`AudioSettingsPanelAssetTests.Prefab_RegisteredAsAddressable` |
 
-**汇总：19 项 ✅，3 项 ⚠️（#4 同文件多片段实机、#5 循环实机、#16 情绪可听辨 —— 缺实机输出或人耳确认）。**
+**汇总：21 项 ✅，1 项 ⚠️（#16 情绪可听辨 —— 需人耳确认）。**
 
 ---
 

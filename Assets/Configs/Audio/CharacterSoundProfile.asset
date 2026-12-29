@@ -13,30 +13,20 @@ MonoBehaviour:
   m_Name: CharacterSoundProfile
   m_EditorClassIdentifier: 
   profileId: 1
-  displayName: 河马音色（默认说话音效 50003–50024）
+  displayName: 河马音色·打字机（50055–50066）
   baseSoundIds:
-  - 50003
-  - 50004
-  - 50005
-  - 50006
-  - 50007
-  - 50008
-  - 50009
-  - 50010
-  - 50011
-  - 50012
-  - 50013
-  - 50014
-  - 50015
-  - 50016
-  - 50017
-  - 50018
-  - 50019
-  - 50020
-  - 50021
-  - 50022
-  - 50023
-  - 50024
+  - 50055
+  - 50056
+  - 50057
+  - 50058
+  - 50059
+  - 50060
+  - 50061
+  - 50062
+  - 50063
+  - 50064
+  - 50065
+  - 50066
   defaultVolume: 1
   defaultPitch: 1
   baseInterval: 0.06

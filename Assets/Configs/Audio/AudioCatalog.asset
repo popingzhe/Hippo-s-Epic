@@ -1197,4 +1197,196 @@ MonoBehaviour:
     preload: 1
     maxInstances: 1
     remark: "\u5916\u661f\u4eba\u7535\u62a5\u58f0\u5143\u97f3\uff08blip_speech 15 \u97f3\u8282\u00d72\uff0c2026-12-29\uff09"
+  - id: 50055
+    displayName: "\u6cb3\u9a6c\u6253\u5b57\u673a\u97f3\u8272 50055 \u00b7 tv01"
+    category: 4
+    clip:
+      m_AssetGUID: 715f3abb57bae6d5a0096aee3c634b3e
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: "\u6253\u5b57\u673a\u51fb\u952e\u7d20\u6750\uff08typing_5 12 \u4e2a\u51fb\u952e\uff0c2026-12-29\uff09"
+  - id: 50056
+    displayName: "\u6cb3\u9a6c\u6253\u5b57\u673a\u97f3\u8272 50056 \u00b7 tv02"
+    category: 4
+    clip:
+      m_AssetGUID: f96603a9c5413f43ae6c6f5403704098
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: "\u6253\u5b57\u673a\u51fb\u952e\u7d20\u6750\uff08typing_5 12 \u4e2a\u51fb\u952e\uff0c2026-12-29\uff09"
+  - id: 50057
+    displayName: "\u6cb3\u9a6c\u6253\u5b57\u673a\u97f3\u8272 50057 \u00b7 tv03"
+    category: 4
+    clip:
+      m_AssetGUID: bcdd809f7e36c547a4eb688067ea64bb
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: "\u6253\u5b57\u673a\u51fb\u952e\u7d20\u6750\uff08typing_5 12 \u4e2a\u51fb\u952e\uff0c2026-12-29\uff09"
+  - id: 50058
+    displayName: "\u6cb3\u9a6c\u6253\u5b57\u673a\u97f3\u8272 50058 \u00b7 tv04"
+    category: 4
+    clip:
+      m_AssetGUID: d62707d6e4c135b2ed2be29261856a26
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: "\u6253\u5b57\u673a\u51fb\u952e\u7d20\u6750\uff08typing_5 12 \u4e2a\u51fb\u952e\uff0c2026-12-29\uff09"
+  - id: 50059
+    displayName: "\u6cb3\u9a6c\u6253\u5b57\u673a\u97f3\u8272 50059 \u00b7 tv05"
+    category: 4
+    clip:
+      m_AssetGUID: 7d292818afb0ccad2b5fc16e7219c8fc
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: "\u6253\u5b57\u673a\u51fb\u952e\u7d20\u6750\uff08typing_5 12 \u4e2a\u51fb\u952e\uff0c2026-12-29\uff09"
+  - id: 50060
+    displayName: "\u6cb3\u9a6c\u6253\u5b57\u673a\u97f3\u8272 50060 \u00b7 tv06"
+    category: 4
+    clip:
+      m_AssetGUID: 0b6436492b0febef7986e637782c7324
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: "\u6253\u5b57\u673a\u51fb\u952e\u7d20\u6750\uff08typing_5 12 \u4e2a\u51fb\u952e\uff0c2026-12-29\uff09"
+  - id: 50061
+    displayName: "\u6cb3\u9a6c\u6253\u5b57\u673a\u97f3\u8272 50061 \u00b7 tv07"
+    category: 4
+    clip:
+      m_AssetGUID: 9c8f1e94f278b84590267009517205fb
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: "\u6253\u5b57\u673a\u51fb\u952e\u7d20\u6750\uff08typing_5 12 \u4e2a\u51fb\u952e\uff0c2026-12-29\uff09"
+  - id: 50062
+    displayName: "\u6cb3\u9a6c\u6253\u5b57\u673a\u97f3\u8272 50062 \u00b7 tv08"
+    category: 4
+    clip:
+      m_AssetGUID: f73c8193170f0ff4ec25cb18af1aac05
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: "\u6253\u5b57\u673a\u51fb\u952e\u7d20\u6750\uff08typing_5 12 \u4e2a\u51fb\u952e\uff0c2026-12-29\uff09"
+  - id: 50063
+    displayName: "\u6cb3\u9a6c\u6253\u5b57\u673a\u97f3\u8272 50063 \u00b7 tv09"
+    category: 4
+    clip:
+      m_AssetGUID: 67a9d3be6f1522794bb7c64c4c5a5555
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: "\u6253\u5b57\u673a\u51fb\u952e\u7d20\u6750\uff08typing_5 12 \u4e2a\u51fb\u952e\uff0c2026-12-29\uff09"
+  - id: 50064
+    displayName: "\u6cb3\u9a6c\u6253\u5b57\u673a\u97f3\u8272 50064 \u00b7 tv10"
+    category: 4
+    clip:
+      m_AssetGUID: d5c1b0e917f4cea4c320bd9d1226e503
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: "\u6253\u5b57\u673a\u51fb\u952e\u7d20\u6750\uff08typing_5 12 \u4e2a\u51fb\u952e\uff0c2026-12-29\uff09"
+  - id: 50065
+    displayName: "\u6cb3\u9a6c\u6253\u5b57\u673a\u97f3\u8272 50065 \u00b7 tv11"
+    category: 4
+    clip:
+      m_AssetGUID: fd865b78bf8e97b44ae13ffc5a6bf7bb
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: "\u6253\u5b57\u673a\u51fb\u952e\u7d20\u6750\uff08typing_5 12 \u4e2a\u51fb\u952e\uff0c2026-12-29\uff09"
+  - id: 50066
+    displayName: "\u6cb3\u9a6c\u6253\u5b57\u673a\u97f3\u8272 50066 \u00b7 tv12"
+    category: 4
+    clip:
+      m_AssetGUID: 774f4c939f5a657935c09fc1db394fe0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 1
+    remark: "\u6253\u5b57\u673a\u51fb\u952e\u7d20\u6750\uff08typing_5 12 \u4e2a\u51fb\u952e\uff0c2026-12-29\uff09"
   retiredIds: 

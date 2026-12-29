@@ -176,7 +176,8 @@ public static class DialogVoiceService
     private static CharacterSoundProfile ResolveProfile(int personId, int profileId)
     {
         if (profileId <= 0 && personId > 0) profileId = ResolveProfileId(personId);
-        if (profileId <= 0) return null;
+        if (profileId <= 0 && personId <= 0) return null;   // 旁白（无人声）：不发声
+        // personId>0 且没配音色（profileId 0）→ 用默认音色 CharacterSoundProfile_Default（profileId 0，50003–50024 路人音）
 
         if (ProfileResolver != null)
         {

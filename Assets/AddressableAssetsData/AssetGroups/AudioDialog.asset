@@ -329,6 +329,78 @@ MonoBehaviour:
     m_SerializedLabels:
     - audio_dialog
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 715f3abb57bae6d5a0096aee3c634b3e
+    m_Address: Assets/Audio/Dialog/TypingVoice/typing_voice_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f96603a9c5413f43ae6c6f5403704098
+    m_Address: Assets/Audio/Dialog/TypingVoice/typing_voice_02
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bcdd809f7e36c547a4eb688067ea64bb
+    m_Address: Assets/Audio/Dialog/TypingVoice/typing_voice_03
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d62707d6e4c135b2ed2be29261856a26
+    m_Address: Assets/Audio/Dialog/TypingVoice/typing_voice_04
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7d292818afb0ccad2b5fc16e7219c8fc
+    m_Address: Assets/Audio/Dialog/TypingVoice/typing_voice_05
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0b6436492b0febef7986e637782c7324
+    m_Address: Assets/Audio/Dialog/TypingVoice/typing_voice_06
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c8f1e94f278b84590267009517205fb
+    m_Address: Assets/Audio/Dialog/TypingVoice/typing_voice_07
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f73c8193170f0ff4ec25cb18af1aac05
+    m_Address: Assets/Audio/Dialog/TypingVoice/typing_voice_08
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 67a9d3be6f1522794bb7c64c4c5a5555
+    m_Address: Assets/Audio/Dialog/TypingVoice/typing_voice_09
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d5c1b0e917f4cea4c320bd9d1226e503
+    m_Address: Assets/Audio/Dialog/TypingVoice/typing_voice_10
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fd865b78bf8e97b44ae13ffc5a6bf7bb
+    m_Address: Assets/Audio/Dialog/TypingVoice/typing_voice_11
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 774f4c939f5a657935c09fc1db394fe0
+    m_Address: Assets/Audio/Dialog/TypingVoice/typing_voice_12
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: dd90b6ecff8020e40aa537a3ddf43594, type: 2}
   m_SchemaSet:

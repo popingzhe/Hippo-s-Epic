@@ -67,10 +67,11 @@ public class TypewriterEffect : MonoBehaviour
         // （最短间隔由 DialogVoicePlayer 把关；同帧最多响一次）
         if (step.NewVoiceCharCount > 0)
             DialogVoiceService.OnCharactersRevealed(step.NewVoiceCharCount, Time.time,
-                _pacing.TimeToNextPunctuation(_charsPerSecond, step.Target, _totalChars, _chars));
+                _pacing.TimeToNextPunctuation(_charsPerSecond, step.Target, _totalChars, _chars),
+                _pacing.TimeToNextPunctuationWithHold(_charsPerSecond, step.Target, _totalChars, _chars, _charVisible));
 
-        // 刚进入标点停顿：立刻停掉本句已排队（含未起播/正在播）的对话音效实例。
-        // 只停本句播放实例，不调用 EndLine（本句节奏状态保留），不影响其它音效。
+        // 刚进入标点停顿：LR 下不再硬停本句的对话音效实例——让已起播的声音自然说完（不新增、不硬切）。
+        // 句末节奏状态照旧清零（换句/跳过/关闭仍会 StopLinePlaybacks）。
         if (step.PauseStarted)
             DialogVoiceService.OnPunctuationPause();
 
@@ -311,6 +312,24 @@ public sealed class TypewriterPacing
         float missing = (_nextPunctIndex + 1) - Timer;
         if (missing < 0f) missing = 0f;
         return missing / charsPerSecond;
+    }
+
+    /// <summary>
+    /// LR：真实「到下一个标点停顿」的窗口 = TimeToNextPunctuation + D 极短段 hold 的额外等待
+    /// （极短段的标点会被 hold 延后，那才是它真正出现的时刻）。
+    /// </summary>
+    public float TimeToNextPunctuationWithHold(float charsPerSecond, int revealed, int totalChars, char[] chars, bool[] visible)
+    {
+        float t = TimeToNextPunctuation(charsPerSecond, revealed, totalChars, chars);
+        if (float.IsInfinity(t) || t <= 0f) return t;
+        int p = _nextPunctIndex;
+        if (p < 0 || p >= totalChars) return t;
+        if (ShouldHoldShortSegment(p, chars, visible))
+        {
+            float need = ShortSegmentMinSeconds - _segmentElapsed;
+            if (need > t) t = need;
+        }
+        return t;
     }
 
     /// <summary>

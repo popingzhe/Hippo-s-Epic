@@ -36,6 +36,14 @@ public static class DialogVoiceService
     {
         var player = new DialogVoicePlayer();   // 自带 System.Random，不触碰 UnityEngine.Random
         player.PlaySound = HandlePlay;
+        // LR 选材：查素材实际时长（未加载 → 0，退回随机选材）
+        player.ClipLengthProvider = id =>
+        {
+            if (ManagerRegistry.TryGet<AudioManager>(out AudioManager audio) && audio != null &&
+                audio.ClipLoader != null && audio.ClipLoader.TryGetLoaded(id, out AudioClip clip) && clip != null)
+                return clip.length;
+            return 0f;
+        };
         return player;
     }
 
@@ -105,9 +113,9 @@ public static class DialogVoiceService
     /// 每字给一次发声机会（Round 39 B 规则）；距上次发声 ≥ 最短间隔才响、不足则作废不补播。
     /// time 只用于比较最短间隔，不自行产生播放请求。
     /// </summary>
-    public static void OnCharactersRevealed(int count, float time, float timeToNextPunctuation = float.PositiveInfinity)
+    public static void OnCharactersRevealed(int count, float time, float timeToNextPunctuation = float.PositiveInfinity, float realWindow = -1f)
     {
-        Player.OnCharactersRevealed(count, time, timeToNextPunctuation);
+        Player.OnCharactersRevealed(count, time, timeToNextPunctuation, realWindow);
     }
 
     /// <summary>打字机显示进度（0..1）：句末音调/音量渐变用（按进度，不依赖 Completed）。</summary>
@@ -124,13 +132,11 @@ public static class DialogVoiceService
     }
 
     /// <summary>
-    /// 进入标点停顿：停掉本句已发出（含刚排到 DSP、还没起播、以及首字声）的对话音效实例。
-    /// 只清播放实例，保留本句节奏状态（不调用 EndLine / OnSkipped），也不影响其它音效。
-    /// 首字声不再豁免：停顿开始后必须真的静音（gpt 实测豁免会让短句停顿里还响 76–90ms）。
+    /// 进入标点停顿：LR 起不再停掉本句的对话音效实例（声音自然说完；新声靠 D 规则不追加）。
+    /// 只清本句节奏状态；换句 / 跳过 / 关闭窗口仍会停（见 EndLine / OnSkipped）。
     /// </summary>
     public static void OnPunctuationPause()
     {
-        StopLinePlaybacks();
         Player.OnPunctuationPause();
     }
 

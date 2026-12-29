@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -21,7 +22,11 @@ public class DialogVoicePlayer
     private float _lastPlayTime = float.NegativeInfinity;
     private int _lastSoundId;
     private bool _segmentSounded;   // 本发声段（上个标点之后）是否已经响过（D 规则：不追加标点前残声）
+    private float _realWindow = float.PositiveInfinity;   // LR：含 D 短句 hold 的真实「到下一个标点」窗口
     private readonly System.Random _rng;
+
+    /// <summary>查对话音素材实际时长（秒）；0 = 未知（退回随机选材）。由 DialogVoiceService 接 AudioClipLoader。</summary>
+    public Func<int, float> ClipLengthProvider;
 
     /// <summary>距下一个标点不足这个秒数时，本段已响过就不再追加新声（让上一声自然收尾）。</summary>
     public const float PrePunctuationGuardSeconds = 0.05f;
@@ -96,9 +101,10 @@ public class DialogVoicePlayer
     /// timeToNextPunctuation：距下一个标点停顿的估算秒数——本段已响过且不到 PrePunctuationGuardSeconds 时
     /// 不再追加新声（否则新声刚起播就被标点停声截掉，上一声也留不住完整尾巴）。
     /// </summary>
-    public void OnCharactersRevealed(int count, float time, float timeToNextPunctuation = float.PositiveInfinity)
+    public void OnCharactersRevealed(int count, float time, float timeToNextPunctuation = float.PositiveInfinity, float realWindow = -1f)
     {
         if (!_active || _profile == null || count <= 0) return;
+        _realWindow = realWindow >= 0f ? realWindow : timeToNextPunctuation;
         if (time - _lastPlayTime < _minGap) return;         // 最短间隔保护：合并这次机会，不补播
         if (_segmentSounded && timeToNextPunctuation < PrePunctuationGuardSeconds) return;
 
@@ -150,9 +156,6 @@ public class DialogVoicePlayer
             }
         }
 
-        int id = ids[idx];
-        _lastSoundId = id;
-
         float vol = CharacterSoundCalculator.Volume(_profile, _preset, NextRoll());
         float pitch = CharacterSoundCalculator.Pitch(_profile, _preset, NextRoll());
 
@@ -163,7 +166,53 @@ public class DialogVoicePlayer
             vol = Mathf.Lerp(vol, CharacterSoundCalculator.SentenceEndVolume(_profile, _preset), blend);
             pitch = Mathf.Lerp(pitch, CharacterSoundCalculator.SentenceEndPitch(_profile, _preset), blend);
         }
+
+        idx = FitToWindow(ids, idx, pitch);   // LR：放不完就换能放完的；放得完 → 原样保留
+
+        int id = ids[idx];
+        _lastSoundId = id;
         Play(id, vol, pitch);
+    }
+
+    /// <summary>
+    /// LR 选材：随机抽到的素材「时长/pitch ≤ 剩余窗口」→ 原样用；放不完 → 在能放完的里随机选；
+    /// 都放不完 → 选最短的。时长未知(0) → 不动。
+    /// </summary>
+    private int FitToWindow(List<int> ids, int idx, float pitch)
+    {
+        if (ClipLengthProvider == null) return idx;
+        float w = _realWindow;
+        if (float.IsInfinity(w)) return idx;
+        float p = Mathf.Max(0.5f, pitch);
+        float len = ClipLengthProvider(ids[idx]);
+        if (len <= 0f) return idx;
+        if (len / p <= w) return idx;
+
+        int pick = -1, n = 0;
+        for (int i = 0; i < ids.Count; i++)
+        {
+            if (i == idx || ids[i] == _lastSoundId) continue;
+            float l = ClipLengthProvider(ids[i]);
+            if (l > 0f && l / p <= w) { n++; if (_rng.Next(n) == 0) pick = i; }
+        }
+        if (pick >= 0) return pick;
+
+        float best = float.MaxValue;
+        for (int i = 0; i < ids.Count; i++)
+        {
+            if (ids[i] == _lastSoundId) continue;
+            float l = ClipLengthProvider(ids[i]);
+            if (l > 0f && l < best) best = l;
+        }
+        if (best == float.MaxValue) return idx;
+        n = 0;
+        for (int i = 0; i < ids.Count; i++)
+        {
+            if (ids[i] == _lastSoundId) continue;
+            float l = ClipLengthProvider(ids[i]);
+            if (l > 0f && l <= best + 1e-4f) { n++; if (_rng.Next(n) == 0) pick = i; }
+        }
+        return pick >= 0 ? pick : idx;
     }
 
     private void Play(int soundId, float volume, float pitch)

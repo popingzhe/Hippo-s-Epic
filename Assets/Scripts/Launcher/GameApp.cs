@@ -53,7 +53,7 @@ public partial class GameApp : MonoBehaviour
 
     #region Dialog Test
 
-    private static readonly int[] TestDialogIds = { 1001001, 100, 200, 300, 400, 500, 600, 9000001, 9003001 };
+    private static readonly int[] TestDialogIds = { 1001001, 100, 200, 300, 400, 500, 600, 9000001, 9003001, 9003003 };
     private static readonly string[] TestDialogNames =
     {
         "1001001: 原始对话（选项循环）",
@@ -64,7 +64,8 @@ public partial class GameApp : MonoBehaviour
         "500: 物品获得测试",
         "600: ItemBox长度测试",
         "9000001: 条件选项测试",
-        "9003001: 语音节奏测试（B 规则）"
+        "9003001: 语音节奏测试（B 规则）",
+        "9003003: 外星人音色试听"
     };
 
     private int _testIndex;

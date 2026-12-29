@@ -151,7 +151,7 @@
     "avatar": "",
     "speed": 0,
     "skills": [],
-    "dialogSoundProfileId": 0
+    "dialogSoundProfileId": 3
   },
   {
     "id": 6,
@@ -178,7 +178,7 @@
     "avatar": "",
     "speed": 0,
     "skills": [],
-    "dialogSoundProfileId": 0
+    "dialogSoundProfileId": 3
   },
   {
     "id": 7,

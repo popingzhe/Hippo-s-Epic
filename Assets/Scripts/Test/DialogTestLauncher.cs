@@ -13,7 +13,7 @@ public class DialogTestLauncher : MonoBehaviour
     private DialogCharacterManager _charMgr;
     private string _statusText = "等待初始化...";
 
-    private static readonly int[] TestDialogIds = { 1001001, 100, 200, 300, 400, 500, 600, 9003001 };
+    private static readonly int[] TestDialogIds = { 1001001, 100, 200, 300, 400, 500, 600, 9003001, 9003003 };
     private static readonly string[] TestDialogNames =
     {
         "1001001: 原始对话（选项循环）",
@@ -23,8 +23,10 @@ public class DialogTestLauncher : MonoBehaviour
         "400: 纯旁白（无角色）",
         "500: 物品获得测试",
         "600: ItemBox长度测试",
-        "9003001: 语音节奏测试（B 规则）"
+        "9003001: 语音节奏测试（B 规则）",
+        "9003003: 外星人音色试听"
     };
+
     private int _currentTestIndex;
     private bool _initialized;
 

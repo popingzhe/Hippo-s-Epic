@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d1915bd00e03be2a45b0f7ebfa54f5, type: 3}
+  m_Name: CharacterSoundProfile_Alien
+  m_EditorClassIdentifier: 
+  profileId: 3
+  displayName: 外星人音色（50025–50054）
+  baseSoundIds:
+  - 50025
+  - 50026
+  - 50027
+  - 50028
+  - 50029
+  - 50030
+  - 50031
+  - 50032
+  - 50033
+  - 50034
+  - 50035
+  - 50036
+  - 50037
+  - 50038
+  - 50039
+  - 50040
+  - 50041
+  - 50042
+  - 50043
+  - 50044
+  - 50045
+  - 50046
+  - 50047
+  - 50048
+  - 50049
+  - 50050
+  - 50051
+  - 50052
+  - 50053
+  - 50054
+  defaultVolume: 1
+  defaultPitch: 1
+  baseInterval: 0.06
+  emotionMap:
+  - animState: idle
+    emotion: 普通
+  - animState: talk
+    emotion: 普通
+  - animState: talk2
+    emotion: 普通
+  - animState: angry
+    emotion: 愤怒
+  - animState: think1
+    emotion: 思考
+  specialReplacements: []
+  avoidConsecutiveRepeat: 1

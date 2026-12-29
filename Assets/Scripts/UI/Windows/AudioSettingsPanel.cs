@@ -43,6 +43,13 @@ public class AudioSettingsPanel : UIWindow
         if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(audio.GetSFXVolume());
     }
 
+    public override void OnClose()
+    {
+        // 关闭时落盘：SetBGMVolume/SetSFXVolume 只 SetFloat 到内存，PlayerPrefs.Save 后才写盘 → 重启保留
+        if (ManagerRegistry.TryGet<AudioManager>(out var audio) && audio != null)
+            audio.SaveVolumeSettings();
+    }
+
     private void OnBgmChanged(float v)
     {
         if (ManagerRegistry.TryGet<AudioManager>(out var audio) && audio != null)

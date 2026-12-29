@@ -223,6 +223,50 @@ public class DialogVoicePlayerTests
     }
 
     [Test]
+    public void SegmentGuard_SkipsNewSoundNearPunctuation_AfterSegmentSounded()
+    {
+        var presets = MakePresets();
+        var pl = MakePlayer();
+        var prof = MakeProfile();   // baseInterval 0.1
+
+        Assert.IsTrue(pl.BeginLine(prof, presets, "idle", null, 0, true));
+        pl.OnCharactersRevealed(1, 0.0f, float.PositiveInfinity);   // 本段第一声
+        Assert.AreEqual(1, _plays.Count);
+
+        pl.OnCharactersRevealed(1, 0.2f, 0.03f);                   // 本段已响过、距标点 30ms → 不追加
+        Assert.AreEqual(1, _plays.Count, "距标点 <50ms 且本段已响过：不追加新声");
+
+        pl.OnPunctuationPause();                                    // 进入下一发声段
+        pl.OnCharactersRevealed(1, 0.4f, 0.03f);                   // 新段尚未响过 → 仍要响
+        Assert.AreEqual(2, _plays.Count, "新发声段的第一次机会不受 50ms 保护限制");
+
+        pl.OnCharactersRevealed(1, 0.6f, 0.2f);                    // 本段已响过但距标点 200ms → 正常响
+        Assert.AreEqual(3, _plays.Count, "距标点 ≥50ms 正常追加");
+
+        pl.OnCharactersRevealed(1, 0.8f, 0.049f);                  // 边界：49ms → 仍不追加
+        Assert.AreEqual(3, _plays.Count, "49ms < 50ms 仍不追加");
+
+        pl.OnCharactersRevealed(1, 1.0f, 0.05f);                   // 边界：50ms → 追加
+        Assert.AreEqual(4, _plays.Count, "50ms 达到阈值 → 追加");
+    }
+
+    [Test]
+    public void SegmentGuard_ResetsOnNewLine()
+    {
+        var presets = MakePresets();
+        var pl = MakePlayer();
+        var prof = MakeProfile();
+        pl.BeginLine(prof, presets, "idle", null, 0, true);
+        pl.OnCharactersRevealed(1, 0f, float.PositiveInfinity);
+        Assert.AreEqual(1, _plays.Count);
+
+        pl.EndLine();
+        pl.BeginLine(prof, presets, "idle", null, 0, true);
+        pl.OnCharactersRevealed(1, 1f, 0.01f);
+        Assert.AreEqual(2, _plays.Count, "换句后本段「已响过」清零，新句第一声即使距标点很近也要响");
+    }
+
+    [Test]
     public void StutterFirstFrame_NewVoiceCharCountDrivesOneSound()
     {
         var presets = MakePresets();

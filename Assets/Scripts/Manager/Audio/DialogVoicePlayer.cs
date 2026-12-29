@@ -8,6 +8,7 @@ using UnityEngine;
 /// · 情绪覆盖/表情映射 → 情绪预设 → 与角色基础参数相乘
 /// · 打字机开启时「按字」驱动（Round 39 B 规则）：每个有效文字出现给一次发声机会，
 ///   距上次发声 ≥ 最短间隔（profile.baseInterval，默认 0.08s）才响；不足则这次机会作废（不排队、不补播）
+/// · D 规则：本段已响过且距下一标点 <50ms → 不追加（让上一声自然收尾）
 /// · 打字机关闭时句首触发一次；跳过不补播；换句/结束清理状态
 /// </summary>
 public class DialogVoicePlayer
@@ -19,7 +20,11 @@ public class DialogVoicePlayer
     private float _minGap = 0.08f;   // 最短发声间隔（= 角色 baseInterval；按字驱动不再乘情绪倍率/抖动）
     private float _lastPlayTime = float.NegativeInfinity;
     private int _lastSoundId;
+    private bool _segmentSounded;   // 本发声段（上个标点之后）是否已经响过（D 规则：不追加标点前残声）
     private readonly System.Random _rng;
+
+    /// <summary>距下一个标点不足这个秒数时，本段已响过就不再追加新声（让上一声自然收尾）。</summary>
+    public const float PrePunctuationGuardSeconds = 0.05f;
 
     /// <summary>(soundId, volumeScale, pitchScale)。由表现层接到 AudioManager（对话专用通道）。</summary>
     public Action<int, float, float> PlaySound;
@@ -45,6 +50,7 @@ public class DialogVoicePlayer
         _active = false;
         _lastSoundId = 0;
         _lastPlayTime = float.NegativeInfinity;
+        _segmentSounded = false;
         _profile = profile;
         _preset = null;
 
@@ -87,14 +93,24 @@ public class DialogVoicePlayer
     /// 打字机本帧新显示的有效文字数（TypewriterPacing.NewVoiceCharCount）→ 每个有效文字给一次发声机会。
     /// 距上次发声 ≥ 最短间隔才响；不足则这次机会作废（不排队、不补播）。同帧调用一次 → 最多响一次。
     /// time 只用于比较最短间隔，本身不产生播放请求。
+    /// timeToNextPunctuation：距下一个标点停顿的估算秒数——本段已响过且不到 PrePunctuationGuardSeconds 时
+    /// 不再追加新声（否则新声刚起播就被标点停声截掉，上一声也留不住完整尾巴）。
     /// </summary>
-    public void OnCharactersRevealed(int count, float time)
+    public void OnCharactersRevealed(int count, float time, float timeToNextPunctuation = float.PositiveInfinity)
     {
         if (!_active || _profile == null || count <= 0) return;
         if (time - _lastPlayTime < _minGap) return;         // 最短间隔保护：合并这次机会，不补播
+        if (_segmentSounded && timeToNextPunctuation < PrePunctuationGuardSeconds) return;
 
         _lastPlayTime = time;
         PlayTick();
+        _segmentSounded = true;
+    }
+
+    /// <summary>标点停顿开始：进入新的发声段（本段「已响过」清零）。</summary>
+    public void OnPunctuationPause()
+    {
+        _segmentSounded = false;
     }
 
     /// <summary>打字机被跳过 / 立即显示：不补播，只停本句节奏。</summary>
@@ -111,6 +127,7 @@ public class DialogVoicePlayer
         _profile = null;
         _preset = null;
         _lastPlayTime = float.NegativeInfinity;
+        _segmentSounded = false;
     }
 
     private float NextRoll() => (float)_rng.NextDouble();

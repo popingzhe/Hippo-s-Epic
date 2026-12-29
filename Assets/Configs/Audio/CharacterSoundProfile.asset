@@ -39,7 +39,7 @@ MonoBehaviour:
   - 50024
   defaultVolume: 1
   defaultPitch: 1
-  baseInterval: 0.08
+  baseInterval: 0.06
   emotionMap:
   - animState: idle
     emotion: 普通

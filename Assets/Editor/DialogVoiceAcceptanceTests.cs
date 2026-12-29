@@ -39,6 +39,25 @@ public class DialogVoiceAcceptanceTests
     }
 
     [Test]
+    public void HippoProfile_At30Cps_PlaysEveryOtherCharacter()
+    {
+        var profile = UnityEditor.AssetDatabase.LoadAssetAtPath<CharacterSoundProfile>(
+            "Assets/Configs/Audio/CharacterSoundProfile.asset");
+        Assert.IsNotNull(profile);
+        var player = new DialogVoicePlayer();
+        var starts = new List<int>();
+        int index = 0;
+        player.PlaySound = (id, volume, pitch) => starts.Add(index);
+        Assert.IsTrue(player.BeginLine(profile, null, "talk", null, 0, true));
+
+        for (index = 1; index <= 6; index++)
+            player.OnCharactersRevealed(1, index / Cps);
+
+        CollectionAssert.AreEqual(new[] { 1, 3, 5 }, starts);
+        Assert.AreEqual(0.06f, profile.baseInterval, 1e-5f);
+    }
+
+    [Test]
     public void Content55_First100msFrame_OnlyEllipsis_Silent_ThenQianAndVoice()
     {
         char[] chars = CharsOf(Content55);
@@ -162,6 +181,61 @@ public class DialogVoiceAcceptanceTests
         // 内容 52：1 个逗号停顿 + 1 个句末句号停顿 → 只在进入停顿时各报一次
         Assert.AreEqual(2, pauseStarts, "PauseStarted 应只在进入停顿时为 true（逗号 + 句末）");
         Assert.Greater(pausedSteps, pauseStarts, "停顿会持续多帧，但 PauseStarted 只应报一次");
+    }
+
+    /// <summary>按 10ms 帧跑一句，返回是否跑完；out 首次显示（Target&gt;0）与每次进入停顿的时刻（秒）。</summary>
+    private static bool RunPacing(string text, bool voice, out float tFirstVisible, out List<float> pauseTimes)
+    {
+        char[] chars = text.ToCharArray();
+        var pacing = new TypewriterPacing();
+        pacing.Reset();
+        int revealed = 0; float t = 0f;
+        tFirstVisible = -1f; pauseTimes = new List<float>();
+        for (int i = 0; i < 5000; i++)
+        {
+            var s = pacing.Step(0.01f, Cps, revealed, chars.Length, chars, null, voice);
+            t += 0.01f;
+            if (tFirstVisible < 0f && s.Target > 0) tFirstVisible = t;
+            if (s.PauseStarted) pauseTimes.Add(t);
+            revealed = s.Target;
+            if (revealed >= chars.Length && !pacing.IsPaused) return true;
+        }
+        return false;
+    }
+
+    [Test]
+    public void ShortSegment_MinExpression_HoldsPunctuation_OnlyWhenVoice()
+    {
+        DialogVoiceService.CurrentPunctuationPauseScale = 1f;
+
+        Assert.IsTrue(RunPacing("好。", true, out float visOn, out var pauseOn));
+        Assert.GreaterOrEqual(pauseOn[0] - visOn, 0.10f - 1e-3f, "有发声：极短段标点要等首字显示后 ≥100ms");
+
+        Assert.IsTrue(RunPacing("好。", false, out float visOff, out var pauseOff));
+        Assert.Less(pauseOff[0] - visOff, 0.06f, "无发声（旁白/静音/覆盖）：不套用最小表达时间");
+    }
+
+    [Test]
+    public void ShortSegment_ThreeCharSegment_HasNoExtraHold()
+    {
+        DialogVoiceService.CurrentPunctuationPauseScale = 1f;
+        Assert.IsTrue(RunPacing("明白了。", true, out float visOn, out var pauseOn));
+        Assert.IsTrue(RunPacing("明白了。", false, out float visOff, out var pauseOff));
+        Assert.AreEqual(pauseOff[0] - visOff, pauseOn[0] - visOn, 1e-3f, "3 字段不算极短段，不应额外等待");
+    }
+
+    [Test]
+    public void ShortSegment_ConsecutivePunctuation_OnlyFirstPunctuationHeld()
+    {
+        DialogVoiceService.CurrentPunctuationPauseScale = 1f;
+        Assert.IsTrue(RunPacing("什么？！", true, out float visOn, out var pOn));
+        Assert.AreEqual(2, pOn.Count, "「？」「！」各一次停顿");
+        Assert.GreaterOrEqual(pOn[0] - visOn, 0.10f - 1e-3f, "2 字段的首个标点要等满 100ms");
+        Assert.IsTrue(RunPacing("什么？！", false, out float visOff, out var pOff));
+        Assert.AreEqual(pOff.Count, pOn.Count);
+        Assert.Less(pOn[0] - visOn, (pOff[0] - visOff) + 0.15f, "只多等了这一小段");
+        // 连续标点：第二个「！」是空段，不再额外等 100ms（与无发声时同样紧接停顿）
+        Assert.AreEqual(pOff[1] - pOff[0], pOn[1] - pOn[0], 1e-3f, "连续标点不能重复延长");
     }
 
     [Test]

@@ -50,7 +50,8 @@ public class TypewriterEffect : MonoBehaviour
 
         int revealed = _tmpText.maxVisibleCharacters;
         TypewriterStepResult step = _pacing.Step(
-            Time.deltaTime, _charsPerSecond, revealed, _totalChars, _chars, _charVisible);
+            Time.deltaTime, _charsPerSecond, revealed, _totalChars, _chars, _charVisible,
+            DialogVoiceService.IsActive);
 
         _tmpText.maxVisibleCharacters = step.Target;
 
@@ -65,7 +66,8 @@ public class TypewriterEffect : MonoBehaviour
         // 按字驱动发声（Round 39 B 规则）：本帧新增多少有效文字 → 给几次发声机会
         // （最短间隔由 DialogVoicePlayer 把关；同帧最多响一次）
         if (step.NewVoiceCharCount > 0)
-            DialogVoiceService.OnCharactersRevealed(step.NewVoiceCharCount, Time.time);
+            DialogVoiceService.OnCharactersRevealed(step.NewVoiceCharCount, Time.time,
+                _pacing.TimeToNextPunctuation(_charsPerSecond, step.Target, _totalChars, _chars));
 
         // 刚进入标点停顿：立刻停掉本句已排队（含未起播/正在播）的对话音效实例。
         // 只停本句播放实例，不调用 EndLine（本句节奏状态保留），不影响其它音效。
@@ -140,11 +142,23 @@ public sealed class TypewriterPacing
     public bool FirstVisibleTriggered { get; private set; }
     public bool IsPaused => PauseRemaining > 0f;
 
+    // D 规则：极短发声段（1–2 个有效字）最小表达时间（用「首字实际显示后经过的时间」，不拿 Timer 反推）
+    public const int ShortSegmentMaxChars = 2;
+    public const float ShortSegmentMinSeconds = 0.10f;
+    private int _segmentStartIndex;   // 当前发声段起点（上一个标点之后的下标）
+    private bool _segmentStarted;     // 本段第一个有效字是否已经显示
+    private float _segmentElapsed;    // 自本段第一个有效字显示起实际经过的秒数
+    private int _nextPunctIndex = -2; // 缓存：下一个停顿标点的下标（-2 未知；-1 本句后面没有）
+
     public void Reset()
     {
         Timer = 0f;
         PauseRemaining = 0f;
         FirstVisibleTriggered = false;
+        _segmentStartIndex = 0;
+        _segmentStarted = false;
+        _segmentElapsed = 0f;
+        _nextPunctIndex = -2;
     }
 
     /// <summary>标点停顿秒数（0 = 不是需要停顿的标点）。</summary>
@@ -163,7 +177,7 @@ public sealed class TypewriterPacing
         => !char.IsWhiteSpace(c) && !char.IsPunctuation(c) && !char.IsSymbol(c);
 
     public TypewriterStepResult Step(float deltaTime, float charsPerSecond,
-        int revealed, int totalChars, char[] chars, bool[] visible = null)
+        int revealed, int totalChars, char[] chars, bool[] visible = null, bool voiceRhythmActive = false)
     {
         if (deltaTime < 0f) deltaTime = 0f;
         var result = new TypewriterStepResult { Target = revealed };
@@ -180,6 +194,7 @@ public sealed class TypewriterPacing
         }
 
         Timer += deltaTime * charsPerSecond;
+        if (_segmentStarted) _segmentElapsed += deltaTime;
         int rawTarget = Mathf.Min(Mathf.FloorToInt(Timer), totalChars);
         if (rawTarget <= revealed)
         {
@@ -202,6 +217,13 @@ public sealed class TypewriterPacing
                 target = i + 1;
                 pauseSeconds = p;
                 pauseAt = i;
+                // D 规则：极短段还没到最小表达时间 → 先不放行标点（让这段的声音有机会播完）
+                if (voiceRhythmActive && ShouldHoldShortSegment(i, chars, visible))
+                {
+                    target = i;
+                    pauseSeconds = 0f;
+                    pauseAt = -1;
+                }
                 break;
             }
         }
@@ -234,6 +256,10 @@ public sealed class TypewriterPacing
             PauseRemaining = pauseSeconds;
             Timer = Mathf.Min(Timer, target);   // 截断本帧多出来的时间，不跨过停顿
             result.PauseStarted = true;
+            _segmentStartIndex = target;        // 下一发声段从标点之后开始
+            _segmentStarted = false;
+            _segmentElapsed = 0f;
+            _nextPunctIndex = -2;
         }
 
         result.Target = target;
@@ -253,6 +279,57 @@ public sealed class TypewriterPacing
         result.FirstVisibleChar = firstVisibleThisFrame;
         result.TickVoice = FirstVisibleTriggered && !firstVisibleThisFrame && pauseSeconds <= 0f;
         result.Completed = target >= totalChars && pauseSeconds <= 0f;
+
+        // D 规则：本段第一个有效字刚显示出来 → 开始记「表达时间」
+        if (!_segmentStarted && result.NewVoiceCharCount > 0)
+        {
+            _segmentStarted = true;
+            _segmentElapsed = 0f;
+        }
         return result;
+    }
+
+    /// <summary>
+    /// D 规则：距下一个停顿标点开始的估算秒数（没有下一个标点 → +∞；正在停顿 → 0）。
+    /// 缓存下一个标点下标（走到它之后才重扫），不会每帧从当前位置扫到句尾。
+    /// </summary>
+    public float TimeToNextPunctuation(float charsPerSecond, int revealed, int totalChars, char[] chars)
+    {
+        if (chars == null || charsPerSecond <= 0f) return float.PositiveInfinity;
+        if (PauseRemaining > 0f) return 0f;
+        int limit = Mathf.Min(totalChars, chars.Length);
+        if (_nextPunctIndex == -2 || (_nextPunctIndex >= 0 && _nextPunctIndex < revealed))
+        {
+            int j = -1;
+            for (int i = revealed; i < limit; i++)
+            {
+                if (PunctuationPauseSeconds(chars[i]) > 0f) { j = i; break; }
+            }
+            _nextPunctIndex = j;
+        }
+        if (_nextPunctIndex < 0 || _nextPunctIndex >= limit) return float.PositiveInfinity;
+        float missing = (_nextPunctIndex + 1) - Timer;
+        if (missing < 0f) missing = 0f;
+        return missing / charsPerSecond;
+    }
+
+    /// <summary>
+    /// D 规则：当前发声段（上一个标点之后）只有 1–2 个有效字、且第一个有效字显示后还没到最小表达时间
+    /// → 先不放行标点（让这段声音有时间播完）。没有有效字的段（纯连续标点）不触发。
+    /// </summary>
+    private bool ShouldHoldShortSegment(int punctIndex, char[] chars, bool[] visible)
+    {
+        int count = 0;
+        int limit = Mathf.Min(punctIndex, chars.Length);
+        for (int i = _segmentStartIndex; i < limit; i++)
+        {
+            if (visible != null && (i >= visible.Length || !visible[i])) continue;
+            if (!IsVoiceTriggerChar(chars[i])) continue;
+            count++;
+            if (count > ShortSegmentMaxChars) return false;
+        }
+        if (count < 1) return false;
+        float elapsed = _segmentStarted ? _segmentElapsed : 0f;
+        return elapsed < ShortSegmentMinSeconds;
     }
 }

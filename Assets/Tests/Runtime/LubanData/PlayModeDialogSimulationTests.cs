@@ -97,4 +97,23 @@ class PlayModeDialogSimulationTests
             .Where(d => d.Dialogid == dialog3.Id).ToList();
         Assert.AreEqual(2, contents3.Count);
     }
+
+    [Test]
+    public void VoiceRhythmTestDialog_9003001_HasEightLines()
+    {
+        var dialog = tables.TbDialog.Get(9003001);
+        Assert.AreEqual(1, dialog.Type);
+        Assert.AreEqual(1, dialog.Param1.Count);
+        Assert.AreEqual(0, dialog.Param1[0]);
+        Assert.AreEqual(1, dialog.Speakerid1, "speaker1 = 河马（默认音色 profileId 1 → 50003–50024）");
+        Assert.AreEqual(2, dialog.Speakerid2);
+
+        var contents = tables.TbDialogcontent.DataList
+            .Where(d => d.Dialogid == 9003001)
+            .OrderBy(d => d.Sortid).ToList();
+        Assert.AreEqual(8, contents.Count, "语音节奏测试对话 8 行");
+        Assert.AreEqual(1, contents[0].Sortid);
+        Assert.AreEqual(8, contents[7].Sortid);
+        Assert.IsTrue(contents.All(c => c.Type == 1), "8 行都由 speaker1（河马）说");
+    }
 }

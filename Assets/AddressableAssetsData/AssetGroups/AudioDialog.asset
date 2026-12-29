@@ -149,6 +149,186 @@ MonoBehaviour:
     m_SerializedLabels:
     - audio_dialog
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d821855d126cf65f502f29811e0e463a
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 469fe2f2fb47aa43e8cb5ae67bf8c831
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_02
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eca7c9315137b7ca830f9be44b6c548e
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_03
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 06a693a594953291abbb036b9fa5b2ae
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_04
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e83cff320eba392fdf0b72478214f2e3
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_05
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6869d3fe227383f5ed995302a0b8a538
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_06
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a7f53f6e9bc8c7b86fc1662c0d8549ae
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_07
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5f0799a781c8e60b416df42e972315e6
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_08
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a619872026d32ecbef83d5c2ab25c6f2
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_09
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f510b6bbf94339689f323a5dfef01ceb
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_10
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a66d43a4921461b6f24dd109820a33a6
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_11
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e2065c0f044fa792be1efa5bf7c21f5e
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_12
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fd197407cecfcabc0ef15dfab460ff5b
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_13
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1603a84c18f77c402fdced03cfbb1f37
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_14
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2be5a9dc1e9c43bd8c03df3407787c31
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_15
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3b1af094490217a640af7eed85f377dc
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_16
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f3696cba3eec76663b7535a37b925ce3
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_17
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c0cc3b2ca8f5e6f755ea78dfa79f6a1b
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_18
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 43e67a80f1117e2b39c4c9878cc17cf2
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_19
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 31d9a60517a7c496b6cd80c785df386a
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_20
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a505a67542d1d825b363b62f17a6ba81
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_21
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 14da99ffd342a2d34f47178367ad5071
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_22
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2715d812f8c76e9bf3d00667988bad0f
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_23
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c803046a67bfac2a79be38db0b954fd9
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_24
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d110be77ecc751b77efbe6eaabaf8445
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_25
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b49bb732e26d850281b1c1e1d006a178
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_26
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1ed31d2f2020eed949a9d556a6c52fcf
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_27
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 25d9a3f323d805848c563231947f3b4d
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_28
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 636391273b9c340a8af5d65d8b9eef98
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_29
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: be7143f4e9b2e5c1f2e222a71cdf6109
+    m_Address: Assets/Audio/Dialog/AlienVoice/alien_voice_30
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: dd90b6ecff8020e40aa537a3ddf43594, type: 2}
   m_SchemaSet:

@@ -27,7 +27,7 @@ public static class DialogVoiceService
 
     private static EmotionPresets _defaultPresets;
     private static readonly List<AudioPlayback> _linePlaybacks = new List<AudioPlayback>();
-    private static bool _inFirstCharTrigger;
+    private static bool _lineFirstPlay = true;   // 本句第一声：用 lead=0 立即起播
 
     private static readonly DialogVoicePlayer Player = CreatePlayer();
 
@@ -69,6 +69,7 @@ public static class DialogVoiceService
     public static bool BeginLine(DialogVoiceInfo info, bool typewriterEnabled)
     {
         StopLinePlaybacks();   // 换句：停上一句还没播完的对话音（不影响其它普通音效）
+        _lineFirstPlay = true; // 本句第一声（含特殊覆盖/无打字机句首）用 lead=0 立即起播
         CharacterSoundProfile profile = ResolveProfile(info.PersonId, info.ProfileId);
 
         // 本句情绪的标点停顿倍率（与 DialogVoicePlayer.BeginLine 相同的情绪判定顺序）
@@ -101,18 +102,14 @@ public static class DialogVoiceService
         }, typewriterEnabled);
     }
 
-    /// <summary>打字机首次显示有效文字时由 TypewriterEffect 回调：立即触发本句第一次发声。</summary>
-    public static void NotifyFirstVisibleChar()
+    /// <summary>
+    /// 打字机本帧新显示的有效文字数（TypewriterPacing.NewVoiceCharCount）：
+    /// 每字给一次发声机会（Round 39 B 规则）；距上次发声 ≥ 最短间隔才响、不足则作废不补播。
+    /// time 只用于比较最短间隔，不自行产生播放请求。
+    /// </summary>
+    public static void OnCharactersRevealed(int count, float time)
     {
-        _inFirstCharTrigger = true;
-        try { Player.NotifyFirstVisibleChar(); }
-        finally { _inFirstCharTrigger = false; }
-    }
-
-    /// <summary>打字机每帧推进时调用：按播放间隔触发，不按字符逐个触发。</summary>
-    public static void Tick(float deltaTime)
-    {
-        Player.Tick(deltaTime);
+        Player.OnCharactersRevealed(count, time);
     }
 
     /// <summary>打字机显示进度（0..1）：句末音调/音量渐变用（按进度，不依赖 Completed）。</summary>
@@ -169,6 +166,7 @@ public static class DialogVoiceService
         PlaySink = null;
         _defaultPresets = null;
         _linePlaybacks.Clear();
+        _lineFirstPlay = true;
     }
 
     private static CharacterSoundProfile ResolveProfile(int personId, int profileId)
@@ -202,8 +200,10 @@ public static class DialogVoiceService
 
         if (!ManagerRegistry.TryGet<AudioManager>(out AudioManager audio) || audio == null) return;
 
-        // 首字声：立即起播（lead=0，不走 50ms 的 DSP 调度 lead）；停顿时和其它本句声一样会被停掉。
-        var pb = _inFirstCharTrigger
+        // 本句第一声：立即起播（lead=0，不走 50ms 的 DSP 调度 lead）；停顿时和其它本句声一样会被停掉。
+        bool firstOfLine = _lineFirstPlay;
+        _lineFirstPlay = false;
+        var pb = firstOfLine
             ? audio.PlaySFX(soundId, volumeScale, pitchScale, true, 0f)
             : audio.PlaySFX(soundId, volumeScale, pitchScale, true);
         if (pb != null) _linePlaybacks.Add(pb);

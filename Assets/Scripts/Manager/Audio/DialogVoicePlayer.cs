@@ -6,19 +6,19 @@ using UnityEngine;
 /// · 只有当前说话角色发声，旁白（profile=null）不发声
 /// · -1 = 静音；>0 = 特殊音效一次，替代常规节奏
 /// · 情绪覆盖/表情映射 → 情绪预设 → 与角色基础参数相乘
-/// · 打字机开启时按间隔触发（一次只补一个，不集中补播）；关闭时句首触发一次
-/// · 跳过不补播；换句/结束清理状态
+/// · 打字机开启时「按字」驱动（Round 39 B 规则）：每个有效文字出现给一次发声机会，
+///   距上次发声 ≥ 最短间隔（profile.baseInterval，默认 0.08s）才响；不足则这次机会作废（不排队、不补播）
+/// · 打字机关闭时句首触发一次；跳过不补播；换句/结束清理状态
 /// </summary>
 public class DialogVoicePlayer
 {
     private CharacterSoundProfile _profile;
     private EmotionPreset _preset;
     private bool _active;
-    private float _timer;
     private float _progress;   // 0..1 有效文字显示进度（TypewriterEffect 每帧传入；句末渐变用）
-    private float _interval = 0.08f;
+    private float _minGap = 0.08f;   // 最短发声间隔（= 角色 baseInterval；按字驱动不再乘情绪倍率/抖动）
+    private float _lastPlayTime = float.NegativeInfinity;
     private int _lastSoundId;
-    private bool _firstCharPlayed;
     private readonly System.Random _rng;
 
     /// <summary>(soundId, volumeScale, pitchScale)。由表现层接到 AudioManager（对话专用通道）。</summary>
@@ -37,15 +37,14 @@ public class DialogVoicePlayer
         _rng = new System.Random(seed);
     }
 
-    /// <summary>开始一条台词。返回该句是否启用「按间隔」的节奏发声。</summary>
+    /// <summary>开始一条台词。返回该句是否启用「按字」发声（打字机开启且有基础音色）。</summary>
     public bool BeginLine(CharacterSoundProfile profile, EmotionPresets presets,
         string animState, string emotionOverride, int dialogSfxOverride, bool typewriterEnabled)
     {
         // 换句：清理上一句
         _active = false;
-        _timer = 0f;
         _lastSoundId = 0;
-        _firstCharPlayed = false;
+        _lastPlayTime = float.NegativeInfinity;
         _profile = profile;
         _preset = null;
 
@@ -72,10 +71,7 @@ public class DialogVoicePlayer
         if (profile.baseSoundIds == null || profile.baseSoundIds.Count == 0) return false;
 
         _active = true;
-        _timer = 0f;
-
-        // 每次发声后只抽一次间隔（不在 Tick 里每帧重新抽随机）
-        _interval = CharacterSoundCalculator.Interval(_profile, _preset, NextRoll());
+        _minGap = Mathf.Max(0f, profile.baseInterval);      // 最短间隔来自角色基础间隔（不再乘情绪 intervalScale / 抖动）
 
         if (!typewriterEnabled)
         {
@@ -88,49 +84,33 @@ public class DialogVoicePlayer
     }
 
     /// <summary>
-    /// 打字机首次显示「有效文字」（非空格/换行/富文本标签）时调用：
-    /// 立即触发本句第一次发声，避免短台词（2 个字约 67ms 就显示完）等不到间隔而漏音；
-    /// 之后照常按间隔发声。
+    /// 打字机本帧新显示的有效文字数（TypewriterPacing.NewVoiceCharCount）→ 每个有效文字给一次发声机会。
+    /// 距上次发声 ≥ 最短间隔才响；不足则这次机会作废（不排队、不补播）。同帧调用一次 → 最多响一次。
+    /// time 只用于比较最短间隔，本身不产生播放请求。
     /// </summary>
-    public void NotifyFirstVisibleChar()
+    public void OnCharactersRevealed(int count, float time)
     {
-        if (!_active || _profile == null || _firstCharPlayed) return;
+        if (!_active || _profile == null || count <= 0) return;
+        if (time - _lastPlayTime < _minGap) return;         // 最短间隔保护：合并这次机会，不补播
 
-        _firstCharPlayed = true;
-        _timer = 0f;
+        _lastPlayTime = time;
         PlayTick();
-        _interval = CharacterSoundCalculator.Interval(_profile, _preset, NextRoll());
-    }
-
-    /// <summary>打字机每帧调用。累计达到间隔才响一次，且一次只响一个（落下多帧也不集中补播）。</summary>
-    public void Tick(float deltaTime)
-    {
-        if (!_active || _profile == null || deltaTime <= 0f) return;
-
-        _timer += deltaTime;
-        if (_timer < _interval) return;
-
-        _timer = 0f;    // 不累积欠账
-        PlayTick();
-        _interval = CharacterSoundCalculator.Interval(_profile, _preset, NextRoll());   // 下一次间隔发声后抽一次
     }
 
     /// <summary>打字机被跳过 / 立即显示：不补播，只停本句节奏。</summary>
     public void OnSkipped()
     {
         _active = false;
-        _timer = 0f;
     }
 
     /// <summary>台词结束 / 关闭窗口：清理。</summary>
     public void EndLine()
     {
         _active = false;
-        _timer = 0f;
         _progress = 0f;
-        _firstCharPlayed = false;
         _profile = null;
         _preset = null;
+        _lastPlayTime = float.NegativeInfinity;
     }
 
     private float NextRoll() => (float)_rng.NextDouble();

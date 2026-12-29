@@ -58,13 +58,14 @@ public class TypewriterEffect : MonoBehaviour
         if (_totalChars > 0)
             DialogVoiceService.SetProgress(Mathf.Clamp01((float)step.Target / _totalChars));
 
-        // 首个有效文字出现帧只发首字声，不 Tick（避免卡顿帧首字与节奏同一帧响两次）
+        // 首个有效文字出现帧（保留事件；语音已改为下面的「按字驱动」，不再走单独首字通道）
         if (step.FirstVisibleChar)
             OnFirstVisibleChar?.Invoke();
 
-        // 首字出现之后、且不在标点停顿中，才按 deltaTime 驱动语音节奏
-        if (step.TickVoice)
-            DialogVoiceService.Tick(Time.deltaTime);
+        // 按字驱动发声（Round 39 B 规则）：本帧新增多少有效文字 → 给几次发声机会
+        // （最短间隔由 DialogVoicePlayer 把关；同帧最多响一次）
+        if (step.NewVoiceCharCount > 0)
+            DialogVoiceService.OnCharactersRevealed(step.NewVoiceCharCount, Time.time);
 
         // 刚进入标点停顿：立刻停掉本句已排队（含未起播/正在播）的对话音效实例。
         // 只停本句播放实例，不调用 EndLine（本句节奏状态保留），不影响其它音效。
@@ -117,7 +118,8 @@ public struct TypewriterStepResult
 {
     public int Target;              // 本帧实际显示到的字符数
     public bool FirstVisibleChar;   // 本帧首次出现有效文字（只触发首字声，不 Tick）
-    public bool TickVoice;          // 本帧是否向 DialogVoiceService.Tick 累计
+    public bool TickVoice;          // 旧「时间节奏」标记（仍按旧口径计算，已不驱动发声）
+    public int NewVoiceCharCount;   // 本帧新显示的有效文字数（按最终 Target 算；「每字一次发声机会」用）
     public bool PauseStarted;       // 本帧刚进入标点停顿（需停掉本句已排队的音效实例）
     public bool Completed;          // 本句是否显示完成（含末尾停顿结束）
 }
@@ -235,6 +237,19 @@ public sealed class TypewriterPacing
         }
 
         result.Target = target;
+
+        // 本帧实际显示出来的新增有效文字数（按最终 target 算，不含被标点截断/推迟的部分）
+        if (chars != null)
+        {
+            int countTo = Mathf.Min(target, chars.Length);
+            for (int i = revealed; i < countTo; i++)
+            {
+                if (visible != null && (i >= visible.Length || !visible[i])) continue;
+                if (!IsVoiceTriggerChar(chars[i])) continue;
+                result.NewVoiceCharCount++;
+            }
+        }
+
         result.FirstVisibleChar = firstVisibleThisFrame;
         result.TickVoice = FirstVisibleTriggered && !firstVisibleThisFrame && pauseSeconds <= 0f;
         result.Completed = target >= totalChars && pauseSeconds <= 0f;

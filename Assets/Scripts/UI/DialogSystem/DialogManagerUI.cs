@@ -242,7 +242,6 @@ public class DialogManagerUI : MonoBehaviour
         if (enableTypewriter && mainText != null)
         {
             var tw = bubbleRoot.AddComponent<TypewriterEffect>();
-            tw.OnFirstVisibleChar += DialogVoiceService.NotifyFirstVisibleChar;
             tw.Play(mainText, typewriterSpeed);
             _currentTypewriter = tw;
             typewriterActive = true;

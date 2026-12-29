@@ -72,7 +72,17 @@ public static class DialogVoiceService
         _linePlaybacks.Clear();
     }
 
-    /// <summary>使用 DialogManager 出队时解析好的本句信息开始一条台词。</summary>
+    /// <summary>
+    /// 使用 DialogManager 出队时解析好的本句信息开始一条台词。
+    /// 每句的两个可配字段（dialogcontent.xlsx，与 DialogVoiceInfo.EmotionOverride / DialogSfxOverride 对应）：
+    /// · emotionOverride：情绪覆盖名。空 = 按 statename（statename1/2）查 CharacterSoundProfile.emotionMap，
+    ///   查不到 → 普通。可填 EmotionPresets.asset 的 name：普通/愤怒/思考/紧张/疑惑/虚弱/兴奋/悲伤。
+    ///   情绪 preset 目前控制 pitchScale / volumeScale / pitchRandom / volumeRandom /
+    ///   sentenceEndPitchScale / sentenceEndVolumeScale / punctuationPauseScale / specialReplacements。
+    ///   （注意：intervalScale、rhythmRandom 已不再使用——发声间隔固定取 profile.baseInterval）
+    /// · dialogSfxOverride：对话音效覆盖 id。0 = 正常按字发声；>0 = 整句只响这一次该 AudioCatalog id
+    ///   （替代按字节奏，音量/音高固定 1）；&lt;0 = 本句静音（完全不出声）。
+    /// </summary>
     public static bool BeginLine(DialogVoiceInfo info, bool typewriterEnabled)
     {
         StopLinePlaybacks();   // 换句：停上一句还没播完的对话音（不影响其它普通音效）

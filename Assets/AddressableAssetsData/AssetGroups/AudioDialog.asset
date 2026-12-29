@@ -16,7 +16,139 @@ MonoBehaviour:
   m_Data:
     m_SerializedData: []
   m_GUID: 6cef9ae911ec83a648b05a60fff8e256
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: f3bb55bd0d1d4e3e86175512ea374638
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 896fa4aeb2ef431e94b815ef8383fafd
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_02
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7cd377745d8e49188f3f72206acd9dbc
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_03
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fbf8d40c39a7419f9eaa11efad473fe2
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_04
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 633670ce88204683b1a4b5fa590964a3
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_05
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b59ae807bd76402a9841358c0822a34c
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_06
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 73768c7774aa4283b40ba045e6ebf4d4
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_07
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f53cb036ed734da3b2dfea039bf0caa5
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_08
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5f3f2beef3194168b29532d8d7b4785e
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_09
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fd3bafb4592f464ca6a9123e9d5c2865
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_10
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d765424942674f229c38fdfe824d704f
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_11
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8a48d727186047558a575603812e42bb
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_12
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 545288ae54b14340820cf476c025ad99
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_13
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6f945416701244c1a3c9ca2980c7c3c3
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_14
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6e1a8cf714ae4b88bf80b62adf4bc201
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_15
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f4bf6eac35794dd4932ad5972d69f341
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_16
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d639821809594bf094e9561aea6a2e45
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_17
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 22842b87f7734ecabce5620cac730dc2
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_18
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 00259c152d4245c38916c66613f46b38
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_19
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 67adb4d48a9f494982a01e3badaa9b46
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_20
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c61c4b716274236bf28ea9c8a02d6d4
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_21
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1f1adcb3617449c5b4a565932c2ee880
+    m_Address: Assets/Audio/Dialog/DefaultVoice/default_voice_22
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_dialog
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: dd90b6ecff8020e40aa537a3ddf43594, type: 2}
   m_SchemaSet:

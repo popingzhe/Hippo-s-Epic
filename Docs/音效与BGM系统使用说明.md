@@ -130,15 +130,15 @@ Assets/Editor/Audio/AudioCatalogWindow.cs   Tools → 音频管理器
 ### 5.1 给角色指定音色
 
 1. `Assets → Create → Hippo/Audio/Character Sound Profile` 新建一份音色（或复用现成的 `CharacterSoundProfile.asset`）。
-2. 填：`profileId`（唯一编号）、`displayName`、`baseSoundIds`（基础音效编号列表，如 50001）、`defaultVolume`、`defaultPitch`、`baseInterval`（基础播放间隔秒）、`emotionMap`（表情动画状态 → 情绪名）、`specialReplacements`（某情绪换特殊音效）、`avoidConsecutiveRepeat`。
+2. 填：`profileId`（唯一编号）、`displayName`、`baseSoundIds`（基础音效编号列表，如 50055–50066 河马·打字机）、`defaultVolume`、`defaultPitch`、`baseInterval`（基础播放间隔秒）、`emotionMap`（表情动画状态 → 情绪名）、`specialReplacements`（某情绪换特殊音效）、`avoidConsecutiveRepeat`。
 3. 把资产加到 `Scene_Init` → AudioManager 的 `dialogVoiceProfiles` 数组里（启动时自动注册）。
-4. 在 `person.xlsx` 的 `DialogSoundProfileId` 列填这份音色的 `profileId`（0 = 该角色无音色、不发声）。
+4. 在 `person.xlsx` 的 `DialogSoundProfileId` 列填这份音色的 `profileId`（0 = 用默认音色 `CharacterSoundProfile_Default` 路人 50003–50024；旁白/无 speaker 才不发声）。
 
 ### 5.2 情绪预设
 
 `Assets/Configs/Audio/EmotionPresets.asset`：8 种情绪（普通/愤怒/思考/紧张/疑惑/虚弱/兴奋/悲伤），每条有：
 
-`intervalScale`（间隔倍率）、`pitchScale`、`volumeScale`、`rhythmRandom`、`pitchRandom`、`volumeRandom`、`sentenceEndPitchScale`（句末音调）、`sentenceEndVolumeScale`（句末音量）、`punctuationPauseScale`（标点停顿倍率）。
+`intervalScale`（旧版间隔倍率，当前不生效）、`pitchScale`、`volumeScale`、`rhythmRandom`（旧版，当前不生效）、`pitchRandom`、`volumeRandom`、`sentenceEndPitchScale`（句末音调）、`sentenceEndVolumeScale`（句末音量）、`punctuationPauseScale`（标点停顿倍率）。当前按打字机「文字出现」驱动：`baseInterval` 是最短发声间隔，`pitchScale`/`volumeScale`/句末与随机仍生效。
 
 - 倍率都乘在**角色自身基础参数**上。
 - 默认表情映射：`idle/talk/talk2 → 普通`、`angry → 愤怒`、`think1 → 思考`，其它 → 普通。
@@ -154,8 +154,8 @@ Assets/Editor/Audio/AudioCatalogWindow.cs   Tools → 音频管理器
 ### 5.4 播放规则（策划只需知道结论）
 
 - 只让**当前说话人**发声；旁白（无音色）不响。
-- 文字显示时按间隔发声（不是每个字都响）；空格/换行/富文本标签不触发。
-- 逗号 0.12s、句号/叹号/问号 0.25s、省略号/点 0.30s 停顿，再乘当前情绪的 `punctuationPauseScale`；停顿期间不显示新字、不发声。
+- 打字机每显示一个**有效文字**给一次发声机会：距上次发声 ≥ 角色 `baseInterval`（默认 0.08s）才响，不足则这次机会作废（不排队、不补播，不再乘情绪间隔倍率/抖动）；空格/换行/富文本标签不触发。
+- 逗号 0.12s、句号/叹号/问号 0.25s、省略号/点 0.30s 停顿，再乘当前情绪的 `punctuationPauseScale`；停顿期间不显示新字、不产生新声（当前实现**不会硬停**已起播的声音，让它自然说完；换句/跳过/关闭窗口才停本句所有发声）。
 - 省略号等停顿标点当帧会被截断：比如 `…<color=red>拳王骨裂</color>` 开头，先只显示「…」并静音，停顿结束才显示「拳」并发声。
 - 句末 80% 进度起，音调/音量按进度渐变到句末值。
 - 跳过、换句、关闭窗口：立刻停掉上一句所有发声与未完成加载，不补播。
@@ -214,7 +214,7 @@ A：按顺序查——① 编号在 `AudioCatalog` 里存在且资源不为空�
 A：`AudioCatalog` 改完要保存；运行时用的是 Addressable 加载的 AudioClip + 配置的 `startTime/endTime`（不改原文件）。
 
 **Q：对话不发声但别的音效正常？**
-A：`person.xlsx` 的 `DialogSoundProfileId` 还都是 0 时对话就是不响（当前正式数据如此）——需要先给角色挂 `CharacterSoundProfile`；另外 `dialogSfxOverride=-1` 会静音该句。
+A：先看 `person.xlsx` 的 `DialogSoundProfileId`：**0 现在会用默认音色（路人 50003–50024）不会静音**（当前正式数据：河马 1、教练 2、alien_01/02 3）；只有旁白（无 speaker）才不响；`dialogSfxOverride=-1` 会静音该句；再查该 profile 的 `baseSoundIds` 是否在 `AudioCatalog` 且已 Addressables。
 
 **Q：能不能在代码里直接 `PlaySFX(文件名)`？**
 A：不行。只按编号调用；字符串接口只做兼容保留。

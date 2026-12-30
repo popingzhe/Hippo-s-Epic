@@ -193,6 +193,7 @@ Assets/Editor/Audio/AudioCatalogWindow.cs   Tools → 音频管理器
   - 场景/UI：`SceneEntityTablesTests`、`SceneInteractionAudioTests`、`InteractableOpenUITests`、`AudioSettingsPanelAssetTests`
 - 隔离副本（`play_iso`，companyName=`HippoIsoTest`）的 PlayMode 验收：`PlayModeDialogVoiceTests`、`PlayModeCommonAudioTests`、`PlayModeBattleSfxTests`、`PlayModeBuffTipAudioTests`、`PlayModeSceneBgmFlowTests`。
 - 历史遗留的 71 条 EditMode 失败与本系统无关（见验收报告），不要当成回归。
+- **当前验收状态**：验收报告 §四 22 项 = **21 ✅ / 1 ⚠️**；#16「同一角色不同情绪可听辨」需**用户实际听验**（v2 录音 `current_8a3d792_v2/cur_1003004_52_angry.wav` vs `cur_1003004_52_normal.wav`），自动化指标（freqRatio 1.224、8 tick）仅供参考。
 
 ---
 

@@ -22,6 +22,8 @@
 
 **最终状态（`8a3d792`）**：P0–P7 通过；P8 21✅/1⚠️（#16 只差用户人耳确认）；AudioCatalog 86 条与角色音色对应已核（§五 2）。
 
+**#16 最终结论：需用户实际听验** —— 自动化只能给量化指标（v2：freqRatio 1.224、8 tick、rmsRatio 1.005），听感判据（「同一角色不同情绪能听出区别」）必须以人耳为准：请听 `current_8a3d792_v2/cur_1003004_52_angry.wav` 与 `cur_1003004_52_normal.wav`。
+
 ---
 
 ## 二、本轮新增/修复（提交前）
@@ -152,7 +154,7 @@
 1. **真实混音录音（自动化）已做**：见 §3.3（WAV + 逐帧时间轴）；**人耳听感**与正式素材替换后的实际听感仍未确认。
    - 复跑：iso `-testPlatform PlayMode -testFilter PlayModeDialogRecordingTests`，产物在 `play_iso/recording/`。
 2. **素材现状（截至 `8a3d792`，2026-12-29）**：**主仓 `AudioCatalog` 现 86 条** = 12 条基础（10001–10004、20001/20002、30001–30004、50001/50002）+ 主菜单 10 条（20003–20012）+ 对话音效 64 条。**最新角色音色对应关系**：`CharacterSoundProfile_Default` (profileId 0) 路人默认 **50003–50024**（22）；`CharacterSoundProfile` (1) 河马音色·打字机 **50055–50066**（12，`e5513b9` 河马改打字机）；`CharacterSoundProfile_Alien` (3) 外星人 **50025–50054**（30，`1f63bf5` 补进 AudioDialog，之前只加 Catalog 引用没登记 Addressables → 不响）；`CharacterSoundProfile_Coach` (2) 教练 50002；TbPerson：河马 1、教练 2、alien_01/alien_02 3，其余 0 → 落到默认(路人)；`CommonAudioConfig.battle*` 30001–30004；scene bgmId：Staff Lounge/Init 10001、Battle 10003、Doomed Hospital 10004。**仍是临时素材**，正式素材待替换；其它编号 0 → 静音。**录音证据版本区分**：`hippo_voice_1003004_rec.wav`（peak 0.706、50003–50024 请求 74 次、22 id 全覆盖、50001=0、22/22 可加载）是 `e5513b9` **之前**的旧配置（当时 50003–50024 挂在河马 profile1）录的，只能证明「河马 profile → Addressables → 真实对话发声」这条链路；**当前配置**（河马→50055–50066 打字机 12 条，50003–50024 改属路人默认）**已重录**：见 #15/#16 与 `current_8a3d792_v2/`（v2 每轮独立录音；v1 `current_8a3d792/` 因缓冲累计作废，原样保留）。
-3. **听感相关**：#3、#16 以及循环接缝、片段截取精度、真实素材下的音色区分，均未做人耳确认。
+3. **听感相关**：#3、#16 以及循环接缝、片段截取精度、真实素材下的音色区分，均未做人耳确认。**#16 为唯一挂起项：需用户实际听验 v2 录音**（`current_8a3d792_v2/cur_1003004_52_angry.wav` vs `_normal.wav`）。
 4. **键盘物理输入**：批处理无焦点下 `InputAction.WasPressedThisFrame()` 恒 false，键盘实机验收待编辑器里做（`SceneTip`/按钮的键盘确认已在 EditMode 覆盖同一出口）。
 4b. **真实 Interactable 三入口（鼠标/键盘/自动触发）与物品/Buff 完整 Play 流程**：自动触发 ✅ `PlayModeInteractableAutoTriggerTests`（OuterCity coach → 1005001、30001 恰好 1 次）。**鼠标入口 ✅**（真实 UGUI：屏幕坐标 + `RaycastAll` 首命中必须就是该按钮 → `ExecuteEvents` 派发，不调 `onClick.Invoke()`）：`PlayModeInteractablePickupTests`（BehindMoon brain：hint 首命中 ButtonText→btn_1；点击→20001=0/30001=0/**30002=1**/30003=0，GetItemCount(1009)+1、OnItemChanged(Added,1009) 1 次、state 0、hint 隐藏、SceneTip 出现→确认按钮首命中 ButtonText→btn_1→20001=1→state=1 且 SaveManager=1→再进入 count 不变）；`PlayModeInteractableBuffTests`（Gym Challenger：hint→30003=1、HasBuff(1)=true、OnBuffChanged 1 次→`Gain_buff/Border/btn_1` 确认→20001=1→收起、HasActiveTip=false→2.4s 无重复结算）；`PlayModeInteractableBuffTimeoutTests`（不点确认：1s 仍显示/HasActiveTip=true/_settled=false/_onSettled 挂起；2.5s 自动收起、HasActiveTip=false、HasBuff 仍 true、四路音效增量全 0；_settled=true、_onSettled=null 结算一次）。**存档隔离（全部 6 个用例统一）**：`PlayModeInteractable` 下的 AutoTrigger/Buff/BuffTimeout/Pickup/Keyboard/Probe 都在开头走 `IsoTestSaveIsolation.Begin(name)`（`SavePathOverride` → scratch `iso_test_saves/<name>.json` + `ClearSave()`）；TearDown **不**恢复 null（GameApp 销毁时会自动保存 → 仍写临时文件），实测 `存档已保存: …/iso_test_saves/probe.json`、iso 正式存档 `…/HippoIsoTest/Hippo Epic ISO/save.json` 修改时间未变。**键盘入口 ✅（Input System 原生注入）**：`PlayModeInteractableKeyboardTests` 临时 `backgroundBehavior=IgnoreFocus`+`editorInputBehaviorInPlayMode=AllDeviceInputAlwaysGoesToGameView`、`AddDevice<Keyboard>`、`QueueStateEvent(new KeyboardState(Key.E))`（退出时移除设备并恢复设置）：第一次 E → `30003=1` HasBuff true、`OnBuffChanged` 1 次、Gain_buff 显示；第二次 E → `20001=1`、30003/30001/30002 全 0、HasActiveTip false、node 收起（确认帧 return 不再触发交互）；再等 3 帧无额外音效。**六条同轮 6/6 通过**。物理键盘手按仍单独标注未做。
 5. **正式 Addressables 真资源加载**：仅测试编号/测试音走通，正式资源未验。

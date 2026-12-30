@@ -88,16 +88,18 @@
 
 ### 其它已验证的量化证据
 
-- 隔离副本真实台词 1001004/1003004：河马 18 次、教练 33 次、旁白 0 次；河马→50001、教练→50002。
+- 隔离副本真实台词 1001004/1003004（**旧配置 ca628d1**）：河马 18 次、教练 33 次、旁白 0 次；河马→50001、教练→50002（现河马已换 50055–50066 打字机）。
 - 打字机：123 条台词多帧率重放异常 0；标点组合 2232 组通过。
 - `PlayFlowProbe`：同号续播进度不从头、战斗往返恢复进度、连续两次战斗引用不增长、多次切场景 `AudioListener==1`。
 
 ### 3.3 P6 真实混音录音验收（iso，`PlayModeDialogRecordingTests`）
 
+> **版本说明**：本节录音是 `ca628d1` 时期（按时间+情绪间隔倍率发声、标点硬停）的 **旧实现**证据；当前 `8a3d792` 文字驱动实现（`baseInterval` 最短间隔、标点不再硬停、`intervalScale/rhythmRandom` 不生效）的新录音见 §四 #15/#16 与 `/root/sw_work/hoppi_p6_recording/current_8a3d792/`。
+
 链路：`PlayFlowProbe` 进 GameplayState → `UIManager.Open<DialogWindow>(1003004)` → `DialogManagerUI.OnContent`
 → `TypewriterEffect` → `DialogVoiceService/DialogVoicePlayer` → `AudioManager.PlaySFX` → `AudioMixer`
 → 唯一 `AudioListener` 上的 `OnAudioFilterRead` 录混音（BGM 音量置 0）。
-人物音色：正式表已配（person：河马 1 / 教练 2；CharacterSoundProfile 50001/50002，`f21206d`）；本录音走 iso 测试库 `voice_hippo_low.wav` / `voice_coach_high.wav`（peak 0.5），测试时内存把两人 profileId 设为 1/2。
+人物音色（**旧配置 ca628d1**）：正式表已配（person：河马 1 / 教练 2；CharacterSoundProfile 50001/50002，`f21206d`；现河马 profile1=50055–50066）；本录音走 iso 测试库 `voice_hippo_low.wav` / `voice_coach_high.wav`（peak 0.5），测试时内存把两人 profileId 设为 1/2。
 
 产物：`dialog_1003004_rec.wav`（48kHz mono，14.34s，peak 0.364）+ `dialog_1003004_timeline.tsv`（**27,802 帧**逐帧 `maxVisibleCharacters/IsTyping/内容序号/dspTime`；首字声改 lead=0 之后的新录音）。
 

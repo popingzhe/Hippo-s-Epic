@@ -140,7 +140,7 @@ Assets/Editor/Audio/AudioCatalogWindow.cs   Tools → 音频管理器
 
 `intervalScale`（旧版间隔倍率，当前不生效）、`pitchScale`、`volumeScale`、`rhythmRandom`（旧版，当前不生效）、`pitchRandom`、`volumeRandom`、`sentenceEndPitchScale`（句末音调）、`sentenceEndVolumeScale`（句末音量）、`punctuationPauseScale`（标点停顿倍率）。当前按打字机「文字出现」驱动：`baseInterval` 是最短发声间隔，`pitchScale`/`volumeScale`/句末与随机仍生效。
 
-- 倍率都乘在**角色自身基础参数**上。
+- 已生效的倍率（`pitchScale`/`volumeScale`/句末/随机）都乘在**角色自身基础参数**上；`intervalScale`/`rhythmRandom` 为旧版残留，当前不参与计算。
 - 默认表情映射：`idle/talk/talk2 → 普通`、`angry → 愤怒`、`think1 → 思考`，其它 → 普通。
 - 改 `EmotionPresets.asset` 即可调听感，不用改代码；它挂在 AudioManager 的 `dialogEmotionPresets` 上。
 

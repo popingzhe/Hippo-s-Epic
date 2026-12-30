@@ -20,6 +20,8 @@
 | P7 | 设置面板（两入口、双滑条、重启保留） | 通过（prefab/Addressable/主菜单入口/测试） |
 | P8 | 22 项必测场景 | 21 项 ✅ 有实测证据；1 项 ⚠️（#16 情绪可听辨，见 §四） |
 
+**最终状态（`8a3d792`）**：P0–P7 通过；P8 21✅/1⚠️（#16 只差用户人耳确认）；AudioCatalog 86 条与角色音色对应已核（§五 2）。
+
 ---
 
 ## 二、本轮新增/修复（提交前）
@@ -131,7 +133,7 @@
 | 13 | UI 按钮重复打开后不重复播放 | ✅ | `CommonAudioTests`（RepeatedOpenAndRebind_StillPlaysOncePerClick、ClickThatHidesItself_StillPlaysOnce…） |
 | 14 | 交互失败不播放成功音效 | ✅ | `SceneInteractionAudioTests`（Consume_NotEnough_NoSound、GainBuff_InvalidConfig_NoSound、Teleport_InvalidTarget_NoSound、EnterBattle_InvalidBattleConfig_NoSound_NoThrow、FailureWithOverride_StillNoSound 等） |
 | 15 | 角色基础音色能够区分 | ✅ | 录音验收同一段 WAV：教练 ~800Hz vs 河马 ~162Hz（过零率估频）；`PlayModeDialogVoiceTests.RealDialogs_...`（河马→50001、教练→50002、旁白 0）；`CharacterSoundProfileTests` |
-| 16 | 同一角色不同情绪具有可听辨的区别 | ⚠️ | **当前游戏配置整句录音** `PlayModeEmotionFullLineRecordingTests`（entry50002.volume=1 不改；教练 2→50002；同一完整台词 1003004/52；愤怒=原表 statename2=angry，普通=内存把该行 EmotionOverride 改「普通」）：愤怒 medianFreq 800 / rms 0.223 / 5 tick，普通 739 / 0.247 / 4 tick → **freqRatio 1.083、rmsRatio 0.903（volume 被 Clamp01 钳平）、intervalRatio 0.789**；对照录音 `emotion_line_<ts>_angry.wav` / `_normal.wav`（/root/sw_work/hoppi_p6_recording/）**等用户听感确认**。早前 `PlayModeEmotionPairRecordingTests` 把 entry.volume 降到 0.5 才量出 rmsRatio 1.257（volume=1 时 volumeScale 1.2 被钳掉）；另有 `DialogVoicePlayerTests.EmotionOverride_*` |
+| 16 | 同一角色不同情绪具有可听辨的区别 | ⚠️ | **当前游戏配置整句录音** `PlayModeEmotionFullLineRecordingTests`（entry50002.volume=1 不改；教练 2→50002；同一完整台词 1003004/52；愤怒=原表 statename2=angry，普通=内存把该行 EmotionOverride 改「普通」）：愤怒 medianFreq 800 / rms 0.223 / 5 tick，普通 739 / 0.247 / 4 tick → **freqRatio 1.083、rmsRatio 0.903（volume 被 Clamp01 钳平）、intervalRatio 0.789**；对照录音 `emotion_line_<ts>_angry.wav` / `_normal.wav`（/root/sw_work/hoppi_p6_recording/）**等用户听感确认**。早前 `PlayModeEmotionPairRecordingTests` 把 entry.volume 降到 0.5 才量出 rmsRatio 1.257（volume=1 时 volumeScale 1.2 被钳掉）；另有 `DialogVoicePlayerTests.EmotionOverride_*` |（`8a3d792` 复核：教练仍 profile2→50002，`voice_coach_high.wav`、EmotionPresets、1003004/52 自 `ca628d1` 起均未改 → 该录音证据仍对应当前配置，只等用户人耳确认）
 | 17 | 说话人和旁听者同时改变表情时，仅说话人发声 | ✅ | `PlayModeDialogVoiceTests`（说话人解析按本句 side）、`DialogVoicePlayerTests`（旁白/无音色不响） |
 | 18 | 快速跳过、连续对话、关闭窗口没有残留声音 | ✅ | iso 实机录音（短句测试内）：打字中 `TypewriterEffect.Skip()` → 之后 RMS **0.0000**（之前 0.1337）；打字中 `Close<DialogWindow>` → 之后 RMS **0.0000**（之前 0.1305）；另有单测（`DialogVoicePlayerTests.Skipped_DoesNotCatchUp` 等） |
 | 19 | 音频配置缺失时游戏业务正常运行 | ✅ | `SceneInteractionAudioTests` 无效配置不响不抛、`CommonAudioTests.Config_...DefaultsToZero`、`AudioCatalogTests.TryGet_MissingId_ReturnsFalse` |

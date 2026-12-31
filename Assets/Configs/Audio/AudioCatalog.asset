@@ -365,6 +365,22 @@ MonoBehaviour:
     preload: 1
     maxInstances: 3
     remark: "\u4E3B\u83DC\u5355\u62F3\u51FB\u83DC\u5355\uFF08MainMenuPsdBuilder \u81EA\u52A8\u767B\u8BB0\uFF0C\u7A0B\u5E8F\u5408\u6210\u7684\u4E34\u65F6\u97F3\u6548\uFF0C\u53EF\u5728\u97F3\u9891\u7BA1\u7406\u5668\u91CC\u66FF\u6362\u8D44\u6E90\uFF09"
+  - id: 20013
+    displayName: "Task panel open 20013 (page flip)"
+    category: 1
+    clip:
+      m_AssetGUID: dca54f1fea5db8ae24ecf45765107f9d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    volume: 1
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 0
+    maxInstances: 1
+    remark: "\u4efb\u52a1\u9762\u677f\u6253\u5f00\u7ffb\u4e66\u58f0\uff08page_single_1_norm\uff09"
   - id: 50003
     displayName: "\u9ed8\u8ba4\u8bf4\u8bdd\u97f3\u6548 50003 \u00b7 dv01"
     category: 4

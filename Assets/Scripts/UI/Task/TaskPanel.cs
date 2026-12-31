@@ -7,6 +7,8 @@ public class TaskPanel : UIWindow
 {
     public override string ExclusiveGroup => "MainPanels";   // 背包与任务面板互斥，同时只显示一个
 
+    public override int PanelOpenSfxId => 20013;   // 打开任务面板：翻书声（AudioCatalog 20013）
+
     [SerializeField] private GameObject itemCell;
     [SerializeField] private GameObject cellContent;
     [SerializeField] private ScrollRect sv;

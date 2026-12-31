@@ -22,6 +22,9 @@ public abstract class UIWindow : MonoBehaviour
     /// <summary>面板开关是否播通用面板音效；悬浮提示框等默认关。</summary>
     public virtual bool PlaysPanelSound => true;
 
+    /// <summary>本面板打开时的专属音效编号（AudioCatalog id）；0 = 用 CommonAudioEvent.PanelOpen 的通用音效。</summary>
+    public virtual int PanelOpenSfxId => 0;
+
     public virtual void OnCreate(object args) { }
     public virtual void OnOpen(object args) { }
     public virtual void OnClose() { }

@@ -317,10 +317,16 @@ public class UIManager : MonoBehaviour
     }
 
     /// <summary>面板开关音效：只在窗口实际可见状态变化时调用（调用方负责判断），
-    /// 且窗口声明 PlaysPanelSound=false（如悬浮提示框）时静音。</summary>
+    /// 且窗口声明 PlaysPanelSound=false（如悬浮提示框）时静音。
+    /// 打开时窗口可用 PanelOpenSfxId 覆盖通用 PanelOpen 音效（如任务面板的翻书声）。</summary>
     private static void PlayPanelSound(UIWindow window, CommonAudioEvent evt)
     {
         if (window == null || !window.PlaysPanelSound) return;
+        if (evt == CommonAudioEvent.PanelOpen && window.PanelOpenSfxId > 0)
+        {
+            CommonAudio.PlayId(window.PanelOpenSfxId);
+            return;
+        }
         CommonAudio.Play(evt);
     }
 

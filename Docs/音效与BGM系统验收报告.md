@@ -20,6 +20,10 @@
 | P7 | 设置面板（两入口、双滑条、重启保留） | 通过（prefab/Addressable/主菜单入口/测试） |
 | P8 | 22 项必测场景 | 21 项 ✅ 有实测证据；1 项 ⚠️（#16 情绪可听辨，见 §四） |
 
+**最终状态（`8a3d792`）**：P0–P7 通过；P8 21✅/1⚠️（#16 只差用户人耳确认）；AudioCatalog 86 条与角色音色对应已核（§五 2）。
+
+**#16 最终结论：需用户实际听验** —— 自动化只能给量化指标（v2：freqRatio 1.224、8 tick、rmsRatio 1.005），听感判据（「同一角色不同情绪能听出区别」）必须以人耳为准：请听 `current_8a3d792_v2/cur_1003004_52_angry.wav` 与 `cur_1003004_52_normal.wav`。
+
 ---
 
 ## 二、本轮新增/修复（提交前）
@@ -86,16 +90,18 @@
 
 ### 其它已验证的量化证据
 
-- 隔离副本真实台词 1001004/1003004：河马 18 次、教练 33 次、旁白 0 次；河马→50001、教练→50002。
+- 隔离副本真实台词 1001004/1003004（**旧配置 ca628d1**）：河马 18 次、教练 33 次、旁白 0 次；河马→50001、教练→50002（现河马已换 50055–50066 打字机）。
 - 打字机：123 条台词多帧率重放异常 0；标点组合 2232 组通过。
 - `PlayFlowProbe`：同号续播进度不从头、战斗往返恢复进度、连续两次战斗引用不增长、多次切场景 `AudioListener==1`。
 
 ### 3.3 P6 真实混音录音验收（iso，`PlayModeDialogRecordingTests`）
 
+> **版本说明**：本节录音是 `ca628d1` 时期（按时间+情绪间隔倍率发声、标点硬停）的 **旧实现**证据；当前 `8a3d792` 文字驱动实现（`baseInterval` 最短间隔、标点不再硬停、`intervalScale/rhythmRandom` 不生效）的新录音见 §四 #15/#16 与 `/root/sw_work/hoppi_p6_recording/current_8a3d792/`。
+
 链路：`PlayFlowProbe` 进 GameplayState → `UIManager.Open<DialogWindow>(1003004)` → `DialogManagerUI.OnContent`
 → `TypewriterEffect` → `DialogVoiceService/DialogVoicePlayer` → `AudioManager.PlaySFX` → `AudioMixer`
 → 唯一 `AudioListener` 上的 `OnAudioFilterRead` 录混音（BGM 音量置 0）。
-人物音色：正式表已配（person：河马 1 / 教练 2；CharacterSoundProfile 50001/50002，`f21206d`）；本录音走 iso 测试库 `voice_hippo_low.wav` / `voice_coach_high.wav`（peak 0.5），测试时内存把两人 profileId 设为 1/2。
+人物音色（**旧配置 ca628d1**）：正式表已配（person：河马 1 / 教练 2；CharacterSoundProfile 50001/50002，`f21206d`；现河马 profile1=50055–50066）；本录音走 iso 测试库 `voice_hippo_low.wav` / `voice_coach_high.wav`（peak 0.5），测试时内存把两人 profileId 设为 1/2。
 
 产物：`dialog_1003004_rec.wav`（48kHz mono，14.34s，peak 0.364）+ `dialog_1003004_timeline.tsv`（**27,802 帧**逐帧 `maxVisibleCharacters/IsTyping/内容序号/dspTime`；首字声改 lead=0 之后的新录音）。
 
@@ -130,8 +136,8 @@
 | 12 | 快速连续切换地图，不出现旧音乐延迟覆盖新音乐 | ✅ | 同上：`快速折返后最终稳定在 10002`；`AudioManagerTests.PlayBgm_A_B_A_BackToCurrentCancelsPending_AndBDoseNotOverride` |
 | 13 | UI 按钮重复打开后不重复播放 | ✅ | `CommonAudioTests`（RepeatedOpenAndRebind_StillPlaysOncePerClick、ClickThatHidesItself_StillPlaysOnce…） |
 | 14 | 交互失败不播放成功音效 | ✅ | `SceneInteractionAudioTests`（Consume_NotEnough_NoSound、GainBuff_InvalidConfig_NoSound、Teleport_InvalidTarget_NoSound、EnterBattle_InvalidBattleConfig_NoSound_NoThrow、FailureWithOverride_StillNoSound 等） |
-| 15 | 角色基础音色能够区分 | ✅ | 录音验收同一段 WAV：教练 ~800Hz vs 河马 ~162Hz（过零率估频）；`PlayModeDialogVoiceTests.RealDialogs_...`（河马→50001、教练→50002、旁白 0）；`CharacterSoundProfileTests` |
-| 16 | 同一角色不同情绪具有可听辨的区别 | ⚠️ | **当前游戏配置整句录音** `PlayModeEmotionFullLineRecordingTests`（entry50002.volume=1 不改；教练 2→50002；同一完整台词 1003004/52；愤怒=原表 statename2=angry，普通=内存把该行 EmotionOverride 改「普通」）：愤怒 medianFreq 800 / rms 0.223 / 5 tick，普通 739 / 0.247 / 4 tick → **freqRatio 1.083、rmsRatio 0.903（volume 被 Clamp01 钳平）、intervalRatio 0.789**；对照录音 `emotion_line_<ts>_angry.wav` / `_normal.wav`（/root/sw_work/hoppi_p6_recording/）**等用户听感确认**。早前 `PlayModeEmotionPairRecordingTests` 把 entry.volume 降到 0.5 才量出 rmsRatio 1.257（volume=1 时 volumeScale 1.2 被钳掉）；另有 `DialogVoicePlayerTests.EmotionOverride_*` |
+| 15 | 角色基础音色能够区分 | ✅ | **当前 8a3d792 录音 v2**（`PlayModeCurrentEmotionRecordingTests`，`current_8a3d792_v2/`，每轮独立录音；v1 因缓冲累计作废）：`1003004/52` 教练(50002) 有效发声段过零估频 604Hz(愤怒)/493Hz(普通)、rms≈0.244；`1003004/55` 河马·打字机(50055–50066) **单句 24 次请求 / 11 个不同 id**、50001=0、估频 2414Hz、rms 0.071 → 明显可区分；`PlayModeDialogVoiceTests`（旧 50001/50002）、`CharacterSoundProfileTests` 仍保留。 |
+| 16 | 同一角色不同情绪具有可听辨的区别 | ⚠️ | **当前版本（8a3d792，文字驱动）v2 重录** `PlayModeCurrentEmotionRecordingTests`：同一句 1003004/52，愤怒（原表）vs 普通（内存 EmotionOverride=普通）——都 **8 tick**；有效发声 0.473s vs 0.525s（n 22686/25199，只算 |s|>0.005）；rms 0.244 vs 0.243（ratio 1.005，volume 1.2 被钳平）；过零估频 604 vs 493Hz → **freqRatio 1.224**；导出只含该句 WAV `current_8a3d792_v2/cur_1003004_52_angry.wav` / `cur_1003004_52_normal.wav` + timeline，**等用户听感确认**。旧版 ca628d1 证据已作废（旧算法）；v1 录音（`current_8a3d792/`）因缓冲累计作废、保留原样。 |
 | 17 | 说话人和旁听者同时改变表情时，仅说话人发声 | ✅ | `PlayModeDialogVoiceTests`（说话人解析按本句 side）、`DialogVoicePlayerTests`（旁白/无音色不响） |
 | 18 | 快速跳过、连续对话、关闭窗口没有残留声音 | ✅ | iso 实机录音（短句测试内）：打字中 `TypewriterEffect.Skip()` → 之后 RMS **0.0000**（之前 0.1337）；打字中 `Close<DialogWindow>` → 之后 RMS **0.0000**（之前 0.1305）；另有单测（`DialogVoicePlayerTests.Skipped_DoesNotCatchUp` 等） |
 | 19 | 音频配置缺失时游戏业务正常运行 | ✅ | `SceneInteractionAudioTests` 无效配置不响不抛、`CommonAudioTests.Config_...DefaultsToZero`、`AudioCatalogTests.TryGet_MissingId_ReturnsFalse` |
@@ -147,8 +153,8 @@
 
 1. **真实混音录音（自动化）已做**：见 §3.3（WAV + 逐帧时间轴）；**人耳听感**与正式素材替换后的实际听感仍未确认。
    - 复跑：iso `-testPlatform PlayMode -testFilter PlayModeDialogRecordingTests`，产物在 `play_iso/recording/`。
-2. **素材现状（`3a3379f` / `f21206d` 之后；含 2026-12-29 河马新音色）**：12 条临时测试音已进主仓并接通（**主仓 `AudioCatalog` 现 22 条**：12 条音频系统 + 主菜单 10 条 20003–20012，随「菜单ui」提交；iso 已同步主仓版本；`CommonAudioConfig.battle*` = 30001–30004；scene bgmId：Staff Lounge/Init 10001、Battle 10003、Doomed Hospital 10004；person DialogSoundProfileId：河马 1、教练 2，其余 10 人仍 0）。**仍是临时素材**，正式素材待替换；其余角色/场景编号为 0 → 对应处静音。 **河马新音色（50003–50024，22 条 DefaultVoice dv01–dv22）**：`c1163f5` 里已在 `AudioCatalog`（44 条）+ `CharacterSoundProfile`(profile1 22 条) 指向这批新音，但 `AudioDialog` 组没注册（0/22）→ 已用 `AddressableAutoSetup.Setup` 补注册 `AudioDialog` 22 条；iso 实测 **22/22 可加载**（Addressables.LoadAssetAsync<AudioClip> Succeeded），真实对话 1003004 录音（`hippo_voice_1003004_rec.wav`）peak 0.706、`50003–50024` 共请求 **74** 次、**22 个 id 全覆盖**、`50001` 请求 0；profile1 baseSoundIds=22 条（50003..50024）。
-3. **听感相关**：#3、#16 以及循环接缝、片段截取精度、真实素材下的音色区分，均未做人耳确认。
+2. **素材现状（截至 `8a3d792`，2026-12-29）**：**主仓 `AudioCatalog` 现 86 条** = 12 条基础（10001–10004、20001/20002、30001–30004、50001/50002）+ 主菜单 10 条（20003–20012）+ 对话音效 64 条。**最新角色音色对应关系**：`CharacterSoundProfile_Default` (profileId 0) 路人默认 **50003–50024**（22）；`CharacterSoundProfile` (1) 河马音色·打字机 **50055–50066**（12，`e5513b9` 河马改打字机）；`CharacterSoundProfile_Alien` (3) 外星人 **50025–50054**（30，`1f63bf5` 补进 AudioDialog，之前只加 Catalog 引用没登记 Addressables → 不响）；`CharacterSoundProfile_Coach` (2) 教练 50002；TbPerson：河马 1、教练 2、alien_01/alien_02 3，其余 0 → 落到默认(路人)；`CommonAudioConfig.battle*` 30001–30004；scene bgmId：Staff Lounge/Init 10001、Battle 10003、Doomed Hospital 10004。**仍是临时素材**，正式素材待替换；其它编号 0 → 静音。**录音证据版本区分**：`hippo_voice_1003004_rec.wav`（peak 0.706、50003–50024 请求 74 次、22 id 全覆盖、50001=0、22/22 可加载）是 `e5513b9` **之前**的旧配置（当时 50003–50024 挂在河马 profile1）录的，只能证明「河马 profile → Addressables → 真实对话发声」这条链路；**当前配置**（河马→50055–50066 打字机 12 条，50003–50024 改属路人默认）**已重录**：见 #15/#16 与 `current_8a3d792_v2/`（v2 每轮独立录音；v1 `current_8a3d792/` 因缓冲累计作废，原样保留）。
+3. **听感相关**：#3、#16 以及循环接缝、片段截取精度、真实素材下的音色区分，均未做人耳确认。**#16 为唯一挂起项：需用户实际听验 v2 录音**（`current_8a3d792_v2/cur_1003004_52_angry.wav` vs `_normal.wav`）。
 4. **键盘物理输入**：批处理无焦点下 `InputAction.WasPressedThisFrame()` 恒 false，键盘实机验收待编辑器里做（`SceneTip`/按钮的键盘确认已在 EditMode 覆盖同一出口）。
 4b. **真实 Interactable 三入口（鼠标/键盘/自动触发）与物品/Buff 完整 Play 流程**：自动触发 ✅ `PlayModeInteractableAutoTriggerTests`（OuterCity coach → 1005001、30001 恰好 1 次）。**鼠标入口 ✅**（真实 UGUI：屏幕坐标 + `RaycastAll` 首命中必须就是该按钮 → `ExecuteEvents` 派发，不调 `onClick.Invoke()`）：`PlayModeInteractablePickupTests`（BehindMoon brain：hint 首命中 ButtonText→btn_1；点击→20001=0/30001=0/**30002=1**/30003=0，GetItemCount(1009)+1、OnItemChanged(Added,1009) 1 次、state 0、hint 隐藏、SceneTip 出现→确认按钮首命中 ButtonText→btn_1→20001=1→state=1 且 SaveManager=1→再进入 count 不变）；`PlayModeInteractableBuffTests`（Gym Challenger：hint→30003=1、HasBuff(1)=true、OnBuffChanged 1 次→`Gain_buff/Border/btn_1` 确认→20001=1→收起、HasActiveTip=false→2.4s 无重复结算）；`PlayModeInteractableBuffTimeoutTests`（不点确认：1s 仍显示/HasActiveTip=true/_settled=false/_onSettled 挂起；2.5s 自动收起、HasActiveTip=false、HasBuff 仍 true、四路音效增量全 0；_settled=true、_onSettled=null 结算一次）。**存档隔离（全部 6 个用例统一）**：`PlayModeInteractable` 下的 AutoTrigger/Buff/BuffTimeout/Pickup/Keyboard/Probe 都在开头走 `IsoTestSaveIsolation.Begin(name)`（`SavePathOverride` → scratch `iso_test_saves/<name>.json` + `ClearSave()`）；TearDown **不**恢复 null（GameApp 销毁时会自动保存 → 仍写临时文件），实测 `存档已保存: …/iso_test_saves/probe.json`、iso 正式存档 `…/HippoIsoTest/Hippo Epic ISO/save.json` 修改时间未变。**键盘入口 ✅（Input System 原生注入）**：`PlayModeInteractableKeyboardTests` 临时 `backgroundBehavior=IgnoreFocus`+`editorInputBehaviorInPlayMode=AllDeviceInputAlwaysGoesToGameView`、`AddDevice<Keyboard>`、`QueueStateEvent(new KeyboardState(Key.E))`（退出时移除设备并恢复设置）：第一次 E → `30003=1` HasBuff true、`OnBuffChanged` 1 次、Gain_buff 显示；第二次 E → `20001=1`、30003/30001/30002 全 0、HasActiveTip false、node 收起（确认帧 return 不再触发交互）；再等 3 帧无额外音效。**六条同轮 6/6 通过**。物理键盘手按仍单独标注未做。
 5. **正式 Addressables 真资源加载**：仅测试编号/测试音走通，正式资源未验。

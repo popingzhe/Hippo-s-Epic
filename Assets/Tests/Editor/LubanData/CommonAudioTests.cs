@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -18,14 +19,22 @@ class CommonAudioTests
     private readonly List<(int id, float vol)> _calls = new List<(int id, float vol)>();
     private readonly List<Object> _cleanup = new List<Object>();
     private AudioManager _audio;
+    private AudioManager _prevAudio;
     private CommonAudioConfig _cfg;
+    private System.Action<int, float> _savedSink;
+    private List<string> _savedBattleLoggerEntries;
 
     [SetUp]
     public void SetUp()
     {
         _calls.Clear();
         _cleanup.Clear();
+
+        _savedSink = CommonAudio.PlaySink;
         CommonAudio.PlaySink = (id, v) => _calls.Add((id, v));
+
+        _savedBattleLoggerEntries = BattleLogger.Entries;
+        BattleLogger.Entries = new List<string>();
 
         // 默认路径靠 AudioManager 上的 CommonAudioConfig 解析：测试配置 buttonClick = 20001
         _cfg = ScriptableObject.CreateInstance<CommonAudioConfig>();
@@ -34,14 +43,17 @@ class CommonAudioTests
         SerializedObject so = new SerializedObject(_audio);
         so.FindProperty("commonAudioConfig").objectReferenceValue = _cfg;
         so.ApplyModifiedPropertiesWithoutUndo();
+        ManagerRegistry.TryGet<AudioManager>(out _prevAudio);
         ManagerRegistry.Register(_audio);
     }
 
     [TearDown]
     public void TearDown()
     {
-        CommonAudio.PlaySink = null;
-        ManagerRegistry.Unregister<AudioManager>();
+        CommonAudio.PlaySink = _savedSink;
+        BattleLogger.Entries = _savedBattleLoggerEntries;
+        if (_prevAudio != null) ManagerRegistry.Register(_prevAudio);
+        else ManagerRegistry.Unregister<AudioManager>();
         foreach (Object o in _cleanup)
             if (o != null) Object.DestroyImmediate(o);
         _cleanup.Clear();
@@ -350,6 +362,398 @@ class CommonAudioTests
     }
 
     // ------------------------------------------------------------------
+    // 新增事件：UISelect / UIBack / BattleHeavyHit / BattleQuip / BattleSting
+    // ------------------------------------------------------------------
+
+    [Test]
+    public void Config_Get_MapsAppendedEvents_AndDefaultsToZero()
+    {
+        CommonAudioConfig cfg = ScriptableObject.CreateInstance<CommonAudioConfig>();
+        cfg.uiSelect = 20014;
+        cfg.uiBack = 20015;
+        cfg.battleHeavyHit = 40001;
+        cfg.battleQuip = 40002;
+        cfg.battleSting = 40003;
+
+        Assert.AreEqual(20014, cfg.Get(CommonAudioEvent.UISelect));
+        Assert.AreEqual(20015, cfg.Get(CommonAudioEvent.UIBack));
+        Assert.AreEqual(40001, cfg.Get(CommonAudioEvent.BattleHeavyHit));
+        Assert.AreEqual(40002, cfg.Get(CommonAudioEvent.BattleQuip));
+        Assert.AreEqual(40003, cfg.Get(CommonAudioEvent.BattleSting));
+
+        Assert.AreEqual(11, (int)CommonAudioEvent.BattleLose);
+        Assert.AreEqual(12, (int)CommonAudioEvent.UISelect);
+        Assert.AreEqual(16, (int)CommonAudioEvent.BattleSting);
+
+        CommonAudioConfig empty = ScriptableObject.CreateInstance<CommonAudioConfig>();
+        Assert.AreEqual(0, empty.Get(CommonAudioEvent.UISelect));
+        Assert.AreEqual(0, empty.Get(CommonAudioEvent.BattleSting));
+        Object.DestroyImmediate(empty);
+        Object.DestroyImmediate(cfg);
+    }
+
+    // ------------------------------------------------------------------
+    // Toggle 用户输入音（真实 UGUI 分发）
+    // ------------------------------------------------------------------
+
+    [Test]
+    public void Toggle_LeftClick_SelectThenBack_EachOnce()
+    {
+        _cfg.uiSelect = 20014;
+        _cfg.uiBack = 20015;
+        Toggle t = NewToggle();
+
+        LeftClick(t.gameObject);
+        Assert.IsTrue(t.isOn);
+        CollectionAssert.AreEqual(new[] { 20014 }, Ids());
+
+        LeftClick(t.gameObject);
+        Assert.IsFalse(t.isOn);
+        CollectionAssert.AreEqual(new[] { 20014, 20015 }, Ids());
+    }
+
+    [Test]
+    public void Toggle_RightMiddleDraggingDisabled_DoNotPlay()
+    {
+        _cfg.uiSelect = 20014;
+        _cfg.uiBack = 20015;
+        Toggle t = NewToggle();
+
+        foreach (var btn in new[] { PointerEventData.InputButton.Right, PointerEventData.InputButton.Middle })
+        {
+            var ped = new PointerEventData(null) { button = btn };
+            ExecuteEvents.Execute(t.gameObject, ped, ExecuteEvents.pointerClickHandler);
+        }
+        Assert.AreEqual(0, _calls.Count, "右键/中键不出声");
+        Assert.IsFalse(t.isOn, "右键/中键不应切换");
+
+        // 拖动中的 pointerClick（EventSystem 正常不会派发，这里直接注入反例）
+        var drag = new PointerEventData(null) { button = PointerEventData.InputButton.Left, dragging = true };
+        ExecuteEvents.Execute(t.gameObject, drag, ExecuteEvents.pointerClickHandler);
+        Assert.AreEqual(0, _calls.Count, "dragging 状态不响");
+        t.SetIsOnWithoutNotify(false);
+
+        t.interactable = false;
+        LeftClick(t.gameObject);
+        ExecuteEvents.Execute(t.gameObject, new BaseEventData(null), ExecuteEvents.submitHandler);
+        Assert.AreEqual(0, _calls.Count, "禁用 Toggle 不出声");
+        Assert.IsFalse(t.isOn);
+    }
+
+    [Test]
+    public void Toggle_KeyboardSubmit_PlaysSelectAndBack()
+    {
+        _cfg.uiSelect = 20014;
+        _cfg.uiBack = 20015;
+        Toggle t = NewToggle();
+
+        ExecuteEvents.Execute(t.gameObject, new BaseEventData(null), ExecuteEvents.submitHandler);
+        Assert.IsTrue(t.isOn);
+        CollectionAssert.AreEqual(new[] { 20014 }, Ids());
+
+        ExecuteEvents.Execute(t.gameObject, new BaseEventData(null), ExecuteEvents.submitHandler);
+        Assert.IsFalse(t.isOn);
+        CollectionAssert.AreEqual(new[] { 20014, 20015 }, Ids());
+    }
+
+    [Test]
+    public void Toggle_ProgrammaticIsOn_DoesNotPlay()
+    {
+        _cfg.uiSelect = 20014;
+        _cfg.uiBack = 20015;
+        Toggle t = NewToggle();
+
+        t.SetIsOnWithoutNotify(true);
+        t.SetIsOnWithoutNotify(false);
+        // 直接写 isOn 会触发 onValueChanged，但本组件只认用户输入，不能只听 onValueChanged
+        t.isOn = true;
+        t.isOn = false;
+
+        Assert.AreEqual(0, _calls.Count, "程序设 isOn 不应出声");
+    }
+
+    [Test]
+    public void ToggleGroup_MutualExclusion_OnlyClickedTogglePlays()
+    {
+        _cfg.uiSelect = 20014;
+        _cfg.uiBack = 20015;
+        var groupGo = new GameObject("toggleGroup");
+        _cleanup.Add(groupGo);
+        ToggleGroup group = groupGo.AddComponent<ToggleGroup>();
+        group.allowSwitchOff = true;
+
+        Toggle a = NewToggle("a");
+        Toggle b = NewToggle("b");
+        a.group = group;
+        b.group = group;
+
+        LeftClick(a.gameObject);
+        Assert.IsTrue(a.isOn);
+        CollectionAssert.AreEqual(new[] { 20014 }, Ids());
+
+        LeftClick(b.gameObject);   // 互斥把 a 关掉
+        Assert.IsTrue(b.isOn);
+        Assert.IsFalse(a.isOn);
+        CollectionAssert.AreEqual(new[] { 20014, 20014 }, Ids(), "互斥关旧项不能播退回音");
+
+        LeftClick(b.gameObject);   // 再点 b 取消
+        Assert.IsFalse(b.isOn);
+        CollectionAssert.AreEqual(new[] { 20014, 20014, 20015 }, Ids());
+    }
+
+    [Test]
+    public void Toggle_Ensure_IsIdempotent_AndSingleSound()
+    {
+        _cfg.uiSelect = 20014;
+        Toggle t = NewToggle("toggle", withAudio: false);
+
+        UIAudioTrigger.EnsureToggle(t);
+        UIAudioTrigger.EnsureToggle(t);
+        UIAudioTrigger.EnsureToggle(t);
+
+        Assert.AreEqual(1, t.GetComponents<UIToggleAudio>().Length);
+        LeftClick(t.gameObject);
+        Assert.AreEqual(1, _calls.Count);
+    }
+
+    // ------------------------------------------------------------------
+    // 战斗辅助：起手音选择（按已加载技能配置，不按 id/名字特判）
+    // ------------------------------------------------------------------
+
+    [Test]
+    public void BattleStartSfx_LoadedSkillConfig_SelectsQuipOrAttack_AndBuffSilent()
+    {
+        _cfg.battleAttack = 30001;
+        _cfg.battleQuip = 40002;
+        cfg.Tables tables = TestDataLoader.LoadTables();
+
+        BattleManager.PlaySkillStartSfx(tables, 4);       // 铁拳头：物理 actiontype=0
+        BattleManager.PlaySkillStartSfx(tables, 9);       // 嘴炮：actiontype=1
+        BattleManager.PlaySkillStartSfx(tables, 10);      // 阴阳怪气：actiontype=1
+        BattleManager.PlaySkillStartSfx(tables, 11);      // 骂街：actiontype=1
+        BattleManager.PlaySkillStartSfx(tables, 1);       // 铁头功：纯 Buff（无声）
+        BattleManager.PlaySkillStartSfx(tables, 0);       // 普通攻击
+        BattleManager.PlaySkillStartSfx(tables, 99999);   // 技能表缺失 → 原回退
+        BattleManager.PlaySkillStartSfx(null, 9);         // 表缺失 → 原回退
+
+        CollectionAssert.AreEqual(
+            new[] { 30001, 40002, 40002, 40002, 30001, 30001, 30001 }, Ids());
+    }
+
+    [Test]
+    public void BattleStartSfx_QuipUnconfigured_FallsBackToAttack()
+    {
+        _cfg.battleAttack = 30001;
+        _cfg.battleQuip = 0;
+        cfg.Tables tables = TestDataLoader.LoadTables();
+
+        BattleManager.PlaySkillStartSfx(tables, 9);
+
+        CollectionAssert.AreEqual(new[] { 30001 }, Ids());
+    }
+
+    // ------------------------------------------------------------------
+    // 战斗命中音：普通/重击/言语 sting/回退/零伤害纯治疗失效
+    // ------------------------------------------------------------------
+
+    [Test]
+    public void BattleHit_ResolvePendingHits_NormalBatchPlaysOnce()
+    {
+        _cfg.battleHit = 30002;
+        _cfg.battleHeavyHit = 40001;
+        var bm = new BattleManager();
+        BattleUnit actor = NewBattleUnit(50);
+        BattleUnit t1 = NewBattleUnit(20);
+        BattleUnit t2 = NewBattleUnit(20);
+
+        bm.QueuePendingHit(actor, t1, 5, false, 0);
+        bm.QueuePendingHit(actor, t2, 4, false, 0);
+        bm.ResolvePendingHits();
+
+        CollectionAssert.AreEqual(new[] { 30002 }, Ids(), "同批多目标只响一次普通命中");
+        Assert.AreEqual(15, t1.Stats.Hp);
+        Assert.AreEqual(16, t2.Stats.Hp);
+    }
+
+    [Test]
+    public void BattleHit_ResolvePendingHits_PositiveLethal_PlaysHeavyOnce()
+    {
+        _cfg.battleHit = 30002;
+        _cfg.battleHeavyHit = 40001;
+        var bm = new BattleManager();
+        BattleUnit actor = NewBattleUnit(50);
+        BattleUnit t1 = NewBattleUnit(5);
+        BattleUnit t2 = NewBattleUnit(20);
+
+        bm.QueuePendingHit(actor, t1, 10, false, 0);   // 击杀
+        bm.QueuePendingHit(actor, t2, 6, false, 0);    // 普通伤害
+        bm.ResolvePendingHits();
+
+        CollectionAssert.AreEqual(new[] { 40001 }, Ids(), "整批只响一次重击");
+        Assert.IsFalse(t1.IsAlive);
+        Assert.AreEqual(0, t1.Stats.Hp);
+        Assert.AreEqual(14, t2.Stats.Hp);
+    }
+
+    [Test]
+    public void BattleHit_ResolvePendingHits_HeavyUnconfigured_FallsBackToHit()
+    {
+        _cfg.battleHit = 30002;
+        _cfg.battleHeavyHit = 0;
+        var bm = new BattleManager();
+        BattleUnit actor = NewBattleUnit(50);
+        BattleUnit t = NewBattleUnit(5);
+
+        bm.QueuePendingHit(actor, t, 10, false, 0);
+        bm.ResolvePendingHits();
+
+        CollectionAssert.AreEqual(new[] { 30002 }, Ids());
+        Assert.IsFalse(t.IsAlive);
+    }
+
+    [Test]
+    public void BattleHit_ResolvePendingHits_ZeroHealInvalid_StaySilent()
+    {
+        _cfg.battleHit = 30002;
+        _cfg.battleHeavyHit = 40001;
+        _cfg.battleSting = 40003;
+        var bm = new BattleManager();
+        BattleUnit actor = NewBattleUnit(50);
+
+        BattleUnit zero = NewBattleUnit(20);
+        bm.QueuePendingHit(actor, zero, 0, false, 0);
+        bm.ResolvePendingHits();
+        Assert.AreEqual(0, _calls.Count, "零伤害不触发命中/重击");
+
+        BattleUnit heal = NewBattleUnit(10);
+        bm.QueuePendingHit(actor, heal, 5, true, 0);
+        bm.ResolvePendingHits();
+        Assert.AreEqual(0, _calls.Count, "纯治疗不触发命中/重击");
+        Assert.AreEqual(15, heal.Stats.Hp);
+
+        BattleUnit dead = NewBattleUnit(0);
+        dead.IsAlive = false;
+        bm.QueuePendingHit(actor, dead, 10, false, 0);
+        bm.ResolvePendingHits();
+        Assert.AreEqual(0, _calls.Count, "已失效目标不入队/不出声");
+    }
+
+    [Test]
+    public void BattleHit_ResolvePendingHits_VerbalUsesSting_EvenOnKill()
+    {
+        _cfg.battleHit = 30002;
+        _cfg.battleHeavyHit = 40001;
+        _cfg.battleSting = 40003;
+        var bm = new BattleManager();
+        BattleUnit actor = NewBattleUnit(50);
+
+        BattleUnit t1 = NewBattleUnit(20);
+        bm.QueuePendingHit(actor, t1, 6, false, 0, true);   // 言语非击杀
+        bm.ResolvePendingHits();
+        CollectionAssert.AreEqual(new[] { 40003 }, Ids());
+        Assert.AreEqual(14, t1.Stats.Hp);
+
+        _calls.Clear();
+        BattleUnit t2 = NewBattleUnit(5);
+        bm.QueuePendingHit(actor, t2, 9, false, 0, true);   // 言语击杀
+        bm.ResolvePendingHits();
+        CollectionAssert.AreEqual(new[] { 40003 }, Ids(), "言语击倒仍用 sting，不播拳击重击");
+        Assert.IsFalse(t2.IsAlive);
+
+        _calls.Clear();
+        _cfg.battleSting = 0;
+        BattleUnit t3 = NewBattleUnit(5);
+        bm.QueuePendingHit(actor, t3, 9, false, 0, true);   // 未配置 sting → 回退普通命中
+        bm.ResolvePendingHits();
+        CollectionAssert.AreEqual(new[] { 30002 }, Ids());
+    }
+
+    // ------------------------------------------------------------------
+    // ExecuteItem：直接正伤害按行动一次（重击/普通/治疗静音）
+    // ------------------------------------------------------------------
+
+    [Test]
+    public void ItemExecute_DirectDamage_NormalLethalHealAndFallback()
+    {
+        _cfg.battleHit = 30002;
+        _cfg.battleHeavyHit = 40001;
+
+        // 隔离 BagManager.Instance：ExecuteItem 会 RemoveItem，绝不能碰真实背包单例
+        FieldInfo bagInstanceField = typeof(BagManager).GetField("_instance",
+            BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.IsNotNull(bagInstanceField, "BagManager._instance not found");
+        object oldBagInstance = bagInstanceField.GetValue(null);
+
+        // 隔离 ConditionSystem.Instance：BagManager.Add/RemoveItem 会通知全局条件系统
+        FieldInfo conditionInstanceField = typeof(ConditionSystem).GetField("_instance",
+            BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.IsNotNull(conditionInstanceField, "ConditionSystem._instance not found");
+        object oldConditionInstance = conditionInstanceField.GetValue(null);
+
+        ManagerRegistry.TryGet<DataTableManager>(out DataTableManager prevDtm);
+        FieldInfo tablesField = typeof(DataTableManager).GetField("<Tables>k__BackingField",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(tablesField, "DataTableManager.Tables backing field not found");
+
+        try
+        {
+            conditionInstanceField.SetValue(null, new ConditionSystem());
+            var isolatedBag = new BagManager();
+            bagInstanceField.SetValue(null, isolatedBag);
+
+            var dtmGo = new GameObject("dtm_CommonAudioTest");
+            _cleanup.Add(dtmGo);
+            var dtm = dtmGo.AddComponent<DataTableManager>();
+            tablesField.SetValue(dtm, TestDataLoader.LoadTables());
+            ManagerRegistry.Register(dtm);
+
+            Assert.AreSame(isolatedBag, BagManager.Instance, "测试必须使用隔离背包实例");
+            isolatedBag.AddItem(12, 4);   // 隔离实例放鞭炮，验证 RemoveItem 只扣临时背包
+            isolatedBag.AddItem(13, 1);   // 临时绷带，治疗用例同样只动隔离背包
+            MethodInfo executeItem = typeof(BattleManager).GetMethod("ExecuteItem",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(executeItem, "BattleManager.ExecuteItem not found");
+            var bm = new BattleManager();
+            BattleUnit actor = NewBattleUnit(50);
+
+            // 鞭炮 12：5 物理伤害（+buff29）；高血量 → 普通命中一次
+            BattleUnit t1 = NewBattleUnit(20);
+            executeItem.Invoke(bm, new object[] { actor, 12, new List<BattleUnit> { t1 } });
+            CollectionAssert.AreEqual(new[] { 30002 }, Ids());
+            Assert.AreEqual(15, t1.Stats.Hp);
+            Assert.AreEqual(3, isolatedBag.GetItemCount(12), "消耗只发生在隔离背包");
+
+            _calls.Clear();
+            // 低血量击杀 → 重击一次
+            BattleUnit t2 = NewBattleUnit(3);
+            executeItem.Invoke(bm, new object[] { actor, 12, new List<BattleUnit> { t2 } });
+            CollectionAssert.AreEqual(new[] { 40001 }, Ids());
+            Assert.IsFalse(t2.IsAlive);
+
+            _calls.Clear();
+            // 绷带 13：纯治疗 → 无声
+            BattleUnit t3 = NewBattleUnit(10);
+            executeItem.Invoke(bm, new object[] { actor, 13, new List<BattleUnit> { t3 } });
+            Assert.AreEqual(0, _calls.Count, "纯治疗物品不出命中音");
+            Assert.AreEqual(20, t3.Stats.Hp);
+
+            _calls.Clear();
+            // 重击未配置 → 回退普通命中
+            _cfg.battleHeavyHit = 0;
+            BattleUnit t4 = NewBattleUnit(3);
+            executeItem.Invoke(bm, new object[] { actor, 12, new List<BattleUnit> { t4 } });
+            CollectionAssert.AreEqual(new[] { 30002 }, Ids());
+        }
+        finally
+        {
+            bagInstanceField.SetValue(null, oldBagInstance);
+            conditionInstanceField.SetValue(null, oldConditionInstance);
+            if (prevDtm != null) ManagerRegistry.Register(prevDtm);
+            else ManagerRegistry.Unregister<DataTableManager>();
+        }
+    }
+
+    // ------------------------------------------------------------------
     // helpers
     // ------------------------------------------------------------------
 
@@ -359,6 +763,36 @@ class CommonAudioTests
         _cleanup.Add(go);
         UIAudioTrigger.Ensure(go.AddComponent<Button>());
         return go;
+    }
+
+    private Toggle NewToggle(string name = "toggle", bool withAudio = true)
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        _cleanup.Add(go);
+        Toggle t = go.AddComponent<Toggle>();
+        t.SetIsOnWithoutNotify(false);   // 统一初始态（不触发 onValueChanged）
+        if (withAudio) UIAudioTrigger.EnsureToggle(t);
+        return t;
+    }
+
+    private static BattleUnit NewBattleUnit(int hp)
+    {
+        var stats = new CharacterStats { Hp = hp, Creatorwilling = 50 };
+        return new BattleUnit
+        {
+            PersonId = 1,
+            Stats = stats,
+            UnitBuffs = new BuffManager(stats),
+            IsAlive = true,
+            SlotIndex = 4
+        };
+    }
+
+    private int[] Ids()
+    {
+        var ids = new int[_calls.Count];
+        for (int i = 0; i < ids.Length; i++) ids[i] = _calls[i].id;
+        return ids;
     }
 
     private static void LeftClick(GameObject go)

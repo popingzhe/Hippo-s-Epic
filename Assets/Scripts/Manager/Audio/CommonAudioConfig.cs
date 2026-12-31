@@ -15,6 +15,11 @@ public enum CommonAudioEvent
     BattleHit = 9,
     BattleWin = 10,
     BattleLose = 11,
+    UISelect = 12,
+    UIBack = 13,
+    BattleHeavyHit = 14,
+    BattleQuip = 15,
+    BattleSting = 16,
 }
 
 /// <summary>通用操作音效编号表：每个事件一个音频编号，全部允许不配置(0)。</summary>
@@ -33,6 +38,11 @@ public class CommonAudioConfig : ScriptableObject
     [Tooltip("实际命中")] public int battleHit;
     [Tooltip("战斗胜利")] public int battleWin;
     [Tooltip("战斗失败")] public int battleLose;
+    [Tooltip("UI 选中（Toggle 打开/选中项）")] public int uiSelect;
+    [Tooltip("UI 退回（Toggle 再次关闭 / Esc 取消）")] public int uiBack;
+    [Tooltip("战斗重击（命中击杀）")] public int battleHeavyHit;
+    [Tooltip("战斗言语起手（咄咄逼人）")] public int battleQuip;
+    [Tooltip("战斗言语命中（咄咄逼人）")] public int battleSting;
 
     public int Get(CommonAudioEvent evt)
     {
@@ -50,6 +60,11 @@ public class CommonAudioConfig : ScriptableObject
             case CommonAudioEvent.BattleHit: return battleHit;
             case CommonAudioEvent.BattleWin: return battleWin;
             case CommonAudioEvent.BattleLose: return battleLose;
+            case CommonAudioEvent.UISelect: return uiSelect;
+            case CommonAudioEvent.UIBack: return uiBack;
+            case CommonAudioEvent.BattleHeavyHit: return battleHeavyHit;
+            case CommonAudioEvent.BattleQuip: return battleQuip;
+            case CommonAudioEvent.BattleSting: return battleSting;
             default: return 0;
         }
     }

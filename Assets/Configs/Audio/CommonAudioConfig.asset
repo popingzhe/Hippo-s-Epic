@@ -15,7 +15,7 @@ MonoBehaviour:
   buttonClick: 20001
   panelOpen: 0
   panelClose: 0
-  interact: 0
+  interact: 30005
   pickup: 0
   gainBuff: 0
   consume: 0
@@ -24,3 +24,8 @@ MonoBehaviour:
   battleHit: 30002
   battleWin: 30003
   battleLose: 30004
+  uiSelect: 20014
+  uiBack: 20015
+  battleHeavyHit: 40001
+  battleQuip: 40002
+  battleSting: 40003

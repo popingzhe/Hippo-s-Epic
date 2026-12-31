@@ -90,6 +90,9 @@ public class BagItem : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, I
             return;
         }
 
+        if (eventData.button == PointerEventData.InputButton.Left && !eventData.dragging)
+            CommonAudio.Play(CommonAudioEvent.UISelect);   // 实际左键点选一声（右键/拖拽保持原业务）
+
         PlayClickShake();
         onClick?.Invoke(this);
     }

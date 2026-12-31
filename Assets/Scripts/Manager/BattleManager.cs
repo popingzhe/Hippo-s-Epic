@@ -105,14 +105,22 @@ public class BattleManager
         public int Amount;
         public bool IsHeal;
         public int BuffId;
+        /// <summary>是否言语命中（技能 actiontype==1：嘴炮/阴阳怪气/骂街）</summary>
+        public bool IsVerbal;
 
         public PendingHit(BattleUnit actor, BattleUnit target, int amount, bool isHeal, int buffId)
+            : this(actor, target, amount, isHeal, buffId, false)
+        {
+        }
+
+        public PendingHit(BattleUnit actor, BattleUnit target, int amount, bool isHeal, int buffId, bool isVerbal)
         {
             Actor = actor;
             Target = target;
             Amount = amount;
             IsHeal = isHeal;
             BuffId = buffId;
+            IsVerbal = isVerbal;
         }
     }
 
@@ -123,8 +131,14 @@ public class BattleManager
     /// </summary>
     public void QueuePendingHit(BattleUnit actor, BattleUnit target, int amount, bool isHeal, int buffId)
     {
+        QueuePendingHit(actor, target, amount, isHeal, buffId, false);
+    }
+
+    /// <summary>带「是否言语（行动分类 actiontype==1）」标记的命中暂存；原 5 参公开签名保持不变。</summary>
+    public void QueuePendingHit(BattleUnit actor, BattleUnit target, int amount, bool isHeal, int buffId, bool isVerbal)
+    {
         if (target == null || !target.IsAlive) return;
-        _pendingHits.Add(new PendingHit(actor, target, amount, isHeal, buffId));
+        _pendingHits.Add(new PendingHit(actor, target, amount, isHeal, buffId, isVerbal));
     }
 
     /// <summary>
@@ -135,6 +149,8 @@ public class BattleManager
         if (_pendingHits.Count == 0) return;
 
         bool anyDamage = false;
+        bool anyKill = false;
+        bool anyVerbal = false;
 
         foreach (var hit in _pendingHits)
         {
@@ -146,9 +162,17 @@ public class BattleManager
             }
             else
             {
-                anyDamage = true;   // 实际命中（纯治疗不置位）
                 ApplyDamage(hit.Actor, hit.Target, hit.Amount);
+                bool killedByHit = !hit.Target.IsAlive;   // 应用前必为活目标（上面已筛掉死目标）
                 TriggerBuffs(hit.Target, BuffTrigger.OnHit);
+
+                // 有效正伤害才计命中音：零伤害/纯治疗/失效目标不触发；命中后从活变死则整批按重击处理
+                if (hit.Amount > 0)
+                {
+                    anyDamage = true;
+                    if (hit.IsVerbal) anyVerbal = true;
+                    if (killedByHit) anyKill = true;
+                }
             }
 
             if (hit.BuffId > 0)
@@ -160,9 +184,51 @@ public class BattleManager
 
         _pendingHits.Clear();
 
-        // P5.3 实际命中：一次结算批次只响一次（范围攻击按批次去重）；纯治疗 / 无有效目标不播
+        // 一次结算批次只响一次（范围同批去重）：言语命中→BattleSting（击倒也用 sting）；物理命中→重击/普通；未配置逐级回退普通命中
         if (anyDamage)
-            CommonAudio.Play(CommonAudioEvent.BattleHit);
+            PlayBattleHitSfx(anyVerbal, anyKill);
+    }
+
+    /// <summary>命中音统一出口：言语命中优先 BattleSting；物理击杀用 BattleHeavyHit；未配置回退 BattleHit。</summary>
+    private static void PlayBattleHitSfx(bool verbal, bool kill)
+    {
+        CommonAudioEvent evt = CommonAudioEvent.BattleHit;
+        if (verbal) evt = CommonAudioEvent.BattleSting;
+        else if (kill) evt = CommonAudioEvent.BattleHeavyHit;
+
+        if (evt != CommonAudioEvent.BattleHit && CommonAudio.ResolveId(evt) <= 0)
+            evt = CommonAudioEvent.BattleHit;
+
+        CommonAudio.Play(evt);
+    }
+
+    /// <summary>
+    /// 攻击起手音统一出口（BattlePresenter 演出路径与无演出兜底共用）：
+    /// 已加载技能 actiontype==1（咄咄逼人/言语）→ BattleQuip；物理与普攻保持 BattleAttack；
+    /// 纯 Buff/Heal 不放挥拳；表/技能缺失保留原 BattleAttack 回退；BattleQuip 未配置回退 BattleAttack。
+    /// </summary>
+    public static void PlaySkillStartSfx(cfg.Tables tables, int skillId)
+    {
+        CommonAudioEvent evt = CommonAudioEvent.BattleAttack;
+
+        if (tables != null && skillId > 0)
+        {
+            var skillCfg = tables.TbSkill.GetOrDefault(skillId);
+            if (skillCfg != null)
+            {
+                var skillType = (SkillType)skillCfg.Skilltype;
+                if (skillType == SkillType.BuffOnly || skillType == SkillType.Heal)
+                    return;
+
+                if (skillCfg.Actiontype == 1)
+                    evt = CommonAudioEvent.BattleQuip;
+            }
+        }
+
+        if (evt != CommonAudioEvent.BattleAttack && CommonAudio.ResolveId(evt) <= 0)
+            evt = CommonAudioEvent.BattleAttack;
+
+        CommonAudio.Play(evt);
     }
 
     #endregion
@@ -632,9 +698,9 @@ public class BattleManager
             return;
         }
 
-        // 无演出（Presenter 不可用）时的兜底：没有动画可等，起手音在这里响
+        // 无演出（Presenter 不可用）时的兜底：没有动画可等，起手音在这里响（与演出路径共用同一判定）
         if (action.Type == ActionType.Skill)
-            CommonAudio.Play(CommonAudioEvent.BattleAttack);
+            PlaySkillStartSfx(GetTables(), action.ActionId);
         ResolvePendingHits();
 
         CheckDeaths();
@@ -929,6 +995,7 @@ public class BattleManager
         if (skillCfg == null) return;
 
         var skillType = (SkillType)skillCfg.Skilltype;
+        bool isVerbal = skillCfg.Actiontype == 1;   // 咄咄逼人（言语）：命中音用 BattleSting
         int effectValue = SkillCombatUtil.CalcSkillValue(actor.Stats, skillCfg.Dmgfunc, skillCfg.Effectparam);
         int buffId = skillCfg.Buffid;
 
@@ -941,14 +1008,14 @@ public class BattleManager
             switch (skillType)
             {
                 case SkillType.Heal:
-                    QueuePendingHit(actor, target, effectValue, true, buffId);
+                    QueuePendingHit(actor, target, effectValue, true, buffId, isVerbal);
                     break;
 
                 case SkillType.PhysicalDamage:
                 case SkillType.MagicDamage:
                 {
                     int damage = effectValue;
-                    QueuePendingHit(actor, target, damage, false, buffId);
+                    QueuePendingHit(actor, target, damage, false, buffId, isVerbal);
                     break;
                 }
 
@@ -981,6 +1048,8 @@ public class BattleManager
         //   1=一次性治疗（param3=治疗量）  2=一次性物理伤害（param3=伤害量）  3=给目标加BUFF（param3=buff id）
         var effects = itemCfg.Param1;
         var values = itemCfg.Param3;
+        bool anyDamage = false;
+        bool anyKill = false;
 
         foreach (var target in targets)
         {
@@ -995,7 +1064,12 @@ public class BattleManager
                         ApplyHeal(actor, target, value);
                         break;
                     case 2: // 物理伤害
-                        ApplyDamage(actor, target, value);
+                        if (value > 0 && target.IsAlive)
+                        {
+                            ApplyDamage(actor, target, value);
+                            anyDamage = true;
+                            if (!target.IsAlive) anyKill = true;
+                        }
                         break;
                     case 3: // 加BUFF
                         if (value > 0)
@@ -1011,6 +1085,10 @@ public class BattleManager
                 }
             }
         }
+
+        // 物品直接伤害同样按一次行动只响一次：正伤害击杀→重击，否则普通命中；纯治疗/零伤害不响
+        if (anyDamage)
+            PlayBattleHitSfx(false, anyKill);
 
         BagManager.Instance.RemoveItem(itemId, 1);
         BattleLogger.Log($" {actor.PersonId} 使用物品{itemCfg.Name}({itemId})");

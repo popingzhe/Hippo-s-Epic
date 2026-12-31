@@ -533,7 +533,8 @@ public class AudioManager : MonoBehaviour
     /// <summary>单次音效（忽略素材 loop 配置）：通用事件音效统一走这里。</summary>
     public AudioPlayback PlaySFXOneShot(int audioId, float volumeScale = 1f)
     {
-        return PlaySFX(audioId, volumeScale, 1f, true);
+        // 通用事件音效立即起播：不带 50ms 调度 lead，避免叠加延迟
+        return PlaySFX(audioId, volumeScale, 1f, true, leadSeconds: 0f);
     }
 
     public AudioPlayback PlayUI(int audioId)

@@ -131,6 +131,12 @@ public class BagPanel : UIWindow
         btnUse.onValueChanged.AddListener(isOn => { if (isOn) SetFilter(3); else if (_currentFilterType == 3) SetFilter(-1); });
         btnKey.onValueChanged.AddListener(isOn => { if (isOn) SetFilter(2); else if (_currentFilterType == 2) SetFilter(-1); });
 
+        // 四个筛选 Toggle：只对用户左键/键盘确认出选中/取消音（互斥关旧项、初始与装备槽联动设 isOn 都不出声）
+        UIAudioTrigger.EnsureToggle(btnEquip);
+        UIAudioTrigger.EnsureToggle(btnTrash);
+        UIAudioTrigger.EnsureToggle(btnUse);
+        UIAudioTrigger.EnsureToggle(btnKey);
+
         if (btnUseItem != null)
             btnUseItem.onClick.AddListener(OnBtnUseItemClicked);
 

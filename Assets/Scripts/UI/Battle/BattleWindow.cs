@@ -202,10 +202,7 @@ public class BattleWindow : UIWindow
             // Esc/右键：取消，返回技能面板
             else if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
             {
-                CancelTargetSelection();
-                if (logPanel != null)
-                    logPanel.AddLog("已取消目标选择");
-                OnViolenceClicked();
+                CancelTargetSelectionByUser();
             }
             return;
         }
@@ -1243,13 +1240,33 @@ public class BattleWindow : UIWindow
 
         toggle.onValueChanged.AddListener(isOn =>
         {
+            bool canOperate = CanOperate();
             if (isOn)
+            {
                 onClick();          // 打开对应功能，按钮保持选中常亮
+                // 仅有效操作出声：三键以面板真的打开（Toggle 被业务置回选中）为准；发呆执行后会被复位，以可操作判定
+                if (canOperate && (toggle == btnIdle || toggle.isOn))
+                    CommonAudio.Play(CommonAudioEvent.UISelect);
+            }
             else
+            {
                 CloseAllSubPanels(); // 取消选中：关闭子面板
+                if (canOperate)
+                    CommonAudio.Play(CommonAudioEvent.UIBack);
+            }
         });
 
         BindHoverDetail(toggle, detail);
+    }
+
+    /// <summary>玩家手动 Esc/右键取消目标选择：退回技能面板，只响一次退回音。</summary>
+    private void CancelTargetSelectionByUser()
+    {
+        CancelTargetSelection();
+        if (logPanel != null)
+            logPanel.AddLog("已取消目标选择");
+        CommonAudio.Play(CommonAudioEvent.UIBack);
+        OnViolenceClicked();
     }
 
     /// <summary>

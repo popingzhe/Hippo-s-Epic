@@ -131,6 +131,42 @@ MonoBehaviour:
     m_SerializedLabels:
     - audio_sfx
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 04dd5a45a9d4b43288cd4299bf5e554a
+    m_Address: Assets/Audio/SFX/ui_select_20014
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2a3357a9069606c990491561231f81e5
+    m_Address: Assets/Audio/SFX/ui_back_20015
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 383e284ff299d131f056e772d395b877
+    m_Address: Assets/Audio/SFX/interact_30005
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 50b76d1b5f9819561fbb3df6d01fc836
+    m_Address: Assets/Audio/SFX/combat_heavy_40001
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f15d3ce26d47bbb5531e0b887ce3db47
+    m_Address: Assets/Audio/SFX/combat_quip_40002
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8055db02aadab331e8ba6a92d04f4092
+    m_Address: Assets/Audio/SFX/combat_sting_40003
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: dd90b6ecff8020e40aa537a3ddf43594, type: 2}
   m_SchemaSet:

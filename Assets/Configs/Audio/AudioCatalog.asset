@@ -78,21 +78,21 @@ MonoBehaviour:
     maxInstances: 1
     remark: 
   - id: 20001
-    displayName: UI click 20001 (one-shot)
+    displayName: "\u754c\u9762\u00b7\u6309\u94ae\u8f7b\u6263"
     category: 1
     clip:
       m_AssetGUID: 0caec32baa92cfcfba2b548e4adf9018
       m_SubObjectName: 
       m_SubObjectType: 
       m_EditorAssetChanged: 0
-    volume: 1
+    volume: 0.5
     pitch: 1
     startTime: 0
     endTime: 0
     loop: 0
-    preload: 0
-    maxInstances: 1
-    remark: 
+    preload: 1
+    maxInstances: 3
+    remark: "\u80f6\u6728/\u6728\u8d28\u8f7b\u6263\uff1bsmall-sfx click\uff0c\u6e90\u5cf0 -9.0 dBFS \u00d7 0.50\uff1bUI \u8f7b\u4e8e\u62f3\u51fb"
   - id: 20002
     displayName: UI loop 20002 (loop=true test)
     category: 1
@@ -110,69 +110,69 @@ MonoBehaviour:
     maxInstances: 1
     remark: 
   - id: 30001
-    displayName: "\u6218\u6597\u8D77\u624B 30001 (temp beep)"
+    displayName: "\u6218\u6597\u00b7\u62f3\u5957\u7834\u98ce"
     category: 3
     clip:
       m_AssetGUID: 89153eb186e67d79ebf9bd55e636a9c5
       m_SubObjectName: 
       m_SubObjectType: 
       m_EditorAssetChanged: 0
-    volume: 1
+    volume: 0.58
     pitch: 1
     startTime: 0
     endTime: 0
     loop: 0
-    preload: 0
-    maxInstances: 1
-    remark: 
+    preload: 1
+    maxInstances: 2
+    remark: "\u8fd1\u8eab\u62f3\u5957\u7834\u98ce\uff0c\u65e0\u649e\u51fb\u58f0\uff1bsmall-sfx swing\uff0c\u6e90\u5cf0 -7.5 dBFS \u00d7 0.58"
   - id: 30002
-    displayName: "\u6218\u6597\u547D\u4E2D 30002 (temp beep)"
+    displayName: "\u6218\u6597\u00b7\u62f3\u5957\u547d\u4e2d"
     category: 3
     clip:
       m_AssetGUID: 4f694fd5c071c7172b251d8f5dfdfd77
       m_SubObjectName: 
       m_SubObjectType: 
       m_EditorAssetChanged: 0
-    volume: 1
+    volume: 0.65
     pitch: 1
     startTime: 0
     endTime: 0
     loop: 0
-    preload: 0
-    maxInstances: 1
-    remark: 
+    preload: 1
+    maxInstances: 3
+    remark: "\u539a\u5b9e\u6c99\u888b\u95f7\u54cd+\u76ae\u9769\u556a\uff1bsmall-sfx hit\uff0c\u6e90\u5cf0 -1.5 dBFS \u00d7 0.65"
   - id: 30003
-    displayName: "\u6218\u6597\u80DC\u5229 30003 (temp arpeggio)"
+    displayName: "\u6218\u6597\u00b7\u80dc\u5229\u62f3\u94c3"
     category: 3
     clip:
       m_AssetGUID: 2724f474e1692d8d2ae73918f76a9631
       m_SubObjectName: 
       m_SubObjectType: 
       m_EditorAssetChanged: 0
-    volume: 1
+    volume: 0.7
     pitch: 1
     startTime: 0
     endTime: 0
     loop: 0
-    preload: 0
+    preload: 1
     maxInstances: 1
-    remark: 
+    remark: "\u5355\u8bb0\u6e05\u4eae\u62f3\u53f0\u94c3\uff1bsmall-sfx win\uff0c\u6e90\u5cf0 -4.5 dBFS \u00d7 0.70\uff1b\u7ed3\u7b97\u97f3"
   - id: 30004
-    displayName: "\u6218\u6597\u5931\u8D25 30004 (temp down)"
+    displayName: "\u6218\u6597\u00b7\u8d25\u5317\u5012\u5730"
     category: 3
     clip:
       m_AssetGUID: ce4a56e8b56003f1d83860d6fc8dea4e
       m_SubObjectName: 
       m_SubObjectType: 
       m_EditorAssetChanged: 0
-    volume: 1
+    volume: 0.66
     pitch: 1
     startTime: 0
     endTime: 0
     loop: 0
-    preload: 0
+    preload: 1
     maxInstances: 1
-    remark: 
+    remark: "\u5012\u5730\u8f6f\u57ab\u6c89\u6251\u6ed1\u843d\uff1bsmall-sfx lose\uff0c\u6e90\u5cf0 -4.5 dBFS \u00d7 0.66\uff1b\u7ed3\u7b97\u97f3"
   - id: 50001
     displayName: "\u5BF9\u8BDD \u6CB3\u9A6C\u4F4E\u9891 50001 (160Hz temp beep)"
     category: 4
@@ -1405,4 +1405,100 @@ MonoBehaviour:
     preload: 1
     maxInstances: 1
     remark: "\u6253\u5b57\u673a\u51fb\u952e\u7d20\u6750\uff08typing_5 12 \u4e2a\u51fb\u952e\uff0c2026-12-29\uff09"
+  - id: 20014
+    displayName: "\u754c\u9762\u00b7\u9009\u4e2d\u8f7b\u6572"
+    category: 1
+    clip:
+      m_AssetGUID: 04dd5a45a9d4b43288cd4299bf5e554a
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    volume: 0.7
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 3
+    remark: "\u9009\u683c\u8f7b\u6572 tick\uff1bsmall-sfx select\uff0c\u6e90\u5cf0 -15.0 dBFS \u00d7 0.70"
+  - id: 20015
+    displayName: "\u754c\u9762\u00b7\u8fd4\u56de\u56de\u5f39"
+    category: 1
+    clip:
+      m_AssetGUID: 2a3357a9069606c990491561231f81e5
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    volume: 0.45
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 2
+    remark: "\u4f4e\u6c89\u56de\u5f39\u6263\uff1bsmall-sfx back\uff0c\u6e90\u5cf0 -11.5 dBFS \u00d7 0.45"
+  - id: 30005
+    displayName: "\u4ea4\u4e92\u00b7\u8f7b\u53e9\u7eb8\u5361"
+    category: 2
+    clip:
+      m_AssetGUID: 383e284ff299d131f056e772d395b877
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    volume: 0.52
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 2
+    remark: "\u901a\u7528\u4ea4\u4e92\u6210\u529f\u9ed8\u8ba4\u97f3\uff1bsmall-sfx interact\uff0c\u6e90\u5cf0 -11.0 dBFS \u00d7 0.52"
+  - id: 40001
+    displayName: "\u6218\u6597\u00b7\u91cd\u51fb\u51fb\u6740"
+    category: 3
+    clip:
+      m_AssetGUID: 50b76d1b5f9819561fbb3df6d01fc836
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    volume: 0.7
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 2
+    remark: "\u7269\u7406\u51fb\u6740\u91cd\u62f3\uff0c\u5355\u6b21\u66f4\u539a\uff1bsmall-sfx heavy\uff0c\u6e90\u5cf0 -1.0 dBFS \u00d7 0.70"
+  - id: 40002
+    displayName: "\u6218\u6597\u00b7\u5634\u70ae\u8d77\u624b"
+    category: 3
+    clip:
+      m_AssetGUID: f15d3ce26d47bbb5531e0b887ce3db47
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    volume: 0.5
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 3
+    remark: "\u6f2b\u753b\u7eb8\u6ce1\u54bb\u5730\u5f39\u51fa\uff0c\u65e0\u771f\u4eba\u58f0\uff1bsmall-sfx quip\uff0c\u6e90\u5cf0 -9.5 dBFS \u00d7 0.50"
+  - id: 40003
+    displayName: "\u6218\u6597\u00b7\u5634\u70ae\u547d\u4e2d"
+    category: 3
+    clip:
+      m_AssetGUID: 8055db02aadab331e8ba6a92d04f4092
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    volume: 0.5
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 3
+    remark: "\u7eb8\u6ce1\u5f39\u7834\u5c0f\u51b2\u51fb\uff0c\u65e0\u771f\u4eba\u58f0\uff1bsmall-sfx sting\uff0c\u6e90\u5cf0 -8.0 dBFS \u00d7 0.50"
   retiredIds: 

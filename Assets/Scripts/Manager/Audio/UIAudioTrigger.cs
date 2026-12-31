@@ -29,6 +29,18 @@ public static class UIAudioTrigger
     }
 
     /// <summary>
+    /// 幂等给 Toggle 挂 UIToggleAudio（用户左键/键盘确认时按结果播 UISelect/UIBack）。
+    /// 必须挂到已存在的 Toggle 上：AddComponent 追加在 Toggle 之后，保证读到处理后的 isOn。
+    /// </summary>
+    public static UIToggleAudio EnsureToggle(Toggle toggle)
+    {
+        if (toggle == null) return null;
+        UIToggleAudio t = toggle.GetComponent<UIToggleAudio>();
+        if (t == null) t = toggle.gameObject.AddComponent<UIToggleAudio>();
+        return t;
+    }
+
+    /// <summary>
     /// 业务重绑监听器的统一入口（代替 button.onClick.RemoveAllListeners()）：
     /// 清空旧监听器后立刻把点击音监听器加到最前面，之后业务再 AddListener 的监听器排在它后面。
     /// 这样「Button 认可点击 → 先播点击音 → 再执行可能隐藏/销毁按钮的业务回调」。

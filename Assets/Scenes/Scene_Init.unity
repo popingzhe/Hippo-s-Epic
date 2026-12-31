@@ -327,21 +327,21 @@ MonoBehaviour:
   debugAnimationPersonId: 1
   debugAnimationPrefabType: 1
   debugEnableBagTest: 1
-  debugEnableHub: 1
-  debugHubHotkey: 1
-  debugEnableConditionTest: 1
-  debugEnableBuffTest: 1
   ui: {fileID: 2048630439}
   audio: {fileID: 2104528045}
   scene: {fileID: 1182991098}
   dataTable: {fileID: 1067370069}
   inputManager: {fileID: 0}
   mainMenuSceneName: Scene_Init
-  startMap: 11
+  startMap: 2
   launchConfig: {fileID: 11400000, guid: 5a9f518bd038b594ca0c8b5617edea5b, type: 2}
   debugEnableDialogTest: 1
   debugDialogId: 1001001
   autoStartTest: 0
+  debugEnableHub: 1
+  debugHubHotkey: 1
+  debugEnableConditionTest: 1
+  debugEnableBuffTest: 1
   debugEnableBattleTest: 0
   debugBattleId: 1
 --- !u!1 &75268057
@@ -9423,6 +9423,8 @@ MonoBehaviour:
   uiEntries: []
   bgmVolume: 1
   sfxVolume: 1
+  bgmFadeOutSeconds: 0.3
+  bgmFadeInSeconds: 0.3
   sfxPoolSize: 12
 --- !u!82 &2104528046
 AudioSource:

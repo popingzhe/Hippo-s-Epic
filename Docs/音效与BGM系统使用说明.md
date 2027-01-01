@@ -257,3 +257,24 @@ A：不行。只按编号调用；字符串接口只做兼容保留。
 - 通用交互成功默认用 `30005`；场景/对象有专门交互音配置时按专门配置优先。
 - 11 条短音均为 44.1 kHz 单声道 PCM WAV，配置 `loop=0`、`preload=1`；音量按实际响度校准，UI 峰值低于战斗起手/命中，并为攻击+命中、言语叠层预留余量。
 - 原有 `20002`、`20013`、任务、主菜单、对话、BGM 等条目均保持不变；旧编号 `20001` / `30001`–`30004` 未改号。
+
+---
+
+## 12. 环境底噪循环（2027-01-01 增补）
+
+新增 5 条环境底噪，与 BGM **同时存在**，仅作很轻的背景铺底，**不改变 BGM**。资源位于 `Assets/Audio/SFX/Ambience/`，编号 60001–60005（分类 `Other`），均整段循环（`loop=1`）、`pitch=1`、`preload=0`、`maxInstances=1`。
+
+| 编号 | 资源 / 显示名 | 场景 | 增益（`volume`） | 作者 · Freesound 原始页 |
+|---|---|---|---|---|
+| 60001 | `01_QuietRoom` 环境·安静房间 | 室内安静房间 | 0.075（−22.5 dB） | IENBA · [761024](https://freesound.org/people/IENBA/sounds/761024/) |
+| 60002 | `02_VentRoom` 环境·室内通风 | 室内通风口 | 0.055（−25.2 dB） | Sauron974 · [273627](https://freesound.org/people/Sauron974/sounds/273627/) |
+| 60003 | `03_RainWindow` 环境·窗外细雨 | 室内窗外细雨 | 0.055（−25.2 dB） | artemditkovsky · [860933](https://freesound.org/people/artemditkovsky/sounds/860933/) |
+| 60004 | `04_WindCity` 环境·室外风与远城 | 室外风与远城 | 0.08（−21.9 dB） | kyles · [454072](https://freesound.org/people/kyles/sounds/454072/) |
+| 60005 | `05_NightTraffic` 环境·夜城车流 | 室外夜城车流 | 0.065（−23.7 dB） | TRP · [572530](https://freesound.org/people/TRP/sounds/572530/) |
+
+- **选择**：按 `CommonAudioConfig` 的 `sceneName + mapName` 匹配选择对应环境音（精确地图优先，`mapName` 留空为场景默认）。
+- **渐变**：开始/切换/停止约 1.5 秒渐变；进入**主菜单**与**战斗**时环境音淡出。
+- **音量**：受「音效音量」滑条控制（不受「音乐音量」滑条影响），BGM 保持原样同时播放。
+- **增益**：表中 `volume` 为相对原素材的线性增益；素材已统一约 −22.5 LUFS，再乘该增益得到很轻的底噪，可按实际试听微调。
+- **来源**：上表 5 条均为 Freesound **CC0 1.0** 录音（作者与原始页见上表）；素材由 Freesound **hq.mp3 高质量 MP3 预览**解码剪辑，**不是无损原录**，需要无损母带请到上表 Freesound 原始页获取。
+- **导入设置**：保持立体声（`forceToMono=0`），Vorbis `quality 0.8`、`CompressedInMemory`（`loadType=1`）、`preloadAudioData=1`、`loadInBackground=0`；Addressables 地址为 `Assets/Audio/SFX/Ambience/<文件名去扩展名>`，标签 `audio_sfx`。

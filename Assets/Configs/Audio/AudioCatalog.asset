@@ -1517,4 +1517,84 @@ MonoBehaviour:
     preload: 1
     maxInstances: 3
     remark: "\u7eb8\u6ce1\u5f39\u7834\u5c0f\u51b2\u51fb\uff0c\u65e0\u771f\u4eba\u58f0\uff1bsmall-sfx sting\uff0c\u6e90\u5cf0 -8.0 dBFS \u00d7 0.50"
+  - id: 60001
+    displayName: "\u73af\u5883\u00b7\u5b89\u9759\u623f\u95f4"
+    category: 5
+    clip:
+      m_AssetGUID: 3a6b6960e8ba969aef6384fd18db3a1e
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    volume: 0.075
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 1
+    preload: 0
+    maxInstances: 1
+    remark:
+  - id: 60002
+    displayName: "\u73af\u5883\u00b7\u5ba4\u5185\u901a\u98ce"
+    category: 5
+    clip:
+      m_AssetGUID: 3361c62ced4be531ddf0b2da3738b9d7
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    volume: 0.055
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 1
+    preload: 0
+    maxInstances: 1
+    remark:
+  - id: 60003
+    displayName: "\u73af\u5883\u00b7\u7a97\u5916\u7ec6\u96e8"
+    category: 5
+    clip:
+      m_AssetGUID: df9019ca0eb472c5bab0c61fd45677d2
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    volume: 0.055
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 1
+    preload: 0
+    maxInstances: 1
+    remark:
+  - id: 60004
+    displayName: "\u73af\u5883\u00b7\u5ba4\u5916\u98ce\u4e0e\u8fdc\u57ce"
+    category: 5
+    clip:
+      m_AssetGUID: 90a5d9d648306b677b878f8b945470c6
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    volume: 0.08
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 1
+    preload: 0
+    maxInstances: 1
+    remark:
+  - id: 60005
+    displayName: "\u73af\u5883\u00b7\u591c\u57ce\u8f66\u6d41"
+    category: 5
+    clip:
+      m_AssetGUID: b88713d015cdeda53b1db68df206ed0e
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    volume: 0.065
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 1
+    preload: 0
+    maxInstances: 1
+    remark:
   retiredIds: 

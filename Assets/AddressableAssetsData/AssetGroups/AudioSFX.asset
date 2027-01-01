@@ -173,6 +173,36 @@ MonoBehaviour:
     m_SerializedLabels:
     - audio_sfx
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3a6b6960e8ba969aef6384fd18db3a1e
+    m_Address: Assets/Audio/SFX/Ambience/01_QuietRoom
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3361c62ced4be531ddf0b2da3738b9d7
+    m_Address: Assets/Audio/SFX/Ambience/02_VentRoom
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: df9019ca0eb472c5bab0c61fd45677d2
+    m_Address: Assets/Audio/SFX/Ambience/03_RainWindow
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 90a5d9d648306b677b878f8b945470c6
+    m_Address: Assets/Audio/SFX/Ambience/04_WindCity
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b88713d015cdeda53b1db68df206ed0e
+    m_Address: Assets/Audio/SFX/Ambience/05_NightTraffic
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: dd90b6ecff8020e40aa537a3ddf43594, type: 2}
   m_SchemaSet:

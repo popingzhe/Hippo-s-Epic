@@ -93,6 +93,7 @@ public class AudioManager : MonoBehaviour
     public const string SFXVolumePrefKey = "Audio.SFXVolume";
     public const string BgmVolumeParam = "BGMVolume";
     public const string SfxVolumeParam = "SFXVolume";
+    public const float AmbienceFadeSeconds = 1.5f;
 
     private readonly Dictionary<string, AudioClip> bgmMap = new Dictionary<string, AudioClip>();
     private readonly Dictionary<string, AudioClip> sfxMap = new Dictionary<string, AudioClip>();
@@ -128,6 +129,25 @@ public class AudioManager : MonoBehaviour
         public float fadeInSeconds;
     }
 
+    private sealed class AmbienceSlot
+    {
+        public AudioSource source;
+        public AudioCatalogEntry entry;
+        public AudioClip clip;
+        public bool active;       // 占用中（持有 clip 与一次 Acquire 引用）
+        public bool fadeIn;       // true = 增益趋向 1，false = 趋向 0（淡出后释放）
+        public float gain;        // 交叉渐变增益 0..1
+    }
+
+    private AmbienceSlot[] _ambienceSlots;
+    private int _ambienceTargetId;              // 期望的环境底噪编号（0 = 静音）
+    private int _ambienceRequestSerial;         // 作废过期 Acquire 回调
+    private int _ambiencePendingId;
+    private AudioCatalogEntry _ambiencePendingEntry;
+    private AudioClip _ambiencePendingClip;
+    private bool _ambiencePendingReady;         // clip 已到，持有引用（可能在等空槽）
+    private bool _ambienceInFlight;             // Acquire 已发出、回调未到
+
     private AudioClipLoader _clipLoader;
     private readonly List<AudioVoice> _sfxVoices = new List<AudioVoice>();
     private AudioVoice _bgmVoice;
@@ -144,6 +164,38 @@ public class AudioManager : MonoBehaviour
     private float _fadeOutSecondsActive;
 
     public AudioCatalog Catalog => catalog;
+
+    /// <summary>期望的环境底噪编号（0 = 无/静音）。</summary>
+    public int AmbienceTargetId => _ambienceTargetId;
+
+    /// <summary>是否有在途或已加载待入槽的环境底噪。</summary>
+    public bool HasPendingAmbience => _ambiencePendingId != 0;
+
+    /// <summary>按渐变权重选取的在播环境底噪编号（全部静音返回 0；诊断/测试用）；不代表听感/实际音量，SFX 静音不影响取值。</summary>
+    public int CurrentAmbienceId
+    {
+        get
+        {
+            if (_ambienceSlots == null) return 0;
+            AmbienceSlot best = null;
+            for (int i = 0; i < _ambienceSlots.Length; i++)
+            {
+                AmbienceSlot slot = _ambienceSlots[i];
+                if (slot == null || !slot.active || slot.gain <= 0f) continue;
+                if (best == null || slot.gain > best.gain ||
+                    (slot.gain == best.gain && slot.fadeIn && !best.fadeIn))
+                    best = slot;
+            }
+            return best != null && best.entry != null ? best.entry.id : 0;
+        }
+    }
+
+    /// <summary>测试/诊断用：环境底噪的两个独立 2D AudioSource（index 0/1）。</summary>
+    public AudioSource GetAmbienceSource(int index)
+    {
+        if (_ambienceSlots == null || index < 0 || index >= _ambienceSlots.Length) return null;
+        return _ambienceSlots[index].source;
+    }
 
     /// <summary>通用操作音效编号（未配置返回 0）。</summary>
     public int GetCommonAudioId(CommonAudioEvent evt) =>
@@ -224,6 +276,7 @@ public class AudioManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        ReleaseAmbience();
         _clipLoader?.ReleaseAll();
     }
 
@@ -233,6 +286,7 @@ public class AudioManager : MonoBehaviour
         TickVoice(_bgmVoice);
         for (int i = 0; i < _sfxVoices.Count; i++)
             TickVoice(_sfxVoices[i]);
+        TickAmbience(Time.unscaledDeltaTime);
     }
 
     // ------------------------------------------------------------------
@@ -263,6 +317,15 @@ public class AudioManager : MonoBehaviour
                 plan = new AudioLoopPlan()
             };
 
+        if (_ambienceSlots == null)
+        {
+            _ambienceSlots = new[]
+            {
+                new AmbienceSlot { source = CreateAmbienceSource("Ambience Source A") },
+                new AmbienceSlot { source = CreateAmbienceSource("Ambience Source B") },
+            };
+        }
+
         int target = Mathf.Max(2, sfxPoolSize);
         while (_sfxVoices.Count < target)
         {
@@ -286,6 +349,16 @@ public class AudioManager : MonoBehaviour
         source.playOnAwake = false;
         source.loop = false;
         source.spatialBlend = 0f;
+        return source;
+    }
+
+    private AudioSource CreateAmbienceSource(string name)
+    {
+        AudioSource source = CreateSource(name);
+        source.loop = true;
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;
+        source.volume = 0f;
         return source;
     }
 
@@ -315,6 +388,14 @@ public class AudioManager : MonoBehaviour
                 AudioVoice voice = _sfxVoices[i];
                 if (voice.source != null) voice.source.outputAudioMixerGroup = sfxGroup;
                 if (voice.sourceB != null) voice.sourceB.outputAudioMixerGroup = sfxGroup;
+            }
+            if (_ambienceSlots != null)
+            {
+                for (int i = 0; i < _ambienceSlots.Length; i++)
+                {
+                    AmbienceSlot slot = _ambienceSlots[i];
+                    if (slot.source != null) slot.source.outputAudioMixerGroup = sfxGroup;
+                }
             }
         }
     }
@@ -1039,11 +1120,265 @@ public class AudioManager : MonoBehaviour
             if (voice.source != null) voice.source.volume = v;
             if (voice.sourceB != null) voice.sourceB.volume = v;
         }
+
+        if (_ambienceSlots != null)
+        {
+            for (int i = 0; i < _ambienceSlots.Length; i++)
+                if (_ambienceSlots[i].active) ApplyAmbienceVolume(_ambienceSlots[i]);
+        }
     }
 
     public static float LinearToDb(float linear)
     {
         return linear <= 0.0001f ? -80f : Mathf.Log10(linear) * 20f;
+    }
+
+    // ------------------------------------------------------------------
+    // 地图环境底噪（独立两路 2D 循环源，与 BGM 并存、低音量）
+    // ------------------------------------------------------------------
+
+    /// <summary>按 场景+地图 解析并应用环境底噪（无配置 / 显式 0 / 未知 → 淡出）。</summary>
+    public void ApplyMapAmbience(string sceneName, string mapName)
+    {
+        int id = commonAudioConfig != null ? commonAudioConfig.GetAmbienceId(sceneName, mapName) : 0;
+        SetAmbience(id);
+    }
+
+    /// <summary>淡出环境底噪（进主菜单 / 战斗场景等）。</summary>
+    public void FadeOutAmbience() => SetAmbience(0);
+
+    /// <summary>测试/诊断用：切换环境底噪编号（0 = 淡出）；同号（含待载）不重启。</summary>
+    public void SetAmbience(int audioId)
+    {
+        if (_ambienceSlots == null) return;
+        if (audioId < 0) audioId = 0;
+        if (audioId == _ambienceTargetId) return;
+
+        if (audioId == 0)
+        {
+            SilenceAmbienceTarget();
+            return;
+        }
+
+        // 已有同 ID 槽位（在播或正在淡出）：不重新加载，平滑折返
+        if (FindActiveAmbienceSlot(audioId) != null)
+        {
+            _ambienceTargetId = audioId;
+            CancelPendingAmbience();
+            for (int i = 0; i < _ambienceSlots.Length; i++)
+            {
+                AmbienceSlot slot = _ambienceSlots[i];
+                if (slot.active) slot.fadeIn = slot.entry != null && slot.entry.id == audioId;
+            }
+            return;
+        }
+
+        if (_clipLoader == null)
+        {
+            WarnOnce("ambience-no-loader", "[AudioManager] 环境底噪加载器未就绪，跳过");
+            SilenceAmbienceTarget();
+            return;
+        }
+        if (!TryGetEntry(audioId, out AudioCatalogEntry entry))
+        {
+            SilenceAmbienceTarget();
+            return;
+        }
+
+        _ambienceTargetId = audioId;
+        CancelPendingAmbience();
+
+        _ambiencePendingId = audioId;
+        _ambiencePendingEntry = entry;
+        _ambiencePendingClip = null;
+        _ambiencePendingReady = false;
+        _ambienceInFlight = true;
+        int serial = ++_ambienceRequestSerial;
+        _clipLoader.Acquire(audioId, clip => OnAmbienceLoaded(serial, audioId, clip));
+    }
+
+    /// <summary>按 unscaled 秒推进环境底噪线性交叉渐变（Update 每帧调用；测试可直接驱动）。</summary>
+    public void TickAmbience(float deltaSeconds)
+    {
+        if (_ambienceSlots == null || deltaSeconds <= 0f) return;
+
+        float step = deltaSeconds / AmbienceFadeSeconds;
+        for (int i = 0; i < _ambienceSlots.Length; i++)
+        {
+            AmbienceSlot slot = _ambienceSlots[i];
+            if (!slot.active) continue;
+
+            slot.gain = Mathf.MoveTowards(slot.gain, slot.fadeIn ? 1f : 0f, step);
+            ApplyAmbienceVolume(slot);
+
+            if (!slot.fadeIn && slot.gain <= 0f)
+                FreeAmbienceSlot(slot);
+        }
+
+        // 旧曲淡出退出后，等待中的第三首进入空槽
+        TryPlacePendingAmbience();
+    }
+
+    private void SilenceAmbienceTarget()
+    {
+        _ambienceTargetId = 0;
+        CancelPendingAmbience();
+        if (_ambienceSlots == null) return;
+        for (int i = 0; i < _ambienceSlots.Length; i++)
+        {
+            AmbienceSlot slot = _ambienceSlots[i];
+            if (slot.active) slot.fadeIn = false;
+        }
+    }
+
+    private AmbienceSlot FindActiveAmbienceSlot(int audioId)
+    {
+        if (_ambienceSlots == null) return null;
+        for (int i = 0; i < _ambienceSlots.Length; i++)
+        {
+            AmbienceSlot slot = _ambienceSlots[i];
+            if (slot.active && slot.entry != null && slot.entry.id == audioId) return slot;
+        }
+        return null;
+    }
+
+    /// <summary>作废在途 / 待入槽的加载；已拿到的引用立即归还，在途的由过期回调归还。</summary>
+    private void CancelPendingAmbience()
+    {
+        _ambienceRequestSerial++;
+        if (_ambiencePendingReady && _ambiencePendingEntry != null)
+            _clipLoader?.Release(_ambiencePendingEntry.id);
+
+        _ambiencePendingId = 0;
+        _ambiencePendingEntry = null;
+        _ambiencePendingClip = null;
+        _ambiencePendingReady = false;
+        _ambienceInFlight = false;
+    }
+
+    private void OnAmbienceLoaded(int serial, int audioId, AudioClip clip)
+    {
+        if (serial != _ambienceRequestSerial || !_ambienceInFlight || audioId != _ambiencePendingId)
+        {
+            _clipLoader?.Release(audioId);      // 过期 / 已取消：归还本次 Acquire 的引用
+            return;
+        }
+
+        _ambienceInFlight = false;
+
+        if (clip == null || clip.frequency <= 0 || clip.samples <= 0)
+        {
+            _clipLoader?.Release(audioId);
+            Debug.LogWarning($"[AudioManager] 环境底噪 {audioId} 加载失败，保持当前环境音");
+            _ambiencePendingId = 0;
+            _ambiencePendingEntry = null;
+            _ambiencePendingClip = null;
+            _ambiencePendingReady = false;
+            _ambienceTargetId = IncomingAmbienceId();   // 允许之后再次请求同一 ID 重试
+            return;
+        }
+
+        _ambiencePendingClip = clip;
+        _ambiencePendingReady = true;
+        TryPlacePendingAmbience();
+    }
+
+    /// <summary>可保留的当前目标：只有正在淡入/在播槽算；正在淡出的槽不算，避免把淡出中的 ID 当作目标挡住重试。</summary>
+    private int IncomingAmbienceId()
+    {
+        if (_ambienceSlots != null)
+        {
+            for (int i = 0; i < _ambienceSlots.Length; i++)
+            {
+                AmbienceSlot slot = _ambienceSlots[i];
+                if (slot.active && slot.fadeIn && slot.entry != null) return slot.entry.id;
+            }
+        }
+        return 0;
+    }
+
+    private void TryPlacePendingAmbience()
+    {
+        if (!_ambiencePendingReady) return;
+        if (_ambiencePendingId == 0 || _ambienceTargetId != _ambiencePendingId ||
+            _ambiencePendingEntry == null || _ambiencePendingClip == null)
+        {
+            CancelPendingAmbience();
+            return;
+        }
+
+        AmbienceSlot slot = null;
+        for (int i = 0; i < _ambienceSlots.Length; i++)
+        {
+            if (!_ambienceSlots[i].active) { slot = _ambienceSlots[i]; break; }
+        }
+        if (slot == null) return;               // 两路都在用（旧曲还在淡出）：等它退出
+
+        for (int i = 0; i < _ambienceSlots.Length; i++)
+        {
+            AmbienceSlot other = _ambienceSlots[i];
+            if (other.active && other.fadeIn) other.fadeIn = false;   // 旧曲同时淡出
+        }
+
+        slot.entry = _ambiencePendingEntry;
+        slot.clip = _ambiencePendingClip;
+        slot.gain = 0f;
+        slot.fadeIn = true;
+        slot.active = true;
+
+        _ambiencePendingId = 0;
+        _ambiencePendingEntry = null;
+        _ambiencePendingClip = null;
+        _ambiencePendingReady = false;
+
+        AudioSource source = slot.source;
+        source.Stop();
+        source.clip = slot.clip;
+        source.loop = true;
+        source.pitch = 1f;
+        source.volume = 0f;                     // 起播前先置零，避免首帧满音量
+        source.Play();
+        ApplyAmbienceVolume(slot);
+    }
+
+    private void FreeAmbienceSlot(AmbienceSlot slot)
+    {
+        if (slot.source != null)
+        {
+            slot.source.Stop();
+            slot.source.clip = null;
+            slot.source.volume = 0f;
+        }
+        if (slot.active && slot.entry != null)
+            _clipLoader?.Release(slot.entry.id);
+
+        slot.active = false;
+        slot.entry = null;
+        slot.clip = null;
+        slot.gain = 0f;
+        slot.fadeIn = false;
+    }
+
+    private void ApplyAmbienceVolume(AmbienceSlot slot)
+    {
+        if (slot == null || slot.source == null) return;
+        // 有 Mixer 时由 SFX 组统一控制；无 Mixer 时在此乘一次 sfxVolume
+        float track = audioMixer != null ? 1f : Mathf.Clamp01(sfxVolume);
+        float target = slot.entry != null ? Mathf.Clamp01(slot.entry.volume) : 0f;
+        slot.source.volume = Mathf.Clamp01(target * Mathf.Clamp01(slot.gain) * track);
+    }
+
+    private void ReleaseAmbience()
+    {
+        CancelPendingAmbience();
+        if (_ambienceSlots != null)
+        {
+            for (int i = 0; i < _ambienceSlots.Length; i++)
+            {
+                if (_ambienceSlots[i] != null) FreeAmbienceSlot(_ambienceSlots[i]);
+            }
+        }
+        _ambienceTargetId = 0;
     }
 
     // ------------------------------------------------------------------

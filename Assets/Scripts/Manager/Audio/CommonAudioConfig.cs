@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>通用操作音效事件（CommonAudioConfig 的字段一一对应；编号 0 = 未配置，不播放）。</summary>
@@ -23,7 +25,16 @@ public enum CommonAudioEvent
     UIItemEmpty = 17,
 }
 
-/// <summary>通用操作音效编号表：每个事件一个音频编号，全部允许不配置(0)。</summary>
+/// <summary>地图环境底噪配置行：精确 scene+map 优先，其次 scene 默认（空 mapName）；audioId 0 = 静音。</summary>
+[Serializable]
+public class CommonAudioAmbienceEntry
+{
+    [Tooltip("场景名（Unity 场景）")] public string sceneName;
+    [Tooltip("地图名；留空 = 该场景默认（无精确地图匹配时使用）")] public string mapName;
+    [Tooltip("环境底噪音频编号；0 = 静音（可显式覆盖场景默认）")] public int audioId;
+}
+
+/// <summary>通用操作音效编号表：每个事件一个音频编号，全部允许不配置(0)；另含地图环境底噪配置。</summary>
 [CreateAssetMenu(menuName = "Hippo/Audio/Common Audio Config", fileName = "CommonAudioConfig")]
 public class CommonAudioConfig : ScriptableObject
 {
@@ -45,6 +56,38 @@ public class CommonAudioConfig : ScriptableObject
     [Tooltip("战斗言语起手（咄咄逼人）")] public int battleQuip;
     [Tooltip("战斗言语命中（咄咄逼人）")] public int battleSting;
     [Tooltip("战斗翻找工具无可用物品")] public int uiItemEmpty;
+
+    [Tooltip("地图环境底噪：精确 scene+map 优先，其次 scene 默认（空 mapName）；无配置/0 = 静音")]
+    public List<CommonAudioAmbienceEntry> ambienceEntries = new List<CommonAudioAmbienceEntry>();
+
+    /// <summary>解析地图环境底噪编号：精确 scene+map 优先，其次 scene 默认（空 mapName）；无配置返回 0。</summary>
+    public int GetAmbienceId(string sceneName, string mapName)
+    {
+        if (ambienceEntries == null || string.IsNullOrEmpty(sceneName)) return 0;
+
+        bool hasFallback = false;
+        int fallback = 0;
+        for (int i = 0; i < ambienceEntries.Count; i++)
+        {
+            CommonAudioAmbienceEntry e = ambienceEntries[i];
+            if (e == null || e.sceneName != sceneName) continue;
+
+            if (string.IsNullOrEmpty(e.mapName))
+            {
+                if (!hasFallback)
+                {
+                    fallback = e.audioId;
+                    hasFallback = true;
+                }
+                continue;
+            }
+
+            if (!string.IsNullOrEmpty(mapName) && e.mapName == mapName)
+                return e.audioId;               // 精确匹配（含显式 0）优先
+        }
+
+        return hasFallback ? fallback : 0;
+    }
 
     public int Get(CommonAudioEvent evt)
     {

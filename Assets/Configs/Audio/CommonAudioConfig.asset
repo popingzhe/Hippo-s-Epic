@@ -30,3 +30,46 @@ MonoBehaviour:
   battleQuip: 40002
   battleSting: 40003
   uiItemEmpty: 20016
+  ambienceEntries:
+  - sceneName: Scene_Punks_Shelter
+    mapName: Punks_Shelter
+    audioId: 60003
+  - sceneName: Scene_Doomed_Hospital
+    mapName: Body_house
+    audioId: 60002
+  - sceneName: Scene_Doomed_Hospital
+    mapName: Inner_hospital
+    audioId: 60002
+  - sceneName: Scene_Doomed_Hospital
+    mapName: Out_hospital
+    audioId: 60004
+  - sceneName: Scene_Outer_City
+    mapName: Behind_Moon
+    audioId: 0
+  - sceneName: Scene_Outer_City
+    mapName: Outer_City_Ground
+    audioId: 60004
+  - sceneName: Scene_Punk_City
+    mapName: Punk_City_Ground
+    audioId: 60005
+  - sceneName: Scene_Punk_City
+    mapName: Punk_City_inmovie
+    audioId: 60001
+  - sceneName: Scene_Punk_City
+    mapName: Punk_City_movie
+    audioId: 60005
+  - sceneName: Scene_Sewer
+    mapName: Sewer_Surface
+    audioId: 60002
+  - sceneName: Scene_Staff_Lounge
+    mapName: Out_Side_Gym
+    audioId: 60004
+  - sceneName: Scene_Staff_Lounge
+    mapName: Staff Lounge
+    audioId: 60001
+  - sceneName: Scene_Staff_Lounge
+    mapName: Underground Boxing Gym
+    audioId: 60002
+  - sceneName: Temple
+    mapName: temple
+    audioId: 60001

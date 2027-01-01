@@ -22,17 +22,54 @@ public static class SceneBGMController
         _coordinator = null;
     }
 
-    public static void OnSceneEntered(string sceneName) => Coordinator.OnSceneEntered(sceneName);
+    public static void OnSceneEntered(string sceneName)
+    {
+        Coordinator.OnSceneEntered(sceneName);
+        // 主菜单等无地图场景：淡出环境底噪（BGM 由 Coordinator 管）
+        AudioManager audio = GetAudio();
+        if (audio != null) audio.FadeOutAmbience();
+    }
 
-    public static void OnMapLoaded(string sceneName, string mapName, int mapOverrideId) =>
+    public static void OnMapLoaded(string sceneName, string mapName, int mapOverrideId)
+    {
         Coordinator.OnMapLoaded(sceneName, mapName, mapOverrideId);
+        // 环境底噪独立于 BGM：不受 BGM 覆盖值 / 是否同曲影响，始终按场景+地图应用
+        AudioManager audio = GetAudio();
+        if (audio != null) audio.ApplyMapAmbience(sceneName, mapName);
+    }
 
     public static void OnBattleStarted(string currentMapName) => Coordinator.OnBattleStarted(currentMapName);
 
-    public static void OnBattleSceneEntered(string battleSceneName) =>
+    public static void OnBattleSceneEntered(string battleSceneName)
+    {
         Coordinator.OnBattleSceneEntered(battleSceneName);
+        // 战斗场景播放战斗音乐：淡出地图环境底噪
+        AudioManager audio = GetAudio();
+        if (audio != null) audio.FadeOutAmbience();
+    }
 
-    public static void OnBattleEnded() => Coordinator.OnBattleEnded();
+    /// <summary>
+    /// 战斗结束、开始返回地图：之后地图加载完成会恢复原音乐与进度。
+    /// 无 SceneController 时原地战斗（战斗场景名即原场景，CurrentMap 已置空），
+    /// 不会再有 OnMapLoaded，此时直接按战斗记忆恢复地图环境底噪；常规跨场景战斗仍等 OnMapLoaded。
+    /// </summary>
+    public static void OnBattleEnded()
+    {
+        SceneBgmCoordinator coordinator = Coordinator;
+        bool restoreAmbienceInPlace =
+            coordinator.InBattle && coordinator.HasBattleMemory &&
+            !string.IsNullOrEmpty(coordinator.BattleReturnScene) &&
+            !string.IsNullOrEmpty(coordinator.BattleReturnMap) &&
+            coordinator.CurrentScene == coordinator.BattleReturnScene &&
+            coordinator.CurrentMap == null;
+
+        coordinator.OnBattleEnded();
+
+        if (!restoreAmbienceInPlace) return;
+        AudioManager audio = GetAudio();
+        if (audio != null)
+            audio.ApplyMapAmbience(coordinator.BattleReturnScene, coordinator.BattleReturnMap);
+    }
 
     /// <summary>进入战斗失败（如战斗场景加载失败）：撤销战斗记忆，避免之后错误恢复。</summary>
     public static void OnBattleAborted() => Coordinator.OnBattleAborted();

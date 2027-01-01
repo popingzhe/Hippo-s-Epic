@@ -1437,6 +1437,22 @@ MonoBehaviour:
     preload: 1
     maxInstances: 2
     remark: "\u4f4e\u6c89\u56de\u5f39\u6263\uff1bsmall-sfx back\uff0c\u6e90\u5cf0 -11.5 dBFS \u00d7 0.45"
+  - id: 20016
+    displayName: "\u754c\u9762\u00b7\u7a7a\u888b\u7ffb\u627e"
+    category: 1
+    clip:
+      m_AssetGUID: eb92408e59d4479a912b2d38dd7bf9ae
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    volume: 0.55
+    pitch: 1
+    startTime: 0
+    endTime: 0
+    loop: 0
+    preload: 1
+    maxInstances: 2
+    remark: "\u7a7a\u888b\u7ffb\u627e\u843d\u7a7a\u95f7\u6263\uff1bsmall-sfx empty + back 0.86x\uff0c\u6e90\u5cf0 -10.0 dBFS \u00d7 0.55"
   - id: 30005
     displayName: "\u4ea4\u4e92\u00b7\u8f7b\u53e9\u7eb8\u5361"
     category: 2

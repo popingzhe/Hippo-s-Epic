@@ -29,3 +29,4 @@ MonoBehaviour:
   battleHeavyHit: 40001
   battleQuip: 40002
   battleSting: 40003
+  uiItemEmpty: 20016

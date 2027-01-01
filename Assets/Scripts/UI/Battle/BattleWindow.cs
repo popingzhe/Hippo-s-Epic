@@ -798,6 +798,7 @@ public class BattleWindow : UIWindow
         {
             if (logPanel != null) logPanel.AddLog("没有可用物品");
             ShowToast("没有可用物品");
+            CommonAudio.Play(CommonAudioEvent.UIItemEmpty);
             // 复位按钮为未选中，不点亮高亮
             if (btnItem != null) btnItem.SetIsOnWithoutNotify(false);
             SetActionHighlight(btnItem, false);

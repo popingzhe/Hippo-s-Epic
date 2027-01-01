@@ -30,7 +30,7 @@ Assets/Audio/Dialog/         角色对话音效
 Assets/Audio/Mixer/GameAudio.mixer   音量混音器（BGM / SFX 两条）
 Assets/Configs/Audio/
   AudioCatalog.asset           音频资源库（编号 → 资源 + 参数）
-  CommonAudioConfig.asset      通用操作音效映射（17 个事件 → 编号）
+  CommonAudioConfig.asset      通用操作音效映射（18 个事件 → 编号）
   EmotionPresets.asset         8 种情绪预设
   CharacterSoundProfile.asset  角色音色（默认角色音色，profileId=1）
 Assets/Editor/Audio/AudioCatalogWindow.cs   Tools → 音频管理器
@@ -93,6 +93,7 @@ Assets/Editor/Audio/AudioCatalogWindow.cs   Tools → 音频管理器
 | ButtonClick | 有效按钮点击（`UIAudioButton` 自动接，新按钮由 `UIAudioTrigger.Attach` 覆盖） |
 | UISelect | 用户选中/打开开关或列表项（左键或键盘确认；运行时使用 20014） |
 | UIBack | 用户取消/再次关闭开关、Esc/右键退回上一级（运行时使用 20015） |
+| UIItemEmpty | 战斗翻找工具无可用物品（只提示并复位按钮，不打开物品面板；运行时使用 20016） |
 | PanelOpen / PanelClose | 面板实际打开 / 实际关闭 |
 | Interact | 有效交互（交互成功默认使用 30005） |
 | Pickup | 获得物品 |

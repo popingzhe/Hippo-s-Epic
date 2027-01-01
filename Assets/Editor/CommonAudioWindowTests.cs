@@ -15,6 +15,8 @@ class CommonAudioWindowTests
 {
     private const int UiSelectId = 20014;
     private const int UiBackId = 20015;
+    private const int UiItemEmptyId = 20016;
+    private const string BattleWindowPrefabPath = "Assets/Prefabs/UI/Battle/BattleWindow.prefab";
 
     private readonly List<(int id, float vol)> _calls = new List<(int id, float vol)>();
     private readonly List<Object> _cleanup = new List<Object>();
@@ -198,6 +200,59 @@ class CommonAudioWindowTests
     }
 
     // ------------------------------------------------------------------
+    // 翻找工具无可用物品：20016 每次一声、按钮不常亮、不可操作静音；
+    // 有可用物品仍按旧逻辑播一次 20014（真实 prefab + 真实面板判定）
+    // ------------------------------------------------------------------
+
+    [Test]
+    public void BattleItemToggle_NoUsableItems_PlaysItemEmptyEachClick_StaysOff_AndSilentWhenCannotOperate()
+    {
+        _cfg.uiItemEmpty = UiItemEmptyId;
+        BattleWindow bw = NewBattleWindowWithBag(0, out Toggle btnItem, out System.Action restore);
+        try
+        {
+            AssertCanOperate(bw, true);
+            LeftClick(btnItem.gameObject);
+            Assert.IsFalse(btnItem.isOn, "无可用物品时翻找工具按钮必须复位不常亮");
+            CollectionAssert.AreEqual(new[] { UiItemEmptyId }, Ids(), "无可用物品左键只播一次 20016");
+
+            _calls.Clear();
+            LeftClick(btnItem.gameObject);
+            LeftClick(btnItem.gameObject);
+            Assert.IsFalse(btnItem.isOn, "连续点击后按钮仍复位不常亮");
+            CollectionAssert.AreEqual(new[] { UiItemEmptyId, UiItemEmptyId }, Ids(), "连续点击每次只响一声 20016");
+
+            _calls.Clear();
+            SetPrivateField(bw, "_isWaitingForPlayerAction", false);
+            AssertCanOperate(bw, false);
+            LeftClick(btnItem.gameObject);
+            Assert.AreEqual(0, _calls.Count, "不可操作时点击必须静音");
+        }
+        finally
+        {
+            restore();
+        }
+    }
+
+    [Test]
+    public void BattleItemToggle_WithUsableItem_StillPlaysSelectOnce()
+    {
+        _cfg.uiItemEmpty = UiItemEmptyId;
+        BattleWindow bw = NewBattleWindowWithBag(12, out Toggle btnItem, out System.Action restore);
+        try
+        {
+            AssertCanOperate(bw, true);
+            LeftClick(btnItem.gameObject);
+            Assert.IsTrue(btnItem.isOn, "有可用物品时翻找工具按钮按原逻辑保持选中常亮");
+            CollectionAssert.AreEqual(new[] { UiSelectId }, Ids(), "有可用物品时仍按旧逻辑只播一次 20014");
+        }
+        finally
+        {
+            restore();
+        }
+    }
+
+    // ------------------------------------------------------------------
     // helpers
     // ------------------------------------------------------------------
 
@@ -215,6 +270,101 @@ class CommonAudioWindowTests
         var go = new GameObject("battleWindow", typeof(RectTransform));
         _cleanup.Add(go);
         return go.AddComponent<BattleWindow>();
+    }
+
+    private BattleWindow NewBattleWindowWithBag(int itemId, out Toggle btnItem, out System.Action restore)
+    {
+        btnItem = null;
+        var restores = new List<System.Action>();
+        restore = () => { };
+        try
+        {
+            // 隔离单例：BagManager / ConditionSystem
+            FieldInfo bagField = typeof(BagManager).GetField("_instance",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(bagField, "BagManager._instance not found");
+            object oldBag = bagField.GetValue(null);
+            var bag = new BagManager();
+            bagField.SetValue(null, bag);
+            restores.Add(() => bagField.SetValue(null, oldBag));
+
+            FieldInfo condField = typeof(ConditionSystem).GetField("_instance",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(condField, "ConditionSystem._instance not found");
+            object oldCond = condField.GetValue(null);
+            condField.SetValue(null, new ConditionSystem());
+            restores.Add(() => condField.SetValue(null, oldCond));
+
+            // 真实配置表 + 隔离 DataTableManager
+            ManagerRegistry.TryGet<DataTableManager>(out DataTableManager oldDtm);
+            object oldTables = ManagerRegistry.GetTables<object>();
+            var dtmGo = new GameObject("dtm_CommonAudioWindowTest");
+            _cleanup.Add(dtmGo);
+            var dtm = dtmGo.AddComponent<DataTableManager>();
+            restores.Add(() =>
+            {
+                ManagerRegistry.SetTables(oldTables);
+                if (oldDtm != null) ManagerRegistry.Register(oldDtm);
+                else ManagerRegistry.Unregister<DataTableManager>();
+            });
+            dtm.LoadTables();
+            ManagerRegistry.Register(dtm);
+
+            if (itemId > 0) bag.AddItem(itemId, 1);
+
+            // 真实 BattleWindow.prefab：直接走 prefab 上接好的 Toggle 与 BattleItemPanel
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BattleWindowPrefabPath);
+            Assert.IsNotNull(prefab, "BattleWindow.prefab missing: " + BattleWindowPrefabPath);
+            var root = Object.Instantiate(prefab);
+            _cleanup.Add(root);
+            BattleWindow bw = root.GetComponent<BattleWindow>();
+            Assert.IsNotNull(bw, "BattleWindow component missing");
+
+            btnItem = GetPrivateField<Toggle>(bw, "btnItem");
+            Assert.IsNotNull(btnItem, "BattleWindow.btnItem not wired");
+            BattleItemPanel itemPanel = GetPrivateField<BattleItemPanel>(bw, "itemPanel");
+            Assert.IsNotNull(itemPanel, "BattleWindow.itemPanel not wired");
+            if (itemId > 0)
+            {
+                // 避免 EditMode 触发 Addressables 图标异步加载；HasUsableItems 与物品列表仍由真实面板执行
+                SetPrivateField(itemPanel, "itemIconPathFormat", "Assets/__CommonAudioWindowTests_NoIcon__/{0}");
+            }
+
+            SetPrivateField(bw, "_battleManager", new BattleManager());
+            SetPrivateField(bw, "_isWaitingForPlayerAction", true);
+
+            // 实际 BattleWindow.BindActionToggle + OnItemClicked
+            MethodInfo onItemClicked = typeof(BattleWindow).GetMethod("OnItemClicked",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo bindActionToggle = typeof(BattleWindow).GetMethod("BindActionToggle",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(onItemClicked, "BattleWindow.OnItemClicked not found");
+            Assert.IsNotNull(bindActionToggle, "BattleWindow.BindActionToggle not found");
+            bindActionToggle.Invoke(bw, new object[]
+            {
+                btnItem, "detail", (System.Action)(() => onItemClicked.Invoke(bw, null))
+            });
+
+            var pending = restores;
+            restore = () =>
+            {
+                for (int i = pending.Count - 1; i >= 0; i--) pending[i]();
+                pending.Clear();
+            };
+            return bw;
+        }
+        catch
+        {
+            for (int i = restores.Count - 1; i >= 0; i--) restores[i]();
+            throw;
+        }
+    }
+
+    private static T GetPrivateField<T>(object target, string field) where T : class
+    {
+        FieldInfo f = target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(f, "field not found: " + field);
+        return f.GetValue(target) as T;
     }
 
     private static void SetPrivateField(object target, string field, object value)

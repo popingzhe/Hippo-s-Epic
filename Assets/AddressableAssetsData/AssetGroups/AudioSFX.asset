@@ -167,6 +167,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - audio_sfx
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eb92408e59d4479a912b2d38dd7bf9ae
+    m_Address: Assets/Audio/SFX/ui_item_empty_20016
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - audio_sfx
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: dd90b6ecff8020e40aa537a3ddf43594, type: 2}
   m_SchemaSet:

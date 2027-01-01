@@ -20,6 +20,7 @@ public enum CommonAudioEvent
     BattleHeavyHit = 14,
     BattleQuip = 15,
     BattleSting = 16,
+    UIItemEmpty = 17,
 }
 
 /// <summary>通用操作音效编号表：每个事件一个音频编号，全部允许不配置(0)。</summary>
@@ -43,6 +44,7 @@ public class CommonAudioConfig : ScriptableObject
     [Tooltip("战斗重击（命中击杀）")] public int battleHeavyHit;
     [Tooltip("战斗言语起手（咄咄逼人）")] public int battleQuip;
     [Tooltip("战斗言语命中（咄咄逼人）")] public int battleSting;
+    [Tooltip("战斗翻找工具无可用物品")] public int uiItemEmpty;
 
     public int Get(CommonAudioEvent evt)
     {
@@ -65,6 +67,7 @@ public class CommonAudioConfig : ScriptableObject
             case CommonAudioEvent.BattleHeavyHit: return battleHeavyHit;
             case CommonAudioEvent.BattleQuip: return battleQuip;
             case CommonAudioEvent.BattleSting: return battleSting;
+            case CommonAudioEvent.UIItemEmpty: return uiItemEmpty;
             default: return 0;
         }
     }

@@ -392,6 +392,21 @@ class CommonAudioTests
         Object.DestroyImmediate(cfg);
     }
 
+    [Test]
+    public void Config_Get_MapsItemEmpty_AndDefaultsToZero()
+    {
+        CommonAudioConfig cfg = ScriptableObject.CreateInstance<CommonAudioConfig>();
+        cfg.uiItemEmpty = 20016;
+
+        Assert.AreEqual(20016, cfg.Get(CommonAudioEvent.UIItemEmpty));
+        Assert.AreEqual(17, (int)CommonAudioEvent.UIItemEmpty);
+
+        CommonAudioConfig empty = ScriptableObject.CreateInstance<CommonAudioConfig>();
+        Assert.AreEqual(0, empty.Get(CommonAudioEvent.UIItemEmpty));
+        Object.DestroyImmediate(empty);
+        Object.DestroyImmediate(cfg);
+    }
+
     // ------------------------------------------------------------------
     // Toggle 用户输入音（真实 UGUI 分发）
     // ------------------------------------------------------------------

@@ -138,7 +138,11 @@ public class MainMenuPanel : UIWindow
         {
             var app = GameApp.Instance;
             if (app == null) return true;
-            if (ManagerRegistry.TryGet<UIManager>(out var ui) && ui != null && ui.IsOpen<LoadingPanel>()) return true;
+            if (ManagerRegistry.TryGet<UIManager>(out var ui) && ui != null && ui.IsOpen<LoadingPanel>())
+            {
+                var loading = ui.Get<LoadingPanel>();
+                if (loading != null && loading.IsFullyOpaque) return true;
+            }
             return app.StateMachine != null
                    && !(app.StateMachine.Current is MainMenuState)
                    && !(app.StateMachine.Current is LoadingState);

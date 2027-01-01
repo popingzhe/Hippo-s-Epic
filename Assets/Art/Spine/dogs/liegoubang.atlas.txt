@@ -1,0 +1,132 @@
+
+liegoubang.png
+size: 935,219
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+goubangzi
+  rotate: true
+  xy: 240, 19
+  size: 198, 84
+  orig: 198, 84
+  offset: 0, 0
+  index: -1
+lian
+  rotate: false
+  xy: 808, 97
+  size: 80, 54
+  orig: 80, 54
+  offset: 0, 0
+  index: -1
+shou1
+  rotate: false
+  xy: 693, 88
+  size: 113, 129
+  orig: 113, 129
+  offset: 0, 0
+  index: -1
+shou2
+  rotate: true
+  xy: 604, 79
+  size: 138, 87
+  orig: 138, 87
+  offset: 0, 0
+  index: -1
+st
+  rotate: false
+  xy: 2, 3
+  size: 236, 214
+  orig: 236, 214
+  offset: 0, 0
+  index: -1
+tou
+  rotate: false
+  xy: 326, 28
+  size: 276, 189
+  orig: 276, 189
+  offset: 0, 0
+  index: -1
+tui1
+  rotate: false
+  xy: 859, 2
+  size: 53, 79
+  orig: 60, 79
+  offset: 7, 0
+  index: -1
+tui2
+  rotate: false
+  xy: 677, 9
+  size: 91, 68
+  orig: 91, 68
+  offset: 0, 0
+  index: -1
+yan
+  rotate: true
+  xy: 890, 83
+  size: 32, 35
+  orig: 32, 35
+  offset: 0, 0
+  index: -1
+yanhui1
+  rotate: true
+  xy: 362, 21
+  size: 5, 10
+  orig: 9, 12
+  offset: 2, 1
+  index: -1
+yanhui2
+  rotate: true
+  xy: 341, 20
+  size: 6, 9
+  orig: 9, 11
+  offset: 1, 1
+  index: -1
+yanhui3
+  rotate: false
+  xy: 352, 20
+  size: 8, 6
+  orig: 10, 9
+  offset: 1, 2
+  index: -1
+yanhui4
+  rotate: true
+  xy: 326, 20
+  size: 6, 13
+  orig: 9, 15
+  offset: 1, 1
+  index: -1
+yanwu1
+  rotate: true
+  xy: 770, 4
+  size: 82, 87
+  orig: 82, 87
+  offset: 0, 0
+  index: -1
+yanwu2
+  rotate: true
+  xy: 890, 117
+  size: 34, 39
+  orig: 34, 39
+  offset: 0, 0
+  index: -1
+yanwu3
+  rotate: true
+  xy: 604, 3
+  size: 74, 71
+  orig: 74, 71
+  offset: 0, 0
+  index: -1
+ying
+  rotate: false
+  xy: 240, 4
+  size: 310, 13
+  orig: 310, 13
+  offset: 0, 0
+  index: -1
+zui
+  rotate: false
+  xy: 808, 153
+  size: 125, 64
+  orig: 125, 64
+  offset: 0, 0
+  index: -1
